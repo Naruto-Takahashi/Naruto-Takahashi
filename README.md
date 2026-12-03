@@ -21,11 +21,11 @@
 ### Latest Zenn Articles
 
 <!-- ZENN-POSTS:START -->
+- `2026-12-02` [AIエージェントの10大脅威。OWASP Agentic Top 10実践ガイド](https://zenn.dev/nalt/articles/owasp-agentic-top10-2026)
 - `2026-12-01` [OWASP LLM Top 10 2026で何が変わった？2025差分と設計チェック](https://zenn.dev/nalt/articles/owasp-llm-top10-2026)
 - `2026-11-29` [エージェントの長期記憶は要約するほど素のRAGに負ける。生ログ併用の2層設計](https://zenn.dev/nalt/articles/agent-memory-tax-design)
 - `2026-11-27` [Whisperの空耳はプロンプトとAmiVoice単語登録どちらで直る？16文×4条件](https://zenn.dev/nalt/articles/voxmate-amivoice-stt-benchmark)
 - `2026-11-25` [Echo Show 5を脱獄してVOICEVOX×LLMの自作AI秘書にした全手順](https://zenn.dev/nalt/articles/echo-show-5-voxmate-assistant)
-- `2026-11-25` [コーディングエージェントの鍵流出は禁止ルールで防げない。知能と権限を分離する3原則](https://zenn.dev/nalt/articles/agentic-harness-security-architecture)
 <!-- ZENN-POSTS:END -->
 
 ### Links
