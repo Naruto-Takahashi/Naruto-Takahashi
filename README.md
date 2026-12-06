@@ -21,11 +21,11 @@
 ### Latest Zenn Articles
 
 <!-- ZENN-POSTS:START -->
+- `2026-12-06` [Claude Codeの/sandboxは初期設定で鍵が読める。実測12検証と対策](https://zenn.dev/nalt/articles/claude-code-sandbox-srt-pitfalls)
 - `2026-12-05` [MCPのuvx固定が5週間で15通りに変化。依存ドリフトを止めるロック手順](https://zenn.dev/nalt/articles/mcp-uvx-dependency-drift-security)
 - `2026-12-02` [AIエージェントの10大脅威。OWASP Agentic Top 10実践ガイド](https://zenn.dev/nalt/articles/owasp-agentic-top10-2026)
 - `2026-12-01` [OWASP LLM Top 10 2026で何が変わった？2025差分と設計チェック](https://zenn.dev/nalt/articles/owasp-llm-top10-2026)
 - `2026-11-29` [エージェントの長期記憶は要約するほど素のRAGに負ける。生ログ併用の2層設計](https://zenn.dev/nalt/articles/agent-memory-tax-design)
-- `2026-11-27` [Whisperの空耳はプロンプトとAmiVoice単語登録どちらで直る？16文×4条件](https://zenn.dev/nalt/articles/voxmate-amivoice-stt-benchmark)
 <!-- ZENN-POSTS:END -->
 
 ### Links
