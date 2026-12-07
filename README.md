@@ -21,11 +21,11 @@
 ### Latest Zenn Articles
 
 <!-- ZENN-POSTS:START -->
+- `2026-12-07` [MCPは承認後に定義が変わる。Rug Pullを止めるSHA-256プロキシと10検証](https://zenn.dev/nalt/articles/mcp-tool-poisoning-pinning-proxy)
 - `2026-12-06` [Claude Codeの/sandboxは初期設定で鍵が読める。実測12検証と対策](https://zenn.dev/nalt/articles/claude-code-sandbox-srt-pitfalls)
 - `2026-12-05` [MCPのuvx固定が5週間で15通りに変化。依存ドリフトを止めるロック手順](https://zenn.dev/nalt/articles/mcp-uvx-dependency-drift-security)
 - `2026-12-02` [AIエージェントの10大脅威。OWASP Agentic Top 10実践ガイド](https://zenn.dev/nalt/articles/owasp-agentic-top10-2026)
 - `2026-12-01` [OWASP LLM Top 10 2026で何が変わった？2025差分と設計チェック](https://zenn.dev/nalt/articles/owasp-llm-top10-2026)
-- `2026-11-29` [エージェントの長期記憶は要約するほど素のRAGに負ける。生ログ併用の2層設計](https://zenn.dev/nalt/articles/agent-memory-tax-design)
 <!-- ZENN-POSTS:END -->
 
 ### Links
