@@ -21,11 +21,11 @@
 ### Latest Zenn Articles
 
 <!-- ZENN-POSTS:START -->
+- `2026-12-13` [Muse の Space で、エージェントが毎朝整えてくれるタイムライン型ToDoを作った](https://zenn.dev/nalt/articles/muse-space-timeline-todo)
 - `2026-12-08` [Claude Codeのスキル常時トークン88%削減：/skill-doctor手順](https://zenn.dev/nalt/articles/claude-code-skill-doctor-token-reduction)
 - `2026-12-07` [MCPは承認後に定義が変わる。Rug Pullを止めるSHA-256プロキシと10検証](https://zenn.dev/nalt/articles/mcp-tool-poisoning-pinning-proxy)
 - `2026-12-06` [Claude Codeの/sandboxは初期設定で鍵が読める。実測12検証と対策](https://zenn.dev/nalt/articles/claude-code-sandbox-srt-pitfalls)
 - `2026-12-05` [MCPのuvx固定が5週間で15通りに変化。依存ドリフトを止めるロック手順](https://zenn.dev/nalt/articles/mcp-uvx-dependency-drift-security)
-- `2026-12-02` [AIエージェントの10大脅威。OWASP Agentic Top 10実践ガイド](https://zenn.dev/nalt/articles/owasp-agentic-top10-2026)
 <!-- ZENN-POSTS:END -->
 
 ### Links
