@@ -1,0 +1,47 @@
+name: Update profile
+
+on:
+  schedule:
+    - cron: "0 23 * * *"   # 08:00 JST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-profile
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install fonttools==4.60.1
+
+      - name: Sync Zenn articles
+        run: python3 scripts/update_zenn_posts.py
+
+      # runs even if the Zenn step failed; the job still ends red
+      - name: Redraw the guild card
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 guildcard/build.py
+
+      # README carries a hash of every image, so it changes whenever a page does
+      - name: Commit if changed
+        if: ${{ !cancelled() }}
+        run: |
+          if git diff --quiet README.md; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/guildcard guildcard/data.json
+          git commit -m "docs(readme): update guild card"
+          git push
