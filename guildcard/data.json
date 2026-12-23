@@ -1,6 +1,14 @@
 {
  "articles": [
   {
+   "date": "2026-12-24",
+   "title": "Claude Codeのskills.shに悪性1万件？自分の環境を調べてみた"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Claude CodeでMCPからスキルを配ってみたら、意外と無視される機能が多かった"
+  },
+  {
    "date": "2026-12-18",
    "title": "うちのClaude Code、デジタル庁の基準だと2/10点らしい。直すか…"
   },
@@ -69,7 +77,7 @@
    "title": "Neovimデビューしたい人必見！｜Neovim公式チュートリアルを日本語でやる方法"
   }
  ],
- "commits": 1396,
+ "commits": 1400,
  "days": [
   [
    "2025-12-21",
@@ -1533,7 +1541,7 @@
   ],
   [
    "2026-12-21",
-   78
+   80
   ],
   [
    "2026-12-22",
@@ -1541,7 +1549,7 @@
   ],
   [
    "2026-12-23",
-   40
+   42
   ]
  ],
  "issues": 26,
@@ -1674,22 +1682,24 @@
   "2026-12-21": {
    "agent-brain": 32,
    "human-computable-passwords": 2,
-   "nix-config": 7
+   "nix-config": 7,
+   "zenn-blog": 2
   },
   "2026-12-22": {
    "human-computable-passwords": 3
   },
   "2026-12-23": {
-   "human-computable-passwords": 2
+   "human-computable-passwords": 2,
+   "zenn-blog": 2
   }
  },
  "repos": [
   {
-   "commits": 74,
+   "commits": 75,
    "created": "2026-08-05",
    "desc": "Profile README",
    "langs": {
-    "Python": 21289
+    "Python": 165689
    },
    "name": "Naruto-Takahashi",
    "pushed": "2026-12-23"
@@ -1823,12 +1833,12 @@
    "pushed": "2026-12-16"
   },
   {
-   "commits": 103,
+   "commits": 113,
    "created": "2026-01-17",
    "desc": "Technical articles on AI, machine learning, and security (Zenn)",
    "langs": {},
    "name": "zenn-blog",
-   "pushed": "2026-12-22"
+   "pushed": "2026-12-23"
   }
  ],
  "together": {
@@ -1837,5 +1847,5 @@
   "Codex": 0,
   "Muse": 0
  },
- "total": 3232
+ "total": 3236
 }
