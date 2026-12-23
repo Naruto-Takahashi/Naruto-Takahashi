@@ -141,7 +141,7 @@ def view(cfg: dict, raw: dict) -> dict:
               ("Zenn記事", len(raw["articles"]), "本"), ("活動した日", active, "日"), ("最長連続", best, "日"), ("最多の1日", max(counts), "回")],
         equip=[(n, "n" if i in (0, 6) else "r") for i, n in enumerate(cfg["equip"])],
         quests=quests, calendar=raw["days"],
-        gauge="貢献度", now=raw["total"], goal=cfg["goal"], days=active, nworks=len(works), team=cfg["team"], save=cfg["save"], opening=cfg["opening"],
+        gauge="貢献度", now=raw["total"], goal=cfg["goal"], days=active, nworks=len(works), team=cfg["team"], opening=cfg["opening"],
         greet=cfg["greet"], charts=charts,
         works=[(r["name"], md(r["created"]), md(r["pushed"]), r["commits"]) for r in sorted(works, key=lambda r: (-r["commits"], r["name"]))],
         diary=diary(raw), medals=medals, mcount=got, mrate=got * 100 // sum(len(t) for t in cfg["medals"].values()))
@@ -201,7 +201,7 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
         if f == "card":
             body.insert(0, img("cover", 100, f"{t}の表紙"))
         o += [f'<details name="guildcard"{" open" if f == "card" else ""}>', f'<summary>{img("menu-" + f, 91, f"{t}: {sub}")}</summary>', *body, "</details>"]
-    return "\n".join(o + ["", "<sub>本作品はカプコンの知的財産を利用した二次創作です。非公式であり、画像はすべて自作です。</sub>"])
+    return "\n".join(o + ["", "<sub>本作品はカプコンの知的財産を利用した二次創作です。非公式であり、画像はすべて自作です。オトモの元になった各AIの名称と意匠は、それぞれの提供元に帰属します。</sub>"])
 
 
 def works_block(cfg: dict, raw: dict) -> str:

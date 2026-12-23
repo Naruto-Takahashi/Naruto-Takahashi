@@ -108,10 +108,8 @@ def loading():
     lay = lambda f, sec: f'<g class="sc" style="animation-duration:{sec}s"><g id="t{sec}">{f}</g><use href="#t{sec}" x="1280"/></g>'
     o = R(0, 0, 1280, 720, "url(#sky2)") + lay(far(), 90) + lay(clouds(), 64) + lay(snow(), 46) + f'<g class="fl">{ship()}</g>'
     o += lay(forest(), 26) + lay(cliff(), 15) + lay(ground(), 8)
-    o += '<ellipse cx="350" cy="704" rx="300" ry="9" fill="#2c1c0a" opacity=".45"/>'
-    for k, n in enumerate(FACE): o += f'<g class="bo" style="animation-delay:-{k * .13:.2f}s">{otomo(n, 62 + k * 68, 642 + (k % 2) * 5, 3.5, 1)}</g>'
-    o += '<g class="bo">' + f'<g class="fa">{poodle(344, 612, 3.9, (5, 9, 20, 24))}</g><g class="fb">{poodle(344, 612, 3.9, (10, 12, 17, 19))}</g></g>'
-    o += f'<g class="bo" style="animation-delay:-.2s">{hunter(500, 598, 5.4)}</g>'
+    o += '<ellipse cx="322" cy="706" rx="290" ry="9" fill="#2c1c0a" opacity=".45"/>'
+    for k, n in enumerate(NAMES): o += f'<g class="bo" style="animation-delay:-{k * .13:.2f}s">{otomo(n, 70 + k * 142, 606 + (k % 2) * 6, 6.2, 1)}</g>'
     # hand-made lettering, bobbing one letter at a time
     x = 818; o += '<g class="actG">'
     for k, c in enumerate("Now Loading"):
@@ -139,15 +137,18 @@ def sheet(op):
     return o
 
 
-DOG = ["......11", "....1111", "...11111", "...11111", ".1..1111", "11.11111", "11.11.11", "11.11.11", "11.11111", "11.1111.", "11..11..", "11..111.", ".1...11.", "......11"]
-
-
 def stamp():
     C = "#e01f1b"; o = ""; cut = ""
     oct_ = lambda w, h, k: f"M{-w + k} {-h}H{w - k}L{w} {-h + k}V{h - k}L{w - k} {h}H{-w + k}L{-w} {h - k}V{-h + k}Z"
     m = P(oct_(486, 276, 150), "#fff") + P(oct_(468, 258, 142), "#000") + P(oct_(458, 248, 138), "#fff") + P(oct_(262, 116, 34), "#000")
-    # top: the poodle, with curls of cloud on both sides
-    m += R(-88, -250, 176, 138, "#000") + pix([r + r[::-1] for r in DOG], -68, -238, 8.5, {"1": "#fff"})
+    # top: a horned helm over crossed blades
+    m += R(-88, -250, 176, 138, "#000")
+    for d in (-1, 1):
+        q = lambda *a: poly([(d * x, y) for x, y in a], "#fff")
+        m += q((-70, -124), (-58, -118), (74, -226), (82, -246), (62, -238)) + poly([(d * x, y) for x, y in ((4, -122), (54, -140), (62, -196), (44, -226), (4, -236))], "#000")
+    for d in (-1, 1):
+        q = lambda f, *a: poly([(d * x, y) for x, y in a], f)
+        m += q("#fff", (0, -230), (22, -226), (40, -204), (42, -168), (26, -138), (0, -124)) + q("#fff", (30, -212), (58, -218), (74, -246), (80, -212), (62, -188), (42, -190)) + q("#000", (8, -186), (34, -194), (30, -176), (10, -172)) + q("#000", (3, -164), (8, -164), (8, -134), (3, -130)) + q("#000", (16, -162), (21, -162), (19, -142), (16, -140))
     for s in (-1, 1):
         for k in range(4): m += poly([(s * (112 + k * 44), -236), (s * (148 + k * 44), -236), (s * (130 + k * 44), -198)], "#000") + poly([(s * (112 + k * 44), -130), (s * (148 + k * 44), -130), (s * (130 + k * 44), -168)], "#000")
         m += R(s * 190 - 88, -186, 176, 5, "#000")
@@ -155,8 +156,8 @@ def stamp():
         for k in range(4): m += P(f"M{s * (292 + k * 40)} {-104 + k * 6}L{s * (330 + k * 34)} 0L{s * (292 + k * 40)} {104 - k * 6}", "none", 'stroke="#000" stroke-width="11"')
         for y in (-1, 1): m += P(f"M{s * 300} {y * 134}L{s * 396} {y * 134}L{s * 350} {y * 196}L{s * 312} {y * 220}Z", "#000") + P(f"M{s * 314} {y * 146}L{s * 372} {y * 146}L{s * 326} {y * 200}Z", "#fff") + P(f"M{s * 412} {y * 126}l{s * 20} {y * -14}v{y * -22}h{-s * 20}Z", "#000")
     # bottom: four companions
-    for k, n in enumerate(FACE):
-        x = -219 + k * 116; m += R(x, 128, 90, 108, "#000", 'rx="8"') + grid(FACE[n], x + 9, 152, 6, lambda v, i, j: "#000" if v in "24" else "#fff", outline=None) + R(x + 12, 136, 66, 5, "#fff") + R(x + 12, 224, 66, 5, "#fff")
+    for k, n in enumerate(NAMES):
+        x = -219 + k * 116; m += R(x, 128, 90, 108, "#000", 'rx="8"') + ai(n, x + 45, 218, .74, mono=("#fff", "#000")) + R(x + 12, 136, 66, 5, "#fff") + R(x + 12, 224, 66, 5, "#fff")
     o = f'<mask id="st" maskUnits="userSpaceOnUse" x="-500" y="-290" width="1000" height="580">{m}</mask>' + R(-490, -280, 980, 560, C, 'mask="url(#st)"')
     o = P(oct_(486, 276, 150), "#fff6e0", 'opacity=".5"') + o
     for t, y in (("QUEST", -12), ("CLEAR", 88)):
@@ -189,5 +190,5 @@ def opening(D, zoom=1):
     defs += '<linearGradient id="sky2" x2="0" y2="1"><stop offset="0" stop-color="#23224f"/><stop offset=".05" stop-color="#46699c"/><stop offset=".16" stop-color="#8fb8cb"/><stop offset=".3" stop-color="#cfe5d6"/><stop offset=".5" stop-color="#eef1da"/></linearGradient><pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .6h5M0 3.1h5" stroke="#1c2a20" stroke-width=".9" opacity=".13"/><path d="M.6 0v5M3.1 0v5" stroke="#fff" stroke-width=".8" opacity=".12"/></pattern>'
     win = R(300, 634, 680, 62, "#0b1512", 'opacity=".9"') + R(300, 634, 680, 62, "none", 'stroke="#2f7a52" stroke-width="2.6"') + "".join(curl(x, y, "#58b884", p, q, 2) for x, p in ((302, 1), (978, -1)) for y, q in ((636, 1), (694, -1))) + T(op["clear"], 640, 674, 25, "#f6f6f2", "m", 740, maxw=640)
     o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label=' + quoteattr(op["title"] + "。" + "".join(op["text"])) + f"><defs>{defs}</defs><style>{css}</style>" + R(0, 0, 1280, 720, "#000")
-    o += f'<g class="actA">{body}' + R(54, 262, 564, 98, "#fffbe0", 'rx="10" class="actF"') + "</g>"
+    o += f'<g class="actA">{body}' + R(54, 146, 564, 98, "#fffbe0", 'rx="10" class="actF"') + "</g>"
     return o + f'<g class="actB">{loading()}<g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD">{stamp()}</g></g><g class="actE">{win}</g></g></svg>'

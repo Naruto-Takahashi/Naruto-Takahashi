@@ -111,17 +111,16 @@ def save(D):
     def field(l,v,x0,x1,y,mx=0):return T(l,x0+9,y,22.6,G,w=780)+T(v,x1-9,y,24.6,INK,'r',680,.6,maxw=mx or x1-x0-26-width(l,22.6,780))+R(x0,y+6.6,x1-x0,2,'#6d5a2c')
     def filled(y,on,name,a,b,c):
         return slot(y,'#f3dfa0' if on else '#cdbb84','#fba81a' if on else '#2a2114',on)+band(72,y+15,240,30,'#2d8a5f',2,5,5.6)+step(86,y+22.6,1,'#e8c25c',1,3,1.6)+step(86,y+37.4,1,'#e8c25c',1,3,1.6)+step(298,y+22.6,1,'#e8c25c',-1,3,1.6)+step(298,y+37.4,1,'#e8c25c',-1,3,1.6)+T(name,192,y+38.6,23.6,'#f2fbf5','m',660,.6,maxw=196)+field(*a,316,600,y+39)+field(*b,72,308,y+80)+field(*c,316,600,y+80)
-    S=D['save'];o+=filled(146,0,S['name'],('時代',S['era']),('記録','思い出'),('プレイ時間',S['time']))
-    o+=filled(262,1,D['name'],('HR',str(D['hr'])),('作品',f"{D['nworks']}本"),('プレイ日数',f"{D['days']}日"))+R(54,262,564,98,'none','rx="10" stroke="#fff2a8" stroke-width="5" class="gl"')
-    o+=slot(378,'#565441','#17130c',0)+T('NO  DATA',336,436,27,'#0d0b08','m',700,5)+R(212,441,242,2.2,'#0d0b08')
+    o+=filled(146,1,D['name'],('HR',str(D['hr'])),('作品',f"{D['nworks']}本"),('プレイ日数',f"{D['days']}日"))+R(54,146,564,98,'none','rx="10" stroke="#fff2a8" stroke-width="5" class="gl"')
+    for y in(262,378):o+=slot(y,'#565441','#17130c',0)+T('NO  DATA',336,y+58,27,'#0d0b08','m',700,5)+R(212,y+63,242,2.2,'#0d0b08')
     # message window
     o+=R(20,602,586,98,'#0b1512','opacity=".86"')+R(20,602,586,98,'none','stroke="#2f7a52" stroke-width="2.6"')
     for x,a in((22,1),(604,-1)):
         for z,b in((604,1),(698,-1)):o+=curl(x,z,'#58b884',a,b,2)
-    o+=T('あの頃の続きから始めます。',31,634,24,'#f6f6f2',w=720)+T('下のメニューを押すと、画面が開きます。',31,668,24,'#f6f6f2',w=720)
+    o+=T('続きから始めます。',31,634,24,'#f6f6f2',w=720)+T('下のメニューを押すと、画面が開きます。',31,668,24,'#f6f6f2',w=720)
     # the traveller and companions
-    o+='<ellipse cx="905" cy="652" rx="330" ry="30" fill="#000" opacity=".5"/>'+hunter(740,196,20,False)+'<g class="hop">'+poodle(978,412,7.4)+'</g>'
-    for k,m in enumerate(D['team'][:4]):o+=f'<g class="hop{" h2" if k%2 else ""}">'+otomo(m['name'],(648,742,846,952)[k],566+(10 if k in(1,2) else 0),6)+'</g>'
+    o+='<radialGradient id="tor"><stop offset="0" stop-color="#ffb45a" stop-opacity=".62"/><stop offset=".6" stop-color="#e0702a" stop-opacity=".2"/><stop offset="1" stop-color="#e0702a" stop-opacity="0"/></radialGradient><ellipse cx="930" cy="350" rx="350" ry="360" fill="url(#tor)"/><ellipse cx="930" cy="668" rx="320" ry="24" fill="#000" opacity=".6"/>'+hunter(930,664,.8)
+    for k,m in enumerate(D['team'][:4]):o+=f'<g class="hop{" h2" if k%2 else ""}">'+ai(m['name'],(700,806,1064,1186)[k],(690,700,700,688)[k],.98)+'</g>'
     return o+'</svg>'
 def crown(x,y,u,big,gold):
     g=['.....11.....','.1...11...1.','11..1111..11','.1.114411.1.','.1111331111.','.1141331411.','.1111111111.','..22222222..','..23222232..'] if big else ['....1....','...111...','.11.1.11.','111141111','111333111','.1113111.','..22222..']
