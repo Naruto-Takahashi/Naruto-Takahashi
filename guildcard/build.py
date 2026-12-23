@@ -95,7 +95,7 @@ def fetch(cfg: dict) -> dict:
         "issues": y["totalIssueContributions"], "total": y["contributionCalendar"]["totalContributions"],
         "days": [[d["date"], d["contributionCount"]] for w in y["contributionCalendar"]["weeks"] for d in w["contributionDays"]],
         "recent": recent, "articles": arts,
-        "repos": sorted(({"name": n["name"], "desc": n["description"] or "", "created": n["createdAt"][:10], "pushed": n["pushedAt"][:10],
+        "repos": sorted(({"name": n["name"], "desc": n["description"] or "", "created": n["createdAt"][:10], "pushed": (n["pushedAt"] or n["createdAt"])[:10],
                    "commits": ((n["defaultBranchRef"] or {}).get("target") or {}).get("history", {}).get("totalCount", 0),
                    "langs": {e["node"]["name"]: e["size"] for e in n["languages"]["edges"]}}
                   for n in u["repositories"]["nodes"] if not n["isPrivate"]), key=lambda n: n["name"]),
@@ -193,6 +193,9 @@ SHEET = "242 72 796 574"
 SHEETS = {"card": "クエスト回数と装備", "team": "オトモ", "weapon": "武器使用頻度", "diary": "狩人生活日記", "medal": "勲章", "works": "作品狩猟記録"}
 
 
+NUMERIC = set("d points transform viewBox x y x1 y1 x2 y2 cx cy r rx ry width height offset opacity".split())
+
+
 def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
     import draw, opening, pages, quest, world
     def clean(x):
@@ -220,8 +223,9 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
         if z:
             svg[f"{base}-m{n[len(base):]}"] = svg[n].replace('viewBox="0 0 1280 720"', f'viewBox="{z}"', 1)
     for name, s in svg.items():
-        ET.fromstring(s)
-        if "nan" in s or len(s) < 1000:
+        # words such as "Maintenance" hold "nan" too, so only the attributes that carry numbers are searched
+        bad = any(re.search(r"nan|inf", v) for e in ET.fromstring(s).iter() for k, v in e.attrib.items() if k in NUMERIC)
+        if bad or len(s) < 1000:
             raise RuntimeError(f"{name}: broken drawing")
     return svg
 

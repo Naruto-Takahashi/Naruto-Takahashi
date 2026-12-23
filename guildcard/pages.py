@@ -20,7 +20,7 @@ def pager(cx,y,t):
 PAW=['..11.11..','..11.11..','11.....11','11.111.11','..11111..','.1111111.','.1111111.','..11111..']
 def paw(x,y,f,u=1.8):return grid(PAW,x,y,u,lambda v,i,j:f,outline=None)
 def p3(D):
-    t=D['team'];n=len(t);sec=5;o=brown(head('オトモ情報 '+'、'.join(m['name'] for m in t),'オトモ情報',3))
+    t=D['team'];n=max(1,len(t));sec=5;o=brown(head('オトモ情報 '+'、'.join(m['name'] for m in t),'オトモ情報',3))
     o+=f'<style>@keyframes pg{{0%{{visibility:visible}}{100/n:.3f}%,100%{{visibility:hidden}}}}.pg{{visibility:hidden;animation:pg {n*sec}s step-end infinite}}'+''.join(f'.d{i}{{animation-delay:{(i-n)*sec if i else 0}s}}' for i in range(n))+'@media(prefers-reduced-motion:reduce){.pg{animation:none}.d0{visibility:visible}}</style>'
     o+=teal(272,141,308,36)+T('出撃オトモ情報',426,167.6,24,'#e9f6f2','m',700)
     pos=lambda k:241 if k==0 else 360+(k-1)*59

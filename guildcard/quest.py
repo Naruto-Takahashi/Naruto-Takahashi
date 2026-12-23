@@ -330,14 +330,14 @@ def quest(D, i):
     o += '<g class="quest-instructions">' + T(f"「{caption}」", 42, 640, 24, "#f6f6f2", w=720)
     o += T("依頼書を選択すると、リポジトリを開きます。", 42, 676, 24, "#f6f6f2", w=720, maxw=670) + "</g>"
     o += '<g class="quest-accepted" visibility="hidden">' + T("クエストを受注しました。", 42, 640, 24, "#f6f6f2", w=720) + "</g>"
-    o += f'<g class="hop">{otomo(D["team"][i % len(D["team"])]["name"], 1150, 610, 6)}</g>'
+    if D["team"]: o += f'<g class="hop">{otomo(D["team"][i % len(D["team"])]["name"], 1150, 610, 6)}</g>'
     return svg(f"{q['title']}（{q['name']}）: {q['text']}", o, QUEST_CSS)
 
 
 def qrow(q):
     o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 48" role="img" aria-label={quoteattr(q["title"])}><defs>{ROW_DEFS}</defs>'
     o += slip(5, 2, 836, 42, False)
-    o += framed(q["name"], [c for _, _, c in q["langs"]], 34, 4, 38)
+    o += framed(q["name"], [c for _, _, c in q["langs"]] or ["#c9a23c"], 34, 4, 38)
     title_w = min(390, width(q["title"], 30, 840))
     o += T(q["title"], 85, 34, 30, "#182b3b", w=840, maxw=390)
     o += T(q["name"], 702, 32.4, 23, "#474550", "r", 740, maxw=596 - title_w)
