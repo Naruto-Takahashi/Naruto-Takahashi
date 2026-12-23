@@ -572,12 +572,12 @@ def box(D):
             r, col = items.pick(c)
             p += items.use(r, col, 54, 90, 64) + T(items.ITEMS[r][1], 140, 114, 30, "#fff", w=780)
             p += T(f"RARE {r + 1}", 140, 152, 26, "#ecdf3a" if r > 1 else "#fff", w=760)
-            lines = (f"{int(d[:4])}年{int(d[5:7])}月{int(d[8:])}日に手に入れた、", "この3か月でいちばんの大物。")
+            lines = (f"{int(d[:4])}年{int(d[5:7])}月{int(d[8:])}日の記録。", "この3か月で最大の収穫となった品。")
         else:
             p += T("この3か月は、まだ空っぽ。", 140, 114, 27, "#fff", w=780)
             lines = ("次の狩りを待っている。",)
         p += T("所持数", 284, 152, 24, "#67b9fa", w=840) + T("×", 392, 152, 26, "#fff", w=700) + held(c)
-        for q, t in enumerate((*lines, "働いた日ほど、珍しいアイテムになる。")):
+        for q, t in enumerate((*lines, "活動が多い日ほど、希少な品になる。")):
             p += T(t, 48, 200 + q * 34, 24.4, "#f6f6f2", w=720, maxw=510)
         o += f'<g class="pg d{k}">{g}{p}</g>'
     # legend: few to many

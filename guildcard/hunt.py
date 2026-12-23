@@ -3,7 +3,7 @@ from figures import *
 
 LOOP = 44  # the whole movie
 LENGTH = 10.2
-BEATS = (("Claude", 2.3, "Claudeの 設計斬り！"), ("Codex", 3.6, "Codexの レビュー砲！"), ("Agy", 4.9, "Agyの 反重力！"), ("Muse", 6.2, "Museの 段取り波！"))
+BEATS = (("Claude", 2.3, "Claudeの 設計斬り！"), ("Codex", 3.6, "Codexの レビュー砲！"), ("Agy", 4.9, "Agyの 反重力陣！"), ("Muse", 6.2, "Museの 閃き電撃！"))
 FINISH = 7.5
 SWING = FINISH + .55  # the great sword starts its swing
 STRIKE = SWING + .1  # the blade meets the neck; the world freezes for a beat
