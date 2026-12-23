@@ -156,7 +156,7 @@ def view(cfg: dict, raw: dict) -> dict:
         return [(k, max(1, round(v / 1024)), ABBR.get(k, k[:2])) for k, v in sorted(n.items(), key=lambda t: (-t[1], t[0]))][:15]
     nice = lambda b: next(x for x in (100, 200, 300, 500, 1000, 2000, 5000, 10**4, 10**5, 10**9) if not b or b[0][1] <= x * 1.1)
     whole, fresh = bars(raw["repos"]), bars([r for r in raw["repos"] if age(r["pushed"]) <= 30])
-    charts = [("総合", whole, nice(whole)), ("総合・拡大", whole, 100), ("最近の作品", fresh, nice(fresh))]
+    charts = [("総合", whole, nice(whole)), ("総合・拡大", whole, 100), ("直近30日", fresh, nice(fresh))]
     team = []
     for m in cfg["team"]:
         n = raw.get("together", {}).get(m["name"], 0)
@@ -174,7 +174,7 @@ def view(cfg: dict, raw: dict) -> dict:
     return dict(
         alt=f"{cfg['name']} のギルドカード", title=cfg["title"], name=cfg["name"], hr=min(999, raw["total"]),
         rows=[("コミット", raw["commits"], "回"), ("プルリクエスト", raw["prs"], "回"), ("イシュー", raw["issues"], "回"),
-              ("Zenn記事", len(raw["articles"]), "本"), ("活動した日", active, "日"), ("最長連続", best, "日"), ("最多の1日", max(counts), "回")],
+              ("Zenn記事", len(raw["articles"]), "本"), ("活動日数", active, "日"), ("最長連続", best, "日"), ("1日最多", max(counts), "回")],
         equip=[(n, "n" if i in (0, 6) else "r") for i, n in enumerate(cfg["equip"])],
         quests=quests, calendar=raw["days"],
         gauge="貢献度", now=raw["total"], goal=cfg["goal"], days=active, nworks=len(works), team=team, opening=cfg["opening"],
@@ -215,9 +215,10 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
     svg |= {k: f(d).replace('viewBox="0 0 1280 720"', f'viewBox="{SHEET}"', 1) for k, f in sheets.items()}
     svg |= {f"menu-{f}": pages.row(t, s, c, k) for t, s, c, k, f in MENU}
     for n in list(svg):
-        z = ZOOM.get(n.rstrip("0123456789-"))
+        base = n.removesuffix("-night")
+        z = ZOOM.get(base.rstrip("0123456789-"))
         if z:
-            svg[f"{n}-m"] = svg[n].replace('viewBox="0 0 1280 720"', f'viewBox="{z}"', 1)
+            svg[f"{base}-m{n[len(base):]}"] = svg[n].replace('viewBox="0 0 1280 720"', f'viewBox="{z}"', 1)
     for name, s in svg.items():
         ET.fromstring(s)
         if "nan" in s or len(s) < 1000:

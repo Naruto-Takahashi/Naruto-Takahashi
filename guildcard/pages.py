@@ -89,9 +89,9 @@ def medal(x,y,b,c,pc,name):
     dia=lambda r_:f'M{x} {y-r_}L{x+r_} {y}L{x} {y+r_}L{x-r_} {y}Z'
     tile=[(-a,0,0,-a,0,-i,-i,0),(0,-a,a,0,i,0,0,-i),(a,0,0,a,0,i,i,0),(0,a,-a,0,-i,0,0,i)]
     d=''.join('M'+'L'.join(f'{x+t[j]} {y+t[j+1]}' for j in range(0,8,2))+'Z' for t in tile[:on])+(dia(i) if on>4 else '')
-    # bevelled metal bezel and the stone tiles that are still covered
+    # bevelled metal bezel and the plain black of tiles still to come
     o=P(dia(82),'#1a140c','transform="translate(2 3)" opacity=".38"')+P(dia(80),'#46413c')+P(f'M{x-80} {y}L{x} {y-80}L{x+80} {y}L{x+73} {y}L{x} {y-73}L{x-73} {y}Z','#77716a')+P(f'M{x-78} {y}L{x} {y-78}','none','stroke="#a39c92" stroke-width="1.6"')+P(f'M{x-80} {y}L{x} {y+80}L{x+80} {y}','none','stroke="#1d1a18" stroke-width="2.4"')
-    o+=P(dia(73),'#3a3531')+P(dia(a),'#4a443e')+P(f'M{x-a+5} {y}L{x} {y-a+5}L{x+a-5} {y}','none','stroke="#1a1512" stroke-width="7" opacity=".45"')+P(dia(a),'none','stroke="#1d1a18" stroke-width="2"')
+    o+=P(dia(73),'#3a3531')+P(dia(a),'#1b1714')+P(f'M{x-a+5} {y}L{x} {y-a+5}L{x+a-5} {y}','none','stroke="#1a1512" stroke-width="7" opacity=".45"')+P(dia(a),'none','stroke="#1d1a18" stroke-width="2"')
     ink=mix(b,'#000000',.6);hi=mix(c,'#ffffff',.55);ln,fl=EM.get(name,EM['作品'])
     art=lambda f,dx:f'<g transform="translate({x+dx} {y+dx})" stroke="{f}" stroke-linecap="round" stroke-linejoin="round">'+P(RING,'none','stroke-width="3"')+P(RINGF,f,'stroke-width="1"')+'<g transform="scale(1.5)">'+P(fl,f,'stroke-width=".6"')+P(ln,'none','stroke-width="2.3"')+'</g></g>'
     if on:
@@ -99,9 +99,6 @@ def medal(x,y,b,c,pc,name):
         o+=P(dia(a-4),'none',f'stroke="{hi}" stroke-width="1.6" opacity=".8"')+P(dia(a-8),'none',f'stroke="{ink}" stroke-width="2.4"')+P(dia(a-11.5),'none',f'stroke="{hi}" stroke-width="1.2" stroke-dasharray="2.4 3" opacity=".9"')
         o+=art(hi,1.4)+art(ink,0)
         o+='</g>'
-    # seams wherever a covered tile meets another tile
-    sm=(f'M{x} {y-a}V{y-i}' if on<2 else '')+(f'M{x+a} {y}H{x+i}' if on<3 else '')+(f'M{x} {y+a}V{y+i}M{x-a} {y}H{x-i}' if on<4 else '')+(dia(i) if on<5 else '')
-    if sm:o+=P(sm,'none','stroke="#1d1a18" stroke-width="2.2"')+P(sm,'none','stroke="#8a8279" stroke-width="1" transform="translate(1.2 1.2)" opacity=".7"')
     return o
 def p6(D):
     o=brown(head('勲章','勲章',6))+'<radialGradient id="mlit" cx=".42" cy=".38" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>'
@@ -115,9 +112,9 @@ def p6(D):
     o+=R(311,498,652,124,CREAM,'rx="3" stroke="#3d3222" stroke-width="2.2" filter="url(#in)"')
     for x in(319,955):
         for y in(505,615):o+=f'<circle cx="{x}" cy="{y}" r="5" fill="#1d1712"/><circle cx="{x-1.4}" cy="{y-1.4}" r="1.6" fill="#8a7c66"/>'
-    return o+T('20%ごとに、ひとつずつ埋まっていきます。',637,532,25.4,INK,'m',720)+R(330,541,614,1.8,'url(#ln)')+T('達成度',478,573,25,'#857509',w=780)+T(f"{D['mrate']}%",760,573,26,INK,'m',680,.6)+T('総取得勲章数',476,612,25,'#857509',w=780)+T(str(D['mcount']),746,612,26,INK,'m',680,.6)+'</svg>'
+    return o+T('達成度20%ごとに、勲章が1面ずつ開きます。',637,532,25.4,INK,'m',720)+R(330,541,614,1.8,'url(#ln)')+T('達成度',478,573,25,'#857509',w=780)+T(f"{D['mrate']}%",760,573,26,INK,'m',680,.6)+T('総取得勲章数',476,612,25,'#857509',w=780)+T(str(D['mcount']),746,612,26,INK,'m',680,.6)+'</svg>'
 def save(D):
-    h=head('セーブデータの選択','',1);i=h.index('<filter id="sh"');o=h[:h.index('<defs>')+6]+h[i:h.index('</filter>',i)+9]+'<filter id="wall" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="5" seed="11" result="n"/><feDiffuseLighting in="n" surfaceScale="4.6" lighting-color="#9fb0b2" result="l"><feDistantLight azimuth="230" elevation="40"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="1.5" k2=".12"/></filter><radialGradient id="vg" cx=".66" cy=".42" r=".8"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient><linearGradient id="wd" x2="0" y2="1"><stop offset="0" stop-color="#c79a78"/><stop offset=".5" stop-color="#8d6248"/><stop offset="1" stop-color="#6b4632"/></linearGradient></defs><style>@keyframes gl{0%,100%{opacity:.25}50%{opacity:1}}.gl{animation:gl 1.6s ease-in-out infinite}@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-6px)}}.hop{animation:hop .9s infinite}.h2{animation-delay:-.45s}@media(prefers-reduced-motion:reduce){.gl,.hop{animation:none}}</style>'
+    h=head('ゲームデータの選択','',1);i=h.index('<filter id="sh"');o=h[:h.index('<defs>')+6]+h[i:h.index('</filter>',i)+9]+'<filter id="wall" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="5" seed="11" result="n"/><feDiffuseLighting in="n" surfaceScale="4.6" lighting-color="#9fb0b2" result="l"><feDistantLight azimuth="230" elevation="40"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="1.5" k2=".12"/></filter><radialGradient id="vg" cx=".66" cy=".42" r=".8"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient><linearGradient id="wd" x2="0" y2="1"><stop offset="0" stop-color="#c79a78"/><stop offset=".5" stop-color="#8d6248"/><stop offset="1" stop-color="#6b4632"/></linearGradient></defs><style>@keyframes gl{0%,100%{opacity:.25}50%{opacity:1}}.gl{animation:gl 1.6s ease-in-out infinite}@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-6px)}}.hop{animation:hop .9s infinite}.h2{animation-delay:-.45s}@media(prefers-reduced-motion:reduce){.gl,.hop{animation:none}}</style>'
     # stone wall with a carved wheel
     w=R(0,0,1280,720,'#2a3434');rnd=random.Random(2);y=-20
     while y<720:
@@ -142,7 +139,7 @@ def save(D):
     for x in(58,384):o+=''.join(R(x-3,y,6,5,'#5fc8b4','stroke="#1f4a44" stroke-width="1.2"') for y in(25,70))
     for s_,x in((-1,74),(1,370)):
         for d in(0,12):o+=P(f'M{x+s_*d} 33l{s_*15} 17l{-s_*15} 17','none','stroke="#efe3d2" stroke-width="5"')
-    o+=T('セーブデータの選択',221,62,31,'#0f5560','m',820,1.4,extra='stroke="#0f5560" stroke-width="7" stroke-linejoin="round"',maxw=270)+T('セーブデータの選択',221,62,31,'#fff','m',820,1.4,maxw=270)
+    o+=T('ゲームデータの選択',221,62,31,'#0f5560','m',820,1.4,extra='stroke="#0f5560" stroke-width="7" stroke-linejoin="round"',maxw=270)+T('ゲームデータの選択',221,62,31,'#fff','m',820,1.4,maxw=270)
     def slot(y,fill,bd,on):
         q=R(54,y,564,98,fill,f'rx="10" stroke="{bd}" stroke-width="{5 if on else 3}"')+R(61,y+7,550,84,'none',f'rx="4" stroke="{"#c08a1c" if on else "#8f7a34"}" stroke-width="1.6" opacity=".8"')
         for x,a in((64,1),(608,-1)):
