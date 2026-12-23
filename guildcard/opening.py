@@ -187,7 +187,7 @@ def stamp():
     streak = lambda n, w, l: P("".join(f"M{rnd.uniform(-480, 480):.0f} {rnd.uniform(-270, 270):.0f}l{rnd.uniform(l * .4, l):.0f} {rnd.uniform(-l * .25, 0):.0f}" for _ in range(n)), "none", f'stroke="#000" stroke-width="{w}" stroke-linecap="round"')
     m += streak(70, 2.2, 46) + streak(36, 4, 22) + streak(160, 3.4, .6) + streak(60, 6, .6)
     G = '<linearGradient id="stI" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#ea2a22"/><stop offset=".35" stop-color="#d4140f"/><stop offset=".62" stop-color="#f0362c"/><stop offset="1" stop-color="#cf1610"/></linearGradient>'
-    return G + f'<mask id="st" maskUnits="userSpaceOnUse" x="-500" y="-290" width="1000" height="580">{m}</mask>' + R(-490, -280, 980, 560, "url(#stI)", 'mask="url(#st)"')
+    return G + P(oct_(262, 116, 34), "#fff6e0", 'opacity=".4"') + f'<mask id="st" maskUnits="userSpaceOnUse" x="-500" y="-290" width="1000" height="580">{m}</mask>' + R(-490, -280, 980, 560, "url(#stI)", 'mask="url(#st)"')
 
 
 def border():
@@ -283,7 +283,7 @@ def opening(D, zoom=1):
     css += kf("actC", [(0, "opacity:0;transform:scaleY(.1)"), (7.4, "opacity:0;transform:scaleY(.1)"), (7.65, "opacity:1;transform:scaleY(1.03)"), (7.75, "opacity:1;transform:none"), (16.9, "opacity:1;transform:none"), (17.2, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
     css += kf("actL", [(0, vis(1)), (HUNT + .3, vis(1)), (HUNT + .31, vis(0)), (E + .42, vis(0)), (E + .43, vis(1)), (LOOP, vis(1))])
     css += kf("actH", [(0, "opacity:0;" + vis(0)), (HUNT - .01, "opacity:0;" + vis(0)), (HUNT, "opacity:0;" + vis(1)), (HUNT + .3, "opacity:1;" + vis(1)), (E + .4, "opacity:1;" + vis(1)), (E + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
-    css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (S, "opacity:0;transform:scale(2.1)"), (S + .18, "opacity:.9;transform:scale(.95)"), (S + .28, "opacity:.9;transform:scale(1.025)"), (S + .4, "opacity:.88;transform:none"), (N, "opacity:.88;transform:none"), (N + .3, "opacity:0;transform:none")])
+    css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (S, "opacity:0;transform:scale(2.1)"), (S + .18, "opacity:.9;transform:scale(.95)"), (S + .28, "opacity:.9;transform:scale(1.025)"), (S + .4, "opacity:.92;transform:none"), (N, "opacity:.92;transform:none"), (N + .3, "opacity:0;transform:none")])
     css += kf("actE", [(0, "opacity:0"), (S + .5, "opacity:0"), (S + .7, "opacity:1"), (N, "opacity:1"), (N + .3, "opacity:0")])
     css += kf("qTx", [(0, "opacity:0"), (7.95, "opacity:0"), (8.3, "opacity:1")]) + ".qTx{opacity:0}"
     rcss, sheet2 = result(D, N, E)
