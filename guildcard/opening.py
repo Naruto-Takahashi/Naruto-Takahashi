@@ -132,25 +132,30 @@ def loading():
 
 def sheet(op):
     """torn quest paper with the introduction"""
-    rnd = random.Random(5); a, b, c, d = 420, 176, 860, 586; e = []
+    rnd = random.Random(5); a, b, c, d_ = 420, 176, 860, 586; e = []
     n = 26
     for k in range(n): e.append((a + (c - a) * k / n, b + rnd.choice((0, 0, 0, 7, 3))))
-    for k in range(n): e.append((c - rnd.choice((0, 0, 0, 7, 3)), b + (d - b) * k / n))
-    for k in range(n): e.append((c - (c - a) * k / n, d - rnd.choice((0, 0, 0, 7, 3))))
-    for k in range(n): e.append((a + rnd.choice((0, 0, 0, 7, 3)), d - (d - b) * k / n))
-    o = P("M330 78h620v58h-620z", "#f3ead0", 'opacity=".8"') + T(op["title"], 640, 118, 37, "#3b130c", "m", 860, 1, maxw=560, extra='stroke="#f6eed6" stroke-width="7" stroke-linejoin="round" paint-order="stroke"')
-    o += R(396, 138, 488, 3.4, "#6d5840") + hook(393, 124, "#6d5840", 1) + hook(887, 124, "#6d5840", -1)
-    o += poly([(x + 4, y + 6) for x, y in e], "#000", 'opacity=".28"') + poly(e, "#a89a72", 'stroke="#5d5136" stroke-width="3"') + poly([(640 + (x - 640) * .955, 389 + (y - 389) * .955) for x, y in e], "#b8ab84")
+    for k in range(n): e.append((c - rnd.choice((0, 0, 0, 7, 3)), b + (d_ - b) * k / n))
+    for k in range(n): e.append((c - (c - a) * k / n, d_ - rnd.choice((0, 0, 0, 7, 3))))
+    for k in range(n): e.append((a + rnd.choice((0, 0, 0, 7, 3)), d_ - (d_ - b) * k / n))
+    title = T(op["title"], 640, 118, 37, "#3b130c", "m", 860, 1, maxw=560, extra='stroke="#f6eed6" stroke-width="7" stroke-linejoin="round" paint-order="stroke"')
+    title += R(396, 138, 488, 3.4, "#6d5840") + hook(393, 124, "#6d5840", 1) + hook(887, 124, "#6d5840", -1)
+    # thin paper: the land shows through, the rim is browned, the fibres are blotchy
+    d = "M" + "L".join(f"{x:g} {y:g}" for x, y in e) + "Z"
+    o = poly([(x + 4, y + 6) for x, y in e], "#000", 'opacity=".2"') + f'<clipPath id="pq"><path d="{d}"/></clipPath><g clip-path="url(#pq)">' + P(d, "#b8aa7e", 'opacity=".9"')
+    o += "".join(f'<circle cx="{rnd.randint(a + 10, c - 10)}" cy="{rnd.randint(b + 10, d_ - 10)}" r="{rnd.randint(14, 46)}" fill="{rnd.choice(("#8a7a52", "#d2c59c", "#9c8c62"))}" opacity="{rnd.choice((.1, .14, .2))}"/>' for _ in range(46))
+    o += P("".join(f"M{rnd.randint(a, c)} {rnd.randint(b, d_)}l{rnd.randint(8, 26)} {rnd.randint(-5, 5)}" for _ in range(60)), "none", 'stroke="#e6dcb8" stroke-width="1.6" opacity=".35"')
+    o += P(d, "none", 'stroke="#6a5a36" stroke-width="40" opacity=".22"') + P(d, "none", 'stroke="#5d4c2c" stroke-width="14" opacity=".3"') + "</g>" + P(d, "none", 'stroke="#5d5136" stroke-width="2.6"')
     def lab(t, y): return T(t, 640, y, 25, "#1c4a78", "m", 860) + R(562, y + 8, 156, 2, "#1c4a78") + hook(562, y - 19, "#4c8a92", 1) + hook(718, y - 19, "#4c8a92", -1)
-    o += lab("依頼主", 222) + T(op["client"], 640, 261, 25, "#4a3216", "m", 800, maxw=380) + lab("依頼内容", 300)
+    o += '<g class="qTx">' + title + lab("依頼主", 222) + T(op["client"], 640, 261, 25, "#4a3216", "m", 800, maxw=380) + lab("依頼内容", 300)
     for k, t in enumerate(op["text"][:7]): o += T(t, 458, 341 + k * 34.4, 25.4, "#fffdf4", w=760, maxw=370, extra='stroke="#4a4028" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke"')
-    return o
+    return o + "</g>"
 
 
 def stamp():
     C = "#e01f1b"; o = ""; cut = ""
     oct_ = lambda w, h, k: f"M{-w + k} {-h}H{w - k}L{w} {-h + k}V{h - k}L{w - k} {h}H{-w + k}L{-w} {h - k}V{-h + k}Z"
-    m = P(oct_(486, 276, 150), "#fff") + P(oct_(468, 258, 142), "#000") + P(oct_(458, 248, 138), "#fff") + P(oct_(262, 116, 34), "#000")
+    m = P(oct_(486, 276, 150), "#fff") + P(oct_(468, 258, 142), "#000") + P(oct_(458, 248, 138), "#fff") + P(oct_(262, 116, 34), "#000") + P(oct_(440, 230, 130), "none", 'stroke="#000" stroke-width="4"')
     # top: a horned helm over crossed blades
     m += R(-88, -250, 176, 138, "#000")
     for d in (-1, 1):
@@ -168,11 +173,21 @@ def stamp():
     # bottom: four companions
     for k, n in enumerate(NAMES):
         x = -219 + k * 116; m += R(x, 128, 90, 108, "#000", 'rx="8"') + ai(n, x + 45, 218, .74, mono=("#fff", "#000")) + R(x + 12, 136, 66, 5, "#fff") + R(x + 12, 224, 66, 5, "#fff")
-    o = f'<mask id="st" maskUnits="userSpaceOnUse" x="-500" y="-290" width="1000" height="580">{m}</mask>' + R(-490, -280, 980, 560, C, 'mask="url(#st)"')
-    o = P(oct_(486, 276, 150), "#fff6e0", 'opacity=".5"') + o
+    # the letters are cut into the same block, with ink running off their feet
+    rnd = random.Random(31)
     for t, y in (("QUEST", -12), ("CLEAR", 88)):
-        o += T(t, 0, y, 84, C, "m", 900, 10, ak=.98, extra=f'stroke="{C}" stroke-width="7" stroke-linejoin="miter"')
-    return o
+        m += T(t, 0, y, 84, "#fff", "m", 900, 10, ak=.98, extra='stroke="#fff" stroke-width="6" stroke-linejoin="miter"')
+        w = width(t, 84, 900, 10, ak=.98) / 2
+        m += "".join(P(f"M{x - 3.5:.0f} {y}h7v{h}a3.5 3.5 0 0 1-7 0Z", "#fff") for x, h in ((rnd.uniform(-w + 10, w - 10), rnd.choice((6, 9, 13, 18))) for _ in range(6)))
+    # worn print: the outer ring breaks, the edges chip, the ink skips in streaks and specks
+    ring = [(-486 + 150, -276), (486 - 150, -276), (486, -126), (486, 126), (486 - 150, 276), (-486 + 150, 276), (-486, 126), (-486, -126)]
+    for k in range(40):
+        a, b = ring[k % 8], ring[(k + 1) % 8]; f = (k // 8 + rnd.random()) / 5; x, y = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
+        m += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{rnd.choice((6, 9, 13, 20))}" fill="#000"/>'
+    streak = lambda n, w, l: P("".join(f"M{rnd.uniform(-480, 480):.0f} {rnd.uniform(-270, 270):.0f}l{rnd.uniform(l * .4, l):.0f} {rnd.uniform(-l * .25, 0):.0f}" for _ in range(n)), "none", f'stroke="#000" stroke-width="{w}" stroke-linecap="round"')
+    m += streak(70, 2.2, 46) + streak(36, 4, 22) + streak(160, 3.4, .6) + streak(60, 6, .6)
+    G = '<linearGradient id="stI" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#ea2a22"/><stop offset=".35" stop-color="#d4140f"/><stop offset=".62" stop-color="#f0362c"/><stop offset="1" stop-color="#cf1610"/></linearGradient>'
+    return G + f'<mask id="st" maskUnits="userSpaceOnUse" x="-500" y="-290" width="1000" height="580">{m}</mask>' + R(-490, -280, 980, 560, "url(#stI)", 'mask="url(#st)"')
 
 
 def border():
@@ -263,8 +278,9 @@ def opening(D, zoom=1):
     css += kf("actC", [(0, "opacity:0;transform:scaleY(.1)"), (7.4, "opacity:0;transform:scaleY(.1)"), (7.65, "opacity:1;transform:scaleY(1.03)"), (7.75, "opacity:1;transform:none"), (16.9, "opacity:1;transform:none"), (17.2, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
     css += kf("actL", [(0, vis(1)), (HUNT + .3, vis(1)), (HUNT + .31, vis(0)), (E + .42, vis(0)), (E + .43, vis(1)), (LOOP, vis(1))])
     css += kf("actH", [(0, "opacity:0;" + vis(0)), (HUNT - .01, "opacity:0;" + vis(0)), (HUNT, "opacity:0;" + vis(1)), (HUNT + .3, "opacity:1;" + vis(1)), (E + .4, "opacity:1;" + vis(1)), (E + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
-    css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (S, "opacity:0;transform:scale(2.1)"), (S + .18, "opacity:.94;transform:scale(.95)"), (S + .28, "opacity:.94;transform:scale(1.025)"), (S + .4, "opacity:.94;transform:none"), (N, "opacity:.94;transform:none"), (N + .3, "opacity:0;transform:none")])
+    css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (S, "opacity:0;transform:scale(2.1)"), (S + .18, "opacity:.9;transform:scale(.95)"), (S + .28, "opacity:.9;transform:scale(1.025)"), (S + .4, "opacity:.88;transform:none"), (N, "opacity:.88;transform:none"), (N + .3, "opacity:0;transform:none")])
     css += kf("actE", [(0, "opacity:0"), (S + .5, "opacity:0"), (S + .7, "opacity:1"), (N, "opacity:1"), (N + .3, "opacity:0")])
+    css += kf("qTx", [(0, "opacity:0"), (7.95, "opacity:0"), (8.3, "opacity:1")]) + ".qTx{opacity:0}"
     rcss, sheet2 = result(D, N, E)
     css += rcss
     css += kf("actF", [(0, "opacity:0")] + [(3 + k * .14 + e, f"opacity:{v}") for k in range(8) for e, v in ((0, .75 * (k % 2)), (.13, .75 * (k % 2)))] + [(4.25, "opacity:0"), (LOOP, "opacity:0")])
