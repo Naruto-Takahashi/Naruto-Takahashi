@@ -4,8 +4,6 @@ on:
   schedule:
     - cron: "0 23 * * *"   # 08:00 JST
   workflow_dispatch:
-  push:   # temporary: exercise the job before it reaches main
-    branches: [feat/guild-card]
 
 permissions:
   contents: write
