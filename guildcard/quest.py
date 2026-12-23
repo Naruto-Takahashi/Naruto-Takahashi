@@ -104,55 +104,99 @@ def qrow(q):
 
 
 # ---- item box ---------------------------------------------------------------
-ITEM = [
-    ("コミット草", ["....1.....", "...111.1..", ".1..1.111.", "111.1..1..", ".1..11....", "....1..1..", "..1.1.111.", ".1111..1..", "..1.1.....", "....11...."], "#6fd06a"),
-    ("プルリク茸", ["..........", "...1111...", "..122111..", ".11221121.", "1111111221", "1211111111", "...3333...", "...3333...", "..33333...", ".........."], "#5fc4ea"),
-    ("マージ鉱石", ["..........", "....111...", "..112211..", ".11222111.", ".12211121.", "1122111221", "1111221111", ".11121111.", "..111111..", ".........."], "#c79af0"),
-    ("夜ふかしの玉", ["...1111...", ".11222211.", ".12211121.", "1221111111", "1211111111", "1111111121", "1111111221", ".11111221.", ".11122211.", "...1111..."], "#ff8a4a"),
-    ("伝説の護石", ["....11....", "...1221...", "3.112211.3", "3312222133", ".31222213.", ".31122113.", "3331221333", "3..1221..3", "....11....", "....33...."], "#ffe04a")]
-TH = (1, 5, 15, 40, 80)
-rank = lambda c: sum(c >= t for t in TH)
-
-
-def item(r, x, y, u):
-    n, g, c = ITEM[r - 1]
-    return grid(g, x, y, u, lambda v, i, j: {"1": c, "2": mix(c, "#ffffff", .62), "3": mix(c, "#3a1a10", .42)}[v], outline="#140a08")
+import items
 
 
 def deck():
-    o = R(0, 0, 1280, 720, "#8fdcee") + P("M0 210Q200 150 420 196T900 170T1280 206V420H0Z", "#c9f0f4") + P("M0 290Q240 240 520 280T1280 262V460H0Z", "#eefaf6")
-    o += R(150, 0, 22, 430, "#6d4a30") + R(560, 0, 18, 430, "#6d4a30") + P("M172 40Q400 120 560 40V200Q380 280 172 210Z", "#efe4c6") + P("M172 90Q400 170 560 90V120Q400 200 172 122Z", "#c4483c") + "".join(P(f"M161 0L{x} 430", "none", 'stroke="#8a6a44" stroke-width="4"') for x in (20, 330)) + P("M569 0L740 430", "none", 'stroke="#8a6a44" stroke-width="4"')
-    o += R(0, 424, 1280, 296, "#7d5636") + "".join(R(0, 430 + k * 38, 1280, 34, ("#8d6340", "#96704a", "#865c3a")[k % 3]) + "".join(R((k * 173 + j * 260) % 1280, 430 + k * 38, 3, 34, "#4f331d") for j in range(5)) for k in range(8))
-    o += R(0, 396, 1280, 34, "#5c3b23") + "".join(R(30 + k * 118, 366, 24, 64, "#6d4a30") + R(26 + k * 118, 358, 32, 12, "#c9a23c") for k in range(11))
-    return o + world.night_sky(672, 96, 40, 50, 260) + R(0, 0, 1280, 720, "url(#weave)") + world.falling(18)
+    """airship deck above a sea of clouds"""
+    o = '<linearGradient id="air" x2="0" y2="1"><stop offset="0" stop-color="#5fd0ea"/><stop offset="1" stop-color="#e8fbfb"/></linearGradient>' + R(0, 0, 1280, 720, "url(#air)")
+    for y, c, k in ((286, "#d5f1f2", 0), (330, "#b9dfe3", 60), (392, "#e9f8f6", 20), (470, "#a9d2d8", 90), (550, "#d9f0ef", 40)):
+        o += P(f"M-20 {y}" + "".join(f"q{40 + (i * 37 + k) % 30} {-26 - (i * 53 + k) % 22} {92 + (i * 29) % 40} 0" for i in range(13)) + "V720H-20Z", c)
+    # stern steps with the blue runner
+    for k in range(5): o += poly([(150 - k * -14, 330 - k * 20), (510 - k * 14, 330 - k * 20), (510 - k * 14, 312 - k * 20), (150 + k * 14, 312 - k * 20)], ("#6a4a30", "#7a5638")[k % 2]) + R(150 + k * 14, 309 - k * 20, 360 - k * 28, 4, "#a67c4e") + poly([(284 + k * 3, 330 - k * 20), (376 - k * 3, 330 - k * 20), (376 - k * 3, 310 - k * 20), (284 + k * 3, 310 - k * 20)], ("#2f8f97", "#3aa5ab")[k % 2])
+    # planks run to one vanishing point
+    vx, vy = 330, 120
+    at = lambda x, y: (round(vx + (x - vx) * (y - vy) / (720 - vy), 1), y)
+    L, Q = -620, 1090
+    o += poly([at(L, 330), at(Q, 330), at(Q, 720), at(L, 720)], "#8a6240")
+    for i, x in enumerate(range(L, Q, 90)):
+        o += poly([at(x, 330), at(x + 86, 330), at(x + 86, 720), at(x, 720)], ("#9a7048", "#8b633f", "#a57a50", "#80593a")[i * 7 % 4])
+        for k in range(2):
+            y = 350 + (i * 97 + k * 190) % 350; p, q = at(x, y), at(x + 86, y)
+            o += P(f"M{p[0]} {y}H{q[0]}", "none", 'stroke="#4c3320" stroke-width="3"')
+    o += poly([at(130, 330), at(530, 330), at(530, 720), at(130, 720)], "#2b8a92", 'opacity=".9"') + "".join(P("M{} {}L{} {}".format(*at(x, 330), *at(x, 720)), "none", 'stroke="#e2c06a" stroke-width="4"') for x in (160, 500))
+    for y in (372, 440, 540):
+        k = (y - vy) / 600; o += poly([(330, y - 26 * k), (330 + 80 * k, y), (330, y + 26 * k), (330 - 80 * k, y)], "none", f'stroke="#e2c06a" stroke-width="{5 * k:.1f}"')
+    # rail, bollards and rope on the open side
+    a, b = at(Q, 330), at(Q, 720)
+    o += poly([a, (a[0] + 16, 322), (b[0] + 60, 700), b], "#5d3f28") + poly([a, (a[0] + 16, 322), (a[0] + 20, 314), (a[0], 318)], "#c9a86a")
+    posts = [(at(Q, y)[0] + 8, y, (y - vy) / 600) for y in (340, 400, 490, 610)]
+    for (x, y, k), (x2, y2, k2) in zip(posts, posts[1:]): o += P(f"M{x} {y - 60 * k}Q{(x + x2) / 2} {(y + y2) / 2 + 10} {x2} {y2 - 60 * k2}", "none", f'stroke="#d8c8a0" stroke-width="{8 * k:.1f}"')
+    for x, y, k in posts: o += R(x - 14 * k, y - 80 * k, 32 * k, 84 * k, "#4b4a50") + R(x - 20 * k, y - 96 * k, 44 * k, 26 * k, "#77767e")
+    # rigging and a pennant
+    o += "".join(P(d, "none", 'stroke="#c8b78c" stroke-width="6"') + P(d, "none", 'stroke="#8d7b52" stroke-width="6" stroke-dasharray="3 7"') for d in ("M700 0L590 330", "M760 0L640 330", "M40 0L-10 420", "M90 0L130 330"))
+    o += "".join(f'<ellipse cx="{x}" cy="{y}" rx="9" ry="20" fill="#a48f60" transform="rotate(18 {x} {y})"/>' for x, y in ((668, 96), (722, 104)))
+    o += P("M604 300L686 60L756 84V322L700 296L664 330L640 298Z", "#23808a") + P("M614 292L690 72L752 92V108L698 92L632 288Z", "#e6d8a8") + poly([(716, 150), (744, 190), (716, 230), (688, 190)], "#c4583a", 'stroke="#e6d8a8" stroke-width="5"') + '<circle cx="716" cy="190" r="10" fill="#e6d8a8"/>'
+    return o + world.night_sky(672, 40, 26, 50, 260, .5) + R(0, 0, 1280, 720, "url(#weave)") + world.falling(18)
 
 
-CHEST = ["...111111111111...", "..12222222222221..", ".1222222222222221.", ".1333333333333331.", ".1222222442222221.", "111111114411111111", "122222214412222221", "122222211112222221", "133333333333333331", "122222222222222221", "122222222222222221", "111111111111111111"]
+def chest():
+    """iron-bound chest seen from a corner"""
+    G, S, D, I, Y = "#d9a441", "#a8742c", "#7a4f1f", "#4a4a5c", "#f3d27a"
+    o = '<ellipse cx="655" cy="580" rx="118" ry="24" fill="#24140a" opacity=".5"/>'
+    o += poly([(556, 474), (650, 516), (650, 594), (560, 548)], S) + poly([(650, 516), (746, 466), (742, 542), (650, 594)], G)
+    o += "".join(P(d, "none", f'stroke="{c}" stroke-width="3"') for d, c in (("M557 498L650 542M558 523L650 568", D), ("M650 542L745 492M650 568L743 517", S)))
+    o += poly([(556, 474), (650, 516), (746, 466), (652, 432)], "#1c0f08")
+    o += poly([(552, 462), (650, 505), (650, 456), (580, 416)], S) + poly([(650, 505), (750, 454), (736, 412), (650, 456)], G) + poly([(580, 416), (650, 456), (736, 412), (668, 380)], Y)
+    o += "".join(P(d, "none", f'stroke="{c}" stroke-width="3"') for d, c in (("M609 433L700 395M630 445L718 404", G), ("M568 438L650 480L743 433", D)))
+    # bands
+    o += poly([(583, 476), (601, 484), (606, 430), (590, 421)], I) + poly([(590, 421), (606, 430), (694, 393), (678, 385)], "#63637a") + poly([(585, 488), (602, 496), (603, 570), (587, 562)], I)
+    o += poly([(690, 485), (710, 474), (704, 428), (686, 437)], I) + poly([(691, 496), (710, 486), (708, 561), (690, 571)], I)
+    o += poly([(641, 512), (650, 516), (660, 511), (660, 588), (650, 594), (641, 590)], Y) + P("M560 548L650 594L742 542M552 462L650 505L750 454", "none", f'stroke="{Y}" stroke-width="5" stroke-linejoin="round"')
+    o += poly([(634, 488), (650, 496), (668, 487), (668, 524), (650, 534), (634, 525)], "#63637a", 'stroke="#23232e" stroke-width="3"') + '<circle cx="650" cy="511" r="6" fill="#15151c"/>'
+    return o + "".join(f'<circle cx="{x}" cy="{y}" r="3" fill="#b8b8cc"/>' for x, y in ((594, 504), (595, 552), (700, 500), (699, 552), (593, 466), (698, 466)))
+
+
+def window(x, y, w, h, fill, c1, c2):
+    """menu window: coloured rules above and below, gold scrolls on the corners"""
+    o = R(x, y, w, h, fill, 'opacity=".94"') + "".join(R(a, y, 5, h, "#0b0606") for a in (x - 3, x + w - 2))
+    for q in (y - 6, y + h - 6): o += R(x - 3, q, w + 6, 13, "#0b0606") + R(x, q + 3, w, 5, c1) + R(x, q + 8, w, 2.4, c2)
+    for a in (x - 1, x + w + 1):
+        for b in (y, y + h):
+            o += R(a - 13, b - 13, 26, 26, "#0b0606")
+            f = 1 if a < x + w / 2 else -1
+            o += P(f"M{a + 9 * f} {b + 8}H{a - 8 * f}V{b - 8}H{a + 8 * f}V{b + 2}H{a - 1 * f}V{b - 2}", "none", 'stroke="#f7e27a" stroke-width="3.6"')
+    return o
 
 
 def box(D):
     days = D["calendar"]; per = 92; pages_ = [days[max(0, e - per):e] for e in range(len(days), 0, -per)][:4]; n = len(pages_); sec = 5
-    css = f"@keyframes pg{{0%{{visibility:visible}}{100 / n:.3f}%,100%{{visibility:hidden}}}}.pg{{visibility:hidden;animation:pg {n * sec}s step-end infinite}}" + "".join(f".d{i}{{animation-delay:{(i - n) * sec if i else 0}s}}" for i in range(n)) + "@keyframes cur{50%{opacity:.35}}.cur{animation:cur .9s infinite}@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-5px)}}.hop{animation:hop .8s infinite}@media(prefers-reduced-motion:reduce){*{animation:none!important}.d0{visibility:visible}}"
-    o = "<defs>" + "".join(f'<g id="i{r}">{item(r, 0, 0, 3.6)}</g>' for r in range(1, 6)) + "</defs>" + deck() + gold(1094, 14, f"{D['now']}pt")
-    o += '<ellipse cx="560" cy="566" rx="150" ry="18" fill="#2c1808" opacity=".5"/>' + grid(CHEST, 470, 432, 10.5, lambda v, i, j: {"1": "#4a2c18", "2": "#a8703c", "3": "#d9b04a", "4": "#f7e08a"}[v]) + f'<g class="hop">{ai("Claude", 398, 560, 1.2)}</g>' + ai("Codex", 288, 548, 1.1) + ai("Agy", 180, 566, 1.15) + f'<g class="hop">{ai("Muse", 74, 556, 1.05)}</g>'
-    X, Y, W, H = 756, 56, 500, 640
-    o += R(X, Y, W, H, "#3a1516", 'opacity=".95" stroke="#1a0808" stroke-width="5"') + R(X + 5, Y + 5, W - 10, H - 10, "none", 'stroke="#a5302a" stroke-width="3"') + R(X + 7, Y + 7, W - 14, 46, "#6d1d1c") + "".join(curl(a, b, "#f2d23c", p, q, 3.4) for a, p in ((X - 4, 1), (X + W + 4, -1)) for b, q in ((Y - 4, 1), (Y + H + 4, -1)))
-    o += T("アイテムボックス", X + 20, Y + 40, 27, "#f2c93c", w=820, maxw=190) + T("1マス＝1日", X + 222, Y + 39, 21, "#f6e9d0", w=740, maxw=100) + key(X + 330, Y + 21, "L") + key(X + W - 38, Y + 21, "R")
-    for j in range(10):
-        for i in range(10): o += R(X + 16 + i * 47, Y + 64 + j * 47, 44, 44, "#54211f", 'rx="4"')
+    css = f"@keyframes pg{{0%{{visibility:visible}}{100 / n:.3f}%,100%{{visibility:hidden}}}}.pg{{visibility:hidden;animation:pg {n * sec}s step-end infinite}}" + "".join(f".d{i}{{animation-delay:{(i - n) * sec if i else 0}s}}" for i in range(n)) + "@keyframes cur{50%{opacity:.45}}.cur{animation:cur .9s infinite}@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-5px)}}.hop{animation:hop .8s infinite}@media(prefers-reduced-motion:reduce){*{animation:none!important}.d0{visibility:visible}}"
+    kinds = range(len(items.ITEMS))
+    o = "<defs>" + "".join(map(items.symbol, kinds)) + "</defs>" + deck() + gold(1094, 8, f"{D['now']}pt") + chest()
+    o += '<ellipse cx="486" cy="592" rx="70" ry="10" fill="#24140a" opacity=".5"/>' + hunter(486, 594, .36)
+    o += f'<g class="hop">{ai("Claude", 350, 584, 1)}</g>' + ai("Codex", 246, 566, .95) + ai("Agy", 152, 586, 1) + f'<g class="hop">{ai("Muse", 58, 572, .9)}</g>'
+    X, Y, W, H = 764, 62, 492, 630
+    o += window(X, Y, W, H, "#352020", "#c22a22", "#5d8a1c") + R(X + 3, Y + 8, W - 6, 46, "#70343a")
+    o += T("アイテムボックス", X + 14, Y + 41, 28, "#ecc62e", w=820, maxw=196) + T("1マス＝1日", X + 222, Y + 40, 20, "#f6e9d0", w=740, maxw=96) + key(X + 332, Y + 22, "L") + key(X + W - 32, Y + 22, "R")
+    gx, gy, u = X + 11, Y + 62, 47
+    oct_ = "".join(f"M{gx + i * u + 10} {gy + j * u}h27l9 9v27l-9 9h-27l-9 -9v-27z" for j in range(10) for i in range(10))
+    o += P(oct_, "#542429")
+    fmt = lambda d: f"{int(d[5:7])}/{int(d[8:])}"
     for k, pg in enumerate(pages_):
-        g = T(f"{k + 1} / {n}", X + 407, Y + 40, 25, "#fff", "m", 680, 2); best = max(range(len(pg)), key=lambda i: (pg[i][1], i)); tot = sum(c for _, c in pg)
+        best = max(range(len(pg)), key=lambda i: (pg[i][1], i)); tot = sum(c for _, c in pg)
+        cx, cy = gx + best % 10 * u, gy + best // 10 * u
+        g = T(f"{k + 1} / {n}", X + 404, Y + 41, 27, "#fff", "m", 680, 2)
+        g += P(f"M{cx + 8} {cy - 2}h31l9 9v31l-9 9h-31l-9 -9v-31z", "#542429", 'stroke="#f5b312" stroke-width="6" class="cur"')
         for i, (d, c) in enumerate(pg):
-            if c: g += f'<use href="#i{rank(c)}" x="{X + 20 + i % 10 * 47}" y="{Y + 68 + i // 10 * 47}"/>'
-        cx, cy = X + 16 + best % 10 * 47, Y + 64 + best // 10 * 47
-        g += f'<rect x="{cx}" y="{cy}" width="44" height="44" rx="6" fill="none" stroke="#ffd83a" stroke-width="5" class="cur"/>'
-        fmt = lambda d: f"{int(d[5:7])}/{int(d[8:])}"
-        g += T(f"{fmt(pg[0][0])}〜{fmt(pg[-1][0])}", X + 20, Y + 584, 24, "#f6f0e4", w=720) + T("この期間の貢献", X + 262, Y + 584, 21, "#5fb0f0", w=800) + T(f"{tot}回", X + W - 20, Y + 584, 24, "#f6f0e4", "r", 740)
-        d, c = pg[best]; r = rank(c) or 1
-        p = R(24, 56, 560, 232, "#10292c", 'opacity=".93" stroke="#0a1416" stroke-width="5"') + R(29, 61, 550, 222, "none", 'stroke="#3f8f9b" stroke-width="3"') + "".join(curl(a, b, "#f2d23c", s, q, 3) for a, s in ((20, 1), (588, -1)) for b, q in ((52, 1), (292, -1)))
-        p += R(46, 78, 76, 76, "#080808", 'stroke="#6d6558" stroke-width="2"') + item(r, 54, 86, 6) + T(ITEM[r - 1][0], 142, 108, 29, "#fff", w=780) + T(f"RARE {r * 2 - 1}", 142, 146, 25, "#d9c62f", w=760) + T("所持数", 300, 146, 23, "#3f9cf0", w=840) + T(f"×{c}", 390, 146, 26, "#ff5148", w=780)
-        for q, t in enumerate((f"{int(d[:4])}年{int(d[5:7])}月{int(d[8:])}日に手に入れた、" if c else "この3か月は、まだ空っぽ。", "この3か月でいちばんの大物。" if c else "次の狩りを待っている。", "1マスが1日分。働いた日ほどレアになる。")): p += T(t, 48, 192 + q * 35, 24.4, "#f6f6f2", w=720, maxw=520)
+            if c: g += items.use(*items.pick(c), gx + i % 10 * u + 2.5, gy + i // 10 * u + 1.5, 42)
+        g += T(f"{fmt(pg[0][0])}〜{fmt(pg[-1][0])}", X + 16, Y + 562, 24, "#f6f0e4", w=720) + T("この期間の貢献", X + 254, Y + 561, 21, "#1f8cff", w=840) + T(f"{tot}回", X + W - 14, Y + 562, 25, "#f6f0e4", "r", 740)
+        d, c = pg[best]; r, col = items.pick(c) or (0, items.ITEMS[0][2][0])
+        p = window(28, 62, 552, 226, "#1d3c42", "#3f8fa8", "#173a48")
+        p += R(48, 84, 76, 76, "#050505", 'stroke="#6d6558" stroke-width="2.4"') + items.use(r, col, 54, 90, 64) + T(items.ITEMS[r][1], 140, 114, 30, "#fff", w=780) + T(f"RARE {r + 1}", 140, 152, 26, "#ecdf3a" if r > 1 else "#fff", w=760) + T("所持数", 284, 152, 24, "#1f8cff", w=840) + T("×", 392, 152, 26, "#fff", w=700) + T(f"{c}", 416, 152, 27, "#ff3b30", w=800)
+        for q, t in enumerate((f"{int(d[:4])}年{int(d[5:7])}月{int(d[8:])}日に手に入れた、" if c else "この3か月は、まだ空っぽ。", "この3か月でいちばんの大物。" if c else "次の狩りを待っている。", "働いた日ほど、珍しいアイテムになる。")): p += T(t, 48, 200 + q * 34, 24.4, "#f6f6f2", w=720, maxw=510)
         o += f'<g class="pg d{k}">{g}{p}</g>'
-    o += R(X + 14, Y + 548, W - 28, 2, "#a5302a")
-    leg = "".join(item(r, X + 20 + (r - 1) * 93, Y + 600, 2.5) + T(f"{TH[r - 1]}回〜", X + 50 + (r - 1) * 93, Y + 621, 18.5, "#e8dcc8", w=720) for r in range(1, 6))
-    return svg("1年分の活動をアイテムにしたボックス", frame(o + leg, 24, 604, 700, 92) + T("この1年で集めたアイテムです。", 42, 640, 24, "#f6f6f2", w=720) + T("3か月ずつ、4ページに分かれています。", 42, 676, 24, "#f6f6f2", w=720), css)
+    # legend: few to many
+    o += T("1回", X + 16, Y + 604, 20, "#e8dcc8", w=740) + T(f"{items.ITEMS[-1][0]}回〜", X + W - 14, Y + 604, 20, "#e8dcc8", "r", 740)
+    o += "".join(items.use(k, items.ITEMS[k][2][0], X + 56 + k * 34, Y + 581, 31) for k in kinds)
+    return svg("1年分の活動をアイテムにしたボックス", frame(o, 24, 604, 700, 92) + T("この1年で集めたアイテムです。", 42, 640, 24, "#f6f6f2", w=720) + T("3か月ずつ、4ページに分かれています。", 42, 676, 24, "#f6f6f2", w=720), css)
