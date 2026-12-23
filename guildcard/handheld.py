@@ -1,7 +1,7 @@
 """The opening movie, first seen on an open New Nintendo 3DS LL (metallic black) lying on a desk at night;
 after a couple of seconds the view closes in until the upper screen fills the frame, and stays there.
 The console is drawn in its own millimetres (body 160 x 93.5 per half, screens 106.2 x 63.72 and 84.96 x 63.72)."""
-import re
+import math, re
 import draw, opening, world
 from pages import *
 
@@ -92,11 +92,11 @@ def defs():
     return o
 
 
-def btn(x, y, r, label="", col="#fff", fill="url(#n3K)", cls=""):
-    """round button with its letter, raised from the face; only the cap moves when pressed"""
-    o = f'<circle cx="{x}" cy="{y + .35}" r="{r + .25}" fill="#000" opacity=".6"/><g{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}><circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="#08090a" stroke-width=".22"/>'
+def btn(x, y, r, label="", col="#fff", fill="url(#n3K)"):
+    """round button with its letter, raised from the face"""
+    o = f'<circle cx="{x}" cy="{y + .35}" r="{r + .25}" fill="#000" opacity=".6"/><circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="#08090a" stroke-width=".22"/>'
     o += P(f"M{x - r * .72:.2f} {y - r * .45:.2f}A{r * .85:.2f} {r * .85:.2f} 0 0 1 {x + r * .5:.2f} {y - r * .74:.2f}", "none", 'stroke="#fff" stroke-width=".22" opacity=".22" stroke-linecap="round"')
-    return o + (tm(label, x, y + r * .42, r * 1.05, col, "m", 600) if label else "") + "</g>"
+    return o + (tm(label, x, y + r * .42, r * 1.05, col, "m", 600) if label else "")
 
 
 def panel(d, edge):
@@ -154,7 +154,7 @@ def body():
     # C-stick, ABXY, START / SELECT
     o += '<circle cx="134.9" cy="100.2" r="3.4" fill="#08090a" stroke="#3d4147" stroke-width=".25"/>' + btn(134.9, 100.2, 2.6, fill="url(#n3C)")
     for l, dx, dy, c in (("X", 0, -8.3, "#4e8cff"), ("Y", -8.6, 0, "#35b858"), ("A", 8.6, 0, "#ff4a4a"), ("B", 0, 8.1, "#f2c230")):
-        o += btn(143.5 + dx, 117.9 + dy, 4, l, c, cls="n3A" if l == "A" else "")
+        o += btn(143.5 + dx, 117.9 + dy, 4, l, c)
     for y, l in ((144, "START"), (153.9, "SELECT")): o += btn(134.9, y, 2.5) + tm(l, 138, y + 1, 2.2, "#666b73", w=700)
     return o
 
@@ -203,10 +203,11 @@ def lower():
     # crafting from the list: a pot with its curl of steam
     pot = P("M71 196Q66 200 66 205Q66 212 80 212Q94 212 94 205Q94 200 89 196Z", "#f4f1ea", 'stroke="#3a2a18" stroke-width="1"') + R(72, 192.5, 16, 4, "#e2ddd2", 'rx="1.5" stroke="#3a2a18" stroke-width=".9"') + "".join(f'<circle cx="{x}" cy="205" r="1.7" fill="#3a2a18"/>' for x in (74, 80, 86)) + P("M80 192Q73 188 78 184Q85 181 82 177Q79 175 77 178", "none", 'stroke="#c8a070" stroke-width="2" stroke-linecap="round"')
     o += badge(80, 196, pot) + plate(80, 218, "リストから調合")
-    # the virtual D-pad, held in an oval of carved rope
-    cx, cy = 240, 96
-    for s_ in (-1, 1):
-        arc = f"M{cx + s_ * 9} {cy - 60}C{cx + s_ * 34} {cy - 50} {cx + s_ * 34} {cy + 50} {cx + s_ * 9} {cy + 60}"
+    # the virtual D-pad, held in an oval of carved rope broken at the four diagonals
+    cx, cy, rx, ry = 240, 96, 32, 58
+    pt = lambda a: f"{cx + rx * math.cos(math.radians(a)):.1f} {cy + ry * math.sin(math.radians(a)):.1f}"
+    for mid, half in ((0, 34), (90, 26), (180, 34), (270, 26)):
+        arc = f"M{pt(mid - half)}A{rx} {ry} 0 0 1 {pt(mid + half)}"
         o += P(arc, "none", 'stroke="#b3a68e" stroke-width="7.4" stroke-linecap="round"') + P(arc, "none", 'stroke="#ddd2bf" stroke-width="5"') + P(arc, "none", 'stroke="#b3a68e" stroke-width="1.4" stroke-dasharray="1.6 2.2"')
     cross = lambda d: f"M{cx - 9 + d} {cy - 49 + d}H{cx + 9 - d}V{cy - 17 + d}H{cx + 22 - d}V{cy + 17 - d}H{cx + 9 - d}V{cy + 49 - d}H{cx - 9 + d}V{cy + 17 - d}H{cx - 22 + d}V{cy - 17 + d}H{cx - 9 + d}Z"
     o += f'<g class="n3p">{P(cross(0), "#2e2119", "transform=\"translate(1.6 2.2)\"")}{P(cross(0), "#9c8a7b", "stroke=\"#2e2119\" stroke-width=\"2.6\" stroke-linejoin=\"round\"")}{P(cross(3.2), "url(#n3E)")}'
@@ -230,7 +231,7 @@ def desk():
     o += "".join(P(f"M-260 {y:.1f}C-80 {y + rnd.uniform(-6, 6):.1f} 120 {y + rnd.uniform(-6, 6):.1f} 420 {y + rnd.uniform(-4, 4):.1f}", "none", f'stroke="{line}" stroke-width="{rnd.uniform(.3, .9):.2f}" opacity=".6"') for y in (rnd.uniform(-80, 260) for _ in range(26)))
     o += R(-260, -80, 680, 340, "url(#n3J)") + f'<ellipse cx="80" cy="96" rx="96" ry="98" fill="url(#n3W)" opacity="{.9 if n else .6}"/>'
     # the mug, seen from above
-    return o + '<circle cx="214" cy="44" r="25" fill="#000" opacity=".3"/><circle cx="212" cy="41" r="24" fill="#e9e3d8"/><circle cx="212" cy="41" r="19.5" fill="#d4ccbe"/><circle cx="212" cy="41" r="18" fill="#3b2418"/><ellipse cx="206" cy="35" rx="7" ry="4" fill="#fff" opacity=".12"/>' + R(232, 36, 14, 10, "none", 'rx="5" stroke="#e9e3d8" stroke-width="4"')
+    return o + '<circle cx="206" cy="44" r="25" fill="#000" opacity=".3"/><circle cx="204" cy="41" r="24" fill="#e9e3d8"/><circle cx="204" cy="41" r="19.5" fill="#d4ccbe"/><circle cx="204" cy="41" r="18" fill="#3b2418"/><ellipse cx="198" cy="35" rx="7" ry="4" fill="#fff" opacity=".12"/>' + R(224, 36, 14, 10, "none", 'rx="5" stroke="#e9e3d8" stroke-width="4"')
 
 
 # ---- putting it together ---------------------------------------------------
@@ -264,11 +265,11 @@ def handheld(D, phone=False):
     css = f"@keyframes n3z{{0%,{a:.2f}%{{transform:{far};animation-timing-function:cubic-bezier(.6,0,.3,1)}}{b:.2f}%,100%{{transform:{near}}}}}.n3z{{transform:{near};animation:n3z {LOOP}s infinite}}"
     css += kf("n3o", [(0, "visibility:visible"), (HOLD + ZOOM + .05, "visibility:visible"), (HOLD + ZOOM + .06, "visibility:hidden")]) + ".n3o{visibility:hidden}"
     t = HOLD + ZOOM
-    css += kf("n3w", [(0, "filter:none;opacity:0"), (t, "filter:none;opacity:0"), (t + .01, "filter:url(#wall);opacity:0"), (t + .35, "filter:url(#wall);opacity:1")]) + ".n3w{filter:url(#wall)}"
+    css += kf("n3w", [(0, "filter:none;opacity:0"), (t + .24, "filter:none;opacity:0"), (t + .25, "filter:url(#wall);opacity:0"), (t + .6, "filter:url(#wall);opacity:1")]) + ".n3w{filter:url(#wall)}"
     # a short dip to black where the loop starts over on the whole console
     css += kf("n3b", [(0, "opacity:1"), (.3, "opacity:0"), (LOOP - .4, "opacity:0"), (LOOP, "opacity:1")]) + ".n3b{opacity:0}"
-    # the kick tab is tapped once while the console is in view, and A confirms the save
-    css += kf("n3f", [(0, "opacity:0"), (1.2, "opacity:0"), (1.25, "opacity:.55"), (1.6, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [1.2], .2, "translateY(1px)") + press("n3A", [2.95])
+    # the kick tab is tapped once while the console is in view
+    css += kf("n3f", [(0, "opacity:0"), (1.2, "opacity:0"), (1.25, "opacity:.55"), (1.6, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [1.2], .2, "translateY(1px)")
     con = desk() + body() + f'<svg x="{LO[0]:g}" y="{LO[1]:g}" width="{LO[2]:g}" height="{LO[3]:g}" viewBox="0 0 320 240">{lower()}</svg>'
     o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"{head[head.index(" role"):]}<defs>{defs()}{keep()}</defs><style>{css}</style>'
     return o + R(0, 0, 1280, 720, "#000") + f'<g class="n3z"><g class="n3o">{con}</g>{movie}</g>' + R(0, 0, 1280, 720, "#000", 'class="n3b"') + "</svg>"
