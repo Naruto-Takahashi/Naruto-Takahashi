@@ -201,15 +201,20 @@ def border():
 
 
 def back():
-    """dark stone behind the record sheet, with the clear stamp worn into it"""
-    rnd = random.Random(8); o = R(0, 0, 1280, 720, "#0b1013"); y = 0
+    """dark rubble wall behind the record sheet, with the clear stamp worn into it"""
+    rnd = random.Random(8); o = R(0, 0, 1280, 720, "#06090b"); y = 0; hi = ""
     while y < 720:
-        h = rnd.choice((62, 76, 90)); x = -rnd.randint(0, 120)
+        h = rnd.choice((30, 36, 42, 48)); x = -rnd.randint(0, 60)
         while x < 1280:
-            w = rnd.choice((130, 170, 220)); o += R(x + 2, y + 2, w - 4, h - 4, rnd.choice(("#1b2429", "#202a2f", "#182024", "#232d30")), 'rx="4"') + R(x + 5, y + 3, w - 12, 2, "#36444a", 'opacity=".5"'); x += w
+            w = rnd.choice((48, 64, 80, 96, 120)); dy = rnd.randint(-2, 2)
+            o += f'<rect x="{x + 2}" y="{y + 2 + dy}" width="{w - 4}" height="{h - 4}" rx="{rnd.choice((3, 6, 9))}" fill="{rnd.choice(("#1b2429", "#202a2f", "#182024", "#232d30", "#151c20", "#262f33"))}"/>'
+            hi += f"M{x + 5} {y + 4 + dy}h{w - 12}"; x += w
         y += h
-    o += '<g transform="translate(640 366) rotate(-7) scale(.86)" opacity=".5"><use href="#stp"/></g>' + R(0, 0, 1280, 720, "#070b0d", 'opacity=".28"')
-    return o + band(-10, 0, 590, 56, "#c40d0a", 4, 6, 8) + R(0, 49, 566, 2.6, "#f0a020") + R(0, 4, 566, 2.6, "#f0a020") + T("更新情報", 22, 40, 31, "#fff", w=720, ls=1)
+    o += P(hi, "none", 'stroke="#3a484e" stroke-width="2" opacity=".45"')
+    o += '<radialGradient id="vgR" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>'
+    o += '<g transform="translate(640 372) scale(.9)" opacity=".62"><use href="#stp"/></g>' + R(0, 0, 1280, 720, "#070b0d", 'opacity=".3"') + R(0, 0, 1280, 720, "url(#vgR)")
+    o += band(-10, 0, 590, 56, "#c40d0a", 4, 6, 8) + R(0, 49, 566, 2.6, "#f0a020") + R(0, 4, 566, 2.6, "#f0a020") + "".join(poly([(x, 19), (x + 9, 28), (x, 37)], "#f0a020") for x in (548, 560))
+    return o + T("更新情報", 22, 40, 31, "#fff", w=720, ls=1)
 
 
 def foot(N, E):

@@ -30,7 +30,7 @@ def bug():
     petal = lambda d, f, veins: sh(d, f) + P(d, Q) + ln(veins, V, 10, 'opacity=".75"') + ln(veins, L, 3)
     grad = lambda i, *c: f'<linearGradient id="{i}" x2="0" y2="1">' + "".join(f'<stop offset="{k / (len(c) - 1):g}" stop-color="{v}"/>' for k, v in enumerate(c)) + "</linearGradient>"
     o = "<defs>" + grad("bgG", "#ffd858", "#e0a823", "#b07a12", "#6e4a08") + grad("bgS", "#d29d22", "#a06f12", "#583a06") + grad("bgO", "#6f7130", "#4a4c1e", "#262810")
-    o += '<linearGradient id="bgP" x2=".4" y2="1"><stop offset=".25" stop-color="#b48ad8" stop-opacity="0"/><stop offset="1" stop-color="#9a74d0" stop-opacity=".38"/></linearGradient>'
+    o += '<linearGradient id="bgP" x2=".4" y2="1"><stop offset=".3" stop-color="#e4d0ff" stop-opacity="0"/><stop offset="1" stop-color="#cfb0f4" stop-opacity=".34"/></linearGradient>'
     o += '<pattern id="bSc" width="40" height="26" patternUnits="userSpaceOnUse"><path d="M0 26a20 15 0 0 1 40 0M-20 13a20 15 0 0 1 40 0M20 13a20 15 0 0 1 40 0" fill="none" stroke="#3c2a06" stroke-width="3" opacity=".34"/><path d="M6 21a14 9 0 0 1 22 -2M-14 8a14 9 0 0 1 22 -2M26 8a14 9 0 0 1 22 -2" fill="none" stroke="#fff4b8" stroke-width="2" opacity=".3"/></pattern></defs>'
     # silk, holding the beast up
     silk = "M1180 385L1620 196M410 575L-260 420M1000 424L1500 -120M760 446L700 -700M1250 300L1330 -700M590 525L645 510"
@@ -68,6 +68,8 @@ def bug():
     o += petal("M902 412C926 378 972 386 978 430C1044 500 1074 560 1090 640L1116 794L1058 802C1036 758 960 742 940 662C928 580 944 480 934 440Z", G, "M960 470C1000 540 1030 620 1040 740M950 540C970 610 1000 670 1020 730M1000 500C1050 580 1070 660 1084 770") + ln("M930 410C950 396 962 410 966 440", L, 9) + rim("M980 432C1046 502 1076 562 1092 640", 4)
     o += sh("M530 728L580 746L548 806L494 894L450 908L442 868L476 818Z", O) + ln("M470 850L520 770", "#8d9240", 6)
     o += petal("M760 430L738 528L704 640C694 744 640 784 572 764L532 742C556 620 640 560 700 496Z", G, "M700 540C650 600 610 660 584 750M720 560C690 640 670 700 630 760M672 540C610 600 570 670 556 738") + P("M760 430L700 496C680 520 660 534 640 552L694 536L738 500Z", L) + "</g>"
+    # knuckled joints
+    o += "".join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r * .8:.0f}" fill="url(#bgO)" stroke="{K}" stroke-width="5"/><ellipse cx="{x - r * .3:.0f}" cy="{y - r * .35:.0f}" rx="{r * .35:.0f}" ry="{r * .2:.0f}" fill="#b8b860" opacity=".7"/>' for x, y, r in ((748, 652, 16), (860, 662, 15), (1086, 828, 18), (548, 804, 16), (500, 890, 14)))
     # folded sickle arm, big as a shield, serrated along its cutting edge
     o += '<g class="qSk"><g class="iSk">' + sh("M468 600L560 474L614 512L548 650Z", S) + sh("M120 640L14 590L44 650L-4 668L70 690L60 716L160 724Z", O) + sh("M200 730L250 790L320 830L310 770L370 826L388 770L340 736Z", O)
     sk = "M106 594C128 540 200 512 276 518L292 526C344 518 392 540 424 572C474 592 524 602 552 600C546 684 482 744 402 754C300 768 200 752 158 720C120 690 98 642 106 594Z"
