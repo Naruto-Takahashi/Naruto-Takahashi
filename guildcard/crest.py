@@ -74,12 +74,12 @@ def crest(name, colours, x, y, u):
 
     primary, accent = (list(colours) + ["#c49b49", "#bb8552"])[:2]
     pal = {
-        "1": mix(primary, "#f3c68d", .28),
-        "2": mix(primary, "#231917", .57),
-        "3": mix(accent, "#ebc796", .37),
-        "4": "#ebd6ad",
+        "1": mix(primary, "#ffe4a9", .12),
+        "2": mix(primary, "#231917", .48),
+        "3": mix(accent, "#ffe4a9", .14),
+        "4": "#ffdf97",
         "5": "#211a16",
-        "6": "#ffdf83",
+        "6": "#ffdf97",
     }
     return grid(mask, x, y + (20 - len(mask)) / 2 * u, u, lambda v, i, j: pal[v], mirror=True, outline="#211a16")
 
@@ -91,5 +91,5 @@ def framed(name, colours, x, y, s):
     o += P("M8 91V9h83M9 83h5m-5-8h5m77-57h-5m5 8h-5", "none", 'stroke="#ac956e" stroke-width="1.4" opacity=".68"')
     o += P("M92 9v83H9", "none", 'stroke="#44382e" stroke-width="2"')
     o += P("M9 28l15-6m-12 44l19-8m31 23l29-12M32 13l12-4", "none", 'stroke="#b39e83" stroke-width="1.1" opacity=".42"')
-    o += crest(name, colours, 10, 10, 4)
+    o += '<g transform="translate(7 0) scale(4.3 5)">' + crest(name, colours, 0, 0, 1) + "</g>"
     return f'<g transform="translate({x:g} {y:g}) scale({s / 100:g})">{o}</g>'

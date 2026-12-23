@@ -3,7 +3,7 @@ from opening import *
 from crest import framed
 
 STAR = lambda c: 1 + sum(c >= t for t in (30, 60, 120, 250, 500, 1000))
-TAGS = {"NEW": ("#a94815", "#fff3c9"), "狩猟中": ("#8d2865", "#ffebf3"), "CLEAR": ("#176783", "#ebf9ff")}
+TAGS = {"NEW": "#e95c24", "狩猟中": "#c32c94", "CLEAR": "#1a9ad6"}
 
 
 def star(x, y, r):
@@ -11,12 +11,14 @@ def star(x, y, r):
 
 
 def flag(x, y, w, h, t):
-    c, f = TAGS[t]
+    c = TAGS[t]
+    edge = mix(c, "#1d1122", .42)
     o = band(x, y + 2, w, h, "#201519", 2, h * .16, h * .19, 'opacity=".48"')
     o += band(x, y, w, h, c, 2, h * .16, h * .19)
     o += band(x + 2, y + 1, w - 4, h - 2, "url(#stitch)", 2, h * .16, h * .19)
-    o += R(x + 7, y + 2, w - 14, 1.6, f, 'opacity=".46"') + R(x + 7, y + h - 3, w - 14, 1.2, f, 'opacity=".34"')
-    return o + T(t, x + w / 2, y + h * .77, h * .77, f, "m", 880, .8, maxw=w - h * .54)
+    o += R(x + 7, y + 2, w - 14, 1.6, "#fff", 'opacity=".52"') + R(x + 7, y + h - 3, w - 14, 1.2, edge, 'opacity=".52"')
+    return o + T(t, x + w / 2, y + h * .77, h * .77, "#fff", "m", 900, .8, maxw=w - h * .54,
+                 extra=f'stroke="{edge}" stroke-width="1.3" stroke-linejoin="round" paint-order="stroke"')
 
 
 def wrap(s, size, w, n, wt=720):
@@ -52,21 +54,18 @@ svg = lambda alt, body, css="": '<svg xmlns="http://www.w3.org/2000/svg" viewBox
 ROW_DEFS = """<pattern id="stitch" width="9" height="6" patternUnits="userSpaceOnUse">
 <path d="M0 6L6 0M5 6L9 2" fill="none" stroke="#fff4da" stroke-width=".7" opacity=".14"/>
 </pattern><linearGradient id="slip" x2="0" y2="1">
-<stop stop-color="#e4decf"/><stop offset=".83" stop-color="#cfc5b7"/><stop offset="1" stop-color="#aba398"/>
+<stop stop-color="#d6d4d6"/><stop offset=".83" stop-color="#c9c7cb"/><stop offset="1" stop-color="#a9a7ad"/>
 </linearGradient><linearGradient id="selectedSlip" x2="0" y2="1">
-<stop stop-color="#fffdf0"/><stop offset=".82" stop-color="#e2edec"/><stop offset="1" stop-color="#9ebcba"/>
+<stop stop-color="#fff"/><stop offset=".83" stop-color="#f7f8fc"/><stop offset="1" stop-color="#c7d2e9"/>
 </linearGradient>"""
 
 
 def slip(x, y, w, h, selected):
-    ink = "#27676a" if selected else "#66647b"
     fill = "url(#selectedSlip)" if selected else "url(#slip)"
-    d = f"M{x} {y + 8}l8 -8h{w - 8}v{h}H{x + 8}l-8 -8z"
-    o = P(d, "#160f0b", 'transform="translate(1 3)" opacity=".65"') + P(d, fill)
-    o += P(f"M{x + 9} {y + 1.5}H{x + w - 2}", "none", 'stroke="#fff8e6" stroke-width="2" opacity=".7"')
-    o += R(x + 14, y + 2, 5, h - 4, ink)
-    if selected:
-        o += P(f"M{x + 4} {y + h / 2 - 5}l6 5-6 5z", ink)
+    o = R(x, y, w, h + 2, "#151319")
+    o += band(x, y, w, h, fill, 2, 6, 7) + band(x, y, w, h, "url(#stitch)", 2, 6, 7)
+    o += R(x + 8, y + 2, w - 16, 1.2, "#fff", 'opacity=".52"')
+    o += R(x + 14, y, 5, h, "#0b3cc0" if selected else "#3558a5")
     return o
 
 
@@ -110,13 +109,16 @@ def seal(x, y):
 
 
 def chart(x, y):
-    o = P("M0 53L22 32 48 36 58 18 77 22 98 10 114 12l18 22-6 15 9 7-16 23-38 1-17 12-32-10-2-17z",
-          "#829984", 'stroke="#678172" stroke-width="2"')
-    o += P("M13 53L30 43l21 4 13-16 17 4 17-11M43 70l23 6 17-10 31-1M94 37l17 6-11 11M17 88h16m-8-8v16",
-           "none", 'stroke="#f6eac8" stroke-width="2.2"')
-    o += P("M38 61l39-10 27-21", "none", 'stroke="#805944" stroke-width="2.6" stroke-dasharray="3 4"')
-    o += P("M77 43l7 8-7 8-7-8z", "#805944")
-    return f'<g transform="translate({x} {y})" opacity=".24">{o}</g>'
+    ink = "#338f85"
+    o = P("M2 111l23-25h12l19-25 21-7 21-31h13l22 33h13l36 55z", ink)
+    o += P("M22 110l37-22 24-11 17-27V29m13 0 6 35 21 24 17 23M47 100h11l20-13h13l13-14",
+           "none", 'stroke="#f8e9c6" stroke-width="4" stroke-linejoin="bevel"')
+    o += P("M8 55h38v-9H32v-5H12v4H1v7h7zM144 59h35v-7h-12v-6h-15v5h-8zM3 116h167v5H3z", ink)
+    o += P("M178 24h6V11h-6zm0 21h6v13h-6zm-18-13h12v6h-12zm30 0h12v6h-12zm-23-12 4-4 8 10-5 4zm24 7 9-11 4 4-9 11z",
+           ink)
+    o += '<circle cx="181" cy="35" r="8.5" fill="none" stroke="#338f85" stroke-width="4"/>'
+    o += P("M177 82l13 5 24 26-4 5-26-23zm25 35 13-12 4 4-14 13zm10 0 10 11-5 4-10-11z", ink)
+    return f'<g transform="translate({x} {y})" opacity=".30">{o}</g>'
 
 
 def grain(w, h, seed, count):
@@ -217,11 +219,11 @@ def quest(D, i):
     # sheet
     x0, y0, w, h = 24, 104, 716, 474
     o += parchment(x0, y0, w, h)
-    for k in (0, 1, 2, 13, 14, 15):
-        x = x0 + 22 + k * 43
-        o += P(f"M{x} {y0 + 65}l9 -9 9 9-9 9zM{x + 8} {y0 + 75}l9 4-9 4-9 -4z", "none",
-               'stroke="#b45b67" stroke-width="2.6" opacity=".42"')
-    o += T(q["kind"], x0 + w / 2, y0 + 53, 26, "#8d2865", "m", 840, maxw=350) + T(q["title"], x0 + w / 2, y0 + 98, 34, "#2c1c0e", "m", 860, .6, maxw=620)
+    for k, x in enumerate((45, 89, 133, 177, 561, 605, 649, 693)):
+        d = ("M1 1h5v15l3 3h6l3-3V1h5v17l-5 6H6l-5-6z" if k % 2 == 0
+             else "M0 24L8 0h7l9 24h-5l-2-6H7l-2 6zm9-10h6l-3-9z")
+        o += P(d, "#d57c9c", f'transform="translate({x} {y0 + 54})" opacity=".46" fill-rule="evenodd"')
+    o += T(q["kind"], x0 + w / 2, y0 + 53, 26, "#e7439c", "m", 840, maxw=350) + T(q["title"], x0 + w / 2, y0 + 98, 34, "#2c1c0e", "m", 860, .6, maxw=620)
     o += R(x0 + 24, y0 + 109, w - 48, 2.6, "#6d5840") + R(x0 + 26, y0 + 114, w - 52, 1, "#a98d64")
     o += hook(x0 + 22, y0 + 95, "#6d5840", 1) + hook(x0 + w - 22, y0 + 95, "#6d5840", -1)
     ls = q["langs"] or [("文章", "文", "#c9a23c")]; n = len(ls); X = x0 + w / 2 - (124 + n * 96) / 2
@@ -229,7 +231,7 @@ def quest(D, i):
     for k, (nm, ab, c) in enumerate(ls): o += tile(X + 134 + k * 96, y0 + 132, nm, ab, c, 72)
     if q["state"] == "狩猟中":
         o += seal(x0 + w - 79, y0 + 175)
-    o += chart(x0 + w - 180, y0 + 345)
+    o += chart(x0 + w - 241, y0 + 330)
     o += R(x0 + 28, y0 + 246, 196, 206, "#f7efe6", 'rx="2" stroke="#9d825c" stroke-width="1.6" opacity=".86"')
     for k, (a, b) in enumerate((("受注日", q["created"]), ("最終更新", q["pushed"]), ("記録", f"{q['commits']}コミット"))):
         yy = y0 + 246 + k * 66
@@ -243,12 +245,12 @@ def quest(D, i):
     o += T("リポジトリ", x0 + 242, y0 + 414, 22, "#284450", w=840) + R(x0 + 240, y0 + 421, w - 266, 1.6, "#6d5840") + T(q["name"], x0 + 242, y0 + 448, 26, "#2c1c0e", w=780, maxw=w - 270)
     o += flag(x0 + 6, y0 - 8, 140, 40, q["state"]) + tag(x0 + w - 152, y0 + 4, 146, 32, T(f"{i + 1} / {len(Q)}", x0 + w - 79, y0 + 28, 23, "#f4f4f4", "m", 660, 2))
     # list
-    o += band(770, 104, 510, 44, "#283b69", 3, 6, 7) + R(790, 104, 5, 44, "#91b2c6") + T("公開中のクエスト", 812, 136, 27, "#edf4fc", w=780)
+    o += band(770, 104, 510, 44, "#0b3cc0", 3, 6, 7) + R(790, 104, 5, 44, "#8aaaff") + T("公開中のクエスト", 812, 136, 27, "#edf4fc", w=780)
     a = max(0, min(i - 4, len(Q) - 9))
     for k, r in enumerate(Q[a:a + 9]):
         y = 162 + k * 46; on = a + k == i; x = 776 if on else 806
         o += slip(x, y, 1280 - x, 38, on)
-        o += T(r["title"], x + 32, y + 29, 25, "#1d4c50" if on else "#2b2a30", w=820, maxw=1156 - x - 32)
+        o += T(r["title"], x + 32, y + 29, 25, "#0b3cc0" if on else "#202744", w=820, maxw=1156 - x - 32)
         o += flag(1172, y + 2, 98, 33, r["state"])
     return svg(f"{q['title']}（{q['name']}）: {q['text']}", frame(o, 24, 604, 716, 92) + T(f"「{q['title']}」", 42, 640, 24, "#f6f6f2", w=720, maxw=670) + T("この依頼書を押すと、リポジトリが開きます。", 42, 676, 24, "#f6f6f2", w=720) + f'<g class="hop">{otomo(D["team"][i % len(D["team"])]["name"], 1150, 610, 6)}</g>',
                "@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-5px)}}.hop{animation:hop .8s infinite}@media(prefers-reduced-motion:reduce){.hop{animation:none}}")
@@ -461,7 +463,7 @@ def held(c):
 
 def box(D):
     days = D["calendar"]; per = 92; pages_ = [days[max(0, e - per):e] for e in range(len(days), 0, -per)][:4]; n = len(pages_); sec = 5
-    css = f"@keyframes pg{{0%{{visibility:visible}}{100 / n:.3f}%,100%{{visibility:hidden}}}}.pg{{visibility:hidden;animation:pg {n * sec}s step-end infinite}}" + "".join(f".d{i}{{animation-delay:{(i - n) * sec if i else 0}s}}" for i in range(n)) + "@keyframes cur{50%{opacity:.25}}.cur{animation:cur .9s infinite}@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-5px)}}.hop{animation:hop .8s infinite}@media(prefers-reduced-motion:reduce){*{animation:none!important}.d0{visibility:visible}}"
+    css = f"@keyframes pg{{0%{{visibility:visible}}{100 / n:.3f}%,100%{{visibility:hidden}}}}.pg{{visibility:hidden;animation:pg {n * sec}s step-end infinite}}" + "".join(f".d{i}{{animation-delay:{(i - n) * sec if i else 0}s}}" for i in range(n)) + "@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-5px)}}.hop{animation:hop .8s infinite}@media(prefers-reduced-motion:reduce){*{animation:none!important}.d0{visibility:visible}}"
     kinds = range(len(items.ITEMS))
     o = "<defs>" + "".join(map(items.symbol, kinds)) + "</defs>" + deck() + gold(1094, 8, f"{D['now']}pt") + chest()
     o += '<ellipse cx="462" cy="592" rx="70" ry="10" fill="#24140a" opacity=".5"/>' + hunter(462, 594, .36)
@@ -470,19 +472,17 @@ def box(D):
     o += window(X, Y, W, H, "#352020", "#c22a22", "#5d8a1c") + R(X + 3, Y + 8, W - 6, 46, "#70343a")
     o += T("アイテムボックス", X + 14, Y + 41, 28, "#ecc62e", w=820, maxw=196) + T("1マス＝1日", X + 222, Y + 40, 20, "#f6e9d0", w=740, maxw=96) + key(X + 332, Y + 22, "L") + key(X + W - 32, Y + 22, "R")
     gx, gy, u = X + 11, Y + 62, 47
-    oct_ = "".join(f"M{gx + i * u + 10} {gy + j * u}h27l9 9v27l-9 9h-27l-9 -9v-27z" for j in range(10) for i in range(10))
-    o += P(oct_, "#4e2529", 'stroke="#6c3937" stroke-width="1.2"')
+    cell = lambda x, y: f"M{x + 8} {y}h31l7 7v31l-7 7h-31l-7-7v-31z"
+    o += P("".join(cell(gx + i * u, gy + j * u) for j in range(10) for i in range(10)), "#54272c")
     fmt = lambda d: f"{int(d[5:7])}/{int(d[8:])}"
     for k, pg in enumerate(pages_):
         best = max(range(len(pg)), key=lambda i: (pg[i][1], i)); tot = sum(c for _, c in pg)
         cx, cy = gx + best % 10 * u, gy + best // 10 * u
         g = T(f"{k + 1} / {n}", X + 404, Y + 41, 27, "#fff", "m", 680, 2)
         if tot:
-            cursor = f"M{cx + 9} {cy - 1}h29l9 9v29l-9 9h-29l-9 -9v-29z"
-            g += P(cursor, "#62422d", 'stroke="#aa711b" stroke-width="5"')
-            g += P(cursor, "none", 'stroke="#ffda57" stroke-width="3.5" class="cur"')
+            g += P(cell(cx, cy), "#f0bd28")
         for i, (d, c) in enumerate(pg):
-            if c: g += items.use(*items.pick(c), gx + i % 10 * u + 2.5, gy + i // 10 * u + 1.5, 42)
+            if c: g += items.use(*items.pick(c), gx + i % 10 * u + 3.5, gy + i // 10 * u + 2.5, 40)
         g += R(X + 12, Y + 539, W - 24, 1.6, "#8c5945")
         g += T(f"{fmt(pg[0][0])}〜{fmt(pg[-1][0])}", X + 16, Y + 567, 25, "#f6f0e4", w=720)
         g += T("この期間の貢献", X + 237, Y + 567, 22, "#67b9fa", w=840)
