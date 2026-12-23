@@ -81,7 +81,7 @@ BODY=['.11.....','1111..11','11111111','.1111111','..11.111','..1.1.11','..111..
 WAIST=['........','...11111','...1.1.1','...11111','........','..111.11','..111.11','.1111.11','.111..11','.111..11','111...11','111....1']
 LEG=['..1111..','..1..1..','..1111..','...111..','...111..','..1111..','..1.11..','.11111..','111111..','1.1111..','111111..']
 ICON=[(sword(),0,pink),(HEAD,1,armour),(BODY,1,armour),(ARM,0,armour),(WAIST,1,armour),(LEG,1,armour),(GEM,0,pink)]
-def poodle(x,y,u=2):
+def poodle(x,y,u=2,legs=(8,11,18,21)):
     rnd=random.Random(4);c={}
     def blob(cx,cy,rx,ry):
         for i in range(int(cx-rx)-1,int(cx+rx)+2):
@@ -89,7 +89,7 @@ def poodle(x,y,u=2):
                 q=((i-cx)/rx)**2+((j-cy)/ry)**2
                 if q<=1+.18*math.sin(math.atan2(j-cy,i-cx)*7):c[i,j]='h' if (i-cx)/rx*.4-(j-cy)/ry*.8>.45 and rnd.random()<.75 else 'c' if rnd.random()<.22 else 'b'
     blob(3,6,2.2,2.2);c[5,8]=c[6,9]='b'
-    for a in(8,11,18,21):
+    for a in legs:
         for j in range(15,22):c[a,j]=c[a+1,j]='b'
         for i in range(a-1,a+3):c[i,21]=c[i,22]='c'
     blob(14,13,8.2,4.8);blob(23,8,5.2,4.6);blob(23,3.4,3.8,2.8);blob(18.6,9,2.1,3.8)
@@ -129,6 +129,8 @@ def scene():
     o+=P('M0 150Q160 60 330 150T660 140T980 130T1280 120V260H0Z','#4f9a94')+P('M0 200Q200 130 420 200T840 190T1280 180V260H0Z','#3d8a80')
     for x,b,h in((60,240,96),(120,238,70),(205,242,120),(1096,238,128),(1152,240,84),(1216,241,104),(1262,238,64)):o+=tree(x,b,h,'#1f6f8b','#e6eeea')
     o+=P('M0 240Q320 226 640 238T1280 236V720H0Z','#2fa32c')+P('M0 420Q300 380 700 430T1280 410V720H0Z','#279428','opacity=".55"')
+    rnd=random.Random(9)
+    for k in range(46):o+=f'<ellipse cx="{rnd.randint(0,1280)}" cy="{rnd.randint(270,710)}" rx="{rnd.randint(24,96)}" ry="{rnd.randint(9,30)}" fill="{rnd.choice(("#1f8a24","#48b53a","#2a9a2a"))}" opacity="{rnd.choice((.28,.4,.5))}"/>'
     for a in((18,474,28,8),(84,694,27,-14),(1238,476,28,12),(1046,590,24,0),(1210,722,22,0),(206,560,20,20),(1120,640,22,30)):o+=flower(*a)
     for a in((94,494,21,0),(1164,452,21,10),(1180,606,21,-8),(40,600,18,5),(206,420,18,0),(150,640,20,14),(1098,540,16,0),(1252,592,17,0)):o+=daisy(*a)
     return f'<g>{o}</g>'+R(0,0,1280,720,'#000','filter="url(#felt)" opacity=".34"')
@@ -140,14 +142,15 @@ def head(alt,title,page,keys=(('+','紹介文表示'),)):
     o+='<filter id="pap" x="-.02" y="-.02" width="1.04" height="1.05"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="8" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="4" result="s"/><feTurbulence type="fractalNoise" baseFrequency=".11 .13" numOctaves="4" seed="5" result="n"/><feDiffuseLighting in="n" surfaceScale=".8" lighting-color="#fffdf4" result="l"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting><feComposite in="s" in2="l" operator="arithmetic" k1="1.08" k2=".12" k3="0" k4="0" result="p"/><feComposite in="p" in2="s" operator="in" result="q"/><feDropShadow in="q" dx="2" dy="3" stdDeviation="2.4" flood-color="#0b1a0a" flood-opacity=".55"/></filter>'
     o+='<filter id="sh" x="-.3" y="-.3" width="1.6" height="1.6"><feDropShadow dx="1.5" dy="2.5" stdDeviation="1.4" flood-opacity=".42"/></filter><filter id="in" x="-.03" y="-.03" width="1.06" height="1.06"><feDropShadow dx="2.4" dy="1.6" stdDeviation="1.1" flood-color="#4d4636" flood-opacity=".95"/></filter>'
     o+='<linearGradient id="ln"><stop offset="0" stop-color="#3c2415" stop-opacity="0"/><stop offset=".12" stop-color="#3c2415"/><stop offset=".86" stop-color="#3c2415"/><stop offset="1" stop-color="#3c2415" stop-opacity="0"/></linearGradient><linearGradient id="ed" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#5c4a22" stop-opacity=".25"/></linearGradient><clipPath id="sky"><rect x="279" y="506" width="721" height="112" rx="13"/></clipPath></defs>'
-    o+=scene()
+    from figures import backdrop
+    o+=scene()+backdrop()
     o+=R(244,76,792,566,'#ddd2b4','rx="5" filter="url(#pap)"')+R(246,78,788,562,'none','rx="4" stroke="url(#ed)" stroke-width="3"')
     # title ribbon
     o+=band(261,84,436,36,'#b40407',3,4.4,5.6)+R(273,86.6,412,1.7,'#e88a12')+R(273,115.8,412,1.7,'#e88a12')
     for y in(91,102,113):o+=step(272.6,y,1,'#ee8d12',1,4,1.05)+step(685.4,y,1,'#ee8d12',-1,4,1.05)
     for sy,y in((1,87),(-1,117)):o+=curl(274,y,'#e88a12',1,sy,1.05)+curl(684,y,'#e88a12',-1,sy,1.05)
     o+=T(title,300,111.5,24.5,'#fff')
-    o+=tag(1051,40,202,30,key(1090,45,'L')+T(f'{page} / 8',1157,64,23,'#f4f4f4','m',640,3.4)+key(1202,45,'R'))
+    o+=tag(1051,40,202,30,key(1090,45,'L')+T(f'{page} / 7',1157,64,23,'#f4f4f4','m',640,3.4)+key(1202,45,'R'))
     for i,(c,l) in enumerate(reversed(keys)):
         y=674-i*34;o+=tag(1103,y,158,29,f'<circle cx="1126" cy="{y+14.5}" r="8" fill="none" stroke="#f4f4f4" stroke-width="2"/>'+T(c,1126,y+20,12,'#f4f4f4','m',800)+T(l,1137,y+22.4,20,'#f4f4f4',w=700))
     return o

@@ -1,0 +1,193 @@
+"""Opening movie: pick a save -> loading screen -> quest sheet -> clear stamp. Pure SVG + CSS, no script."""
+import re
+from pages import *
+
+LOOP = 26  # seconds
+
+
+def kf(name, steps):
+    """steps: (second, css) -> one looping keyframes rule"""
+    return f"@keyframes {name}{{" + "".join(f"{t / LOOP * 100:.2f}%{{{c}}}" for t, c in steps) + f"}}.{name}{{animation:{name} {LOOP}s linear infinite}}"
+
+
+# ---- landscape, one tile is 1280 wide -------------------------------------
+def flake(x, y, r, f="#a9cfe0"):
+    return "".join(f'<path d="M{x} {y}v{-r}M{x} {y - r * .55:.1f}l{-r * .3:.1f} {-r * .3:.1f}M{x} {y - r * .55:.1f}l{r * .3:.1f} {-r * .3:.1f}" stroke="{f}" stroke-width="{r * .13:.1f}" fill="none" transform="rotate({k * 60} {x} {y})"/>' for k in range(6))
+
+
+def stone(x, y, r, a=0):
+    p = lambda q: [(x + q * math.cos(a + k * math.pi / 3), y + q * .86 * math.sin(a + k * math.pi / 3)) for k in range(6)]
+    q = lambda l: [(round(i, 1), round(j, 1)) for i, j in l]
+    return poly(q(p(r)), "#a89a94") + poly(q(p(r * .72)), "#cbbfb6")
+
+
+def pix(rows, x, y, u, pal, m=False):
+    return grid([r[::-1] for r in rows] if m else rows, x, y, u, lambda v, i, j: pal[v], outline=None)
+
+
+CRAB = ["1.1......1.1", "111......111", ".1..2..2..1.", ".1.111111.1.", "..13111131..", "..11111111..", ".1.1.11.1.1."]
+SNAKE = ["......1111", ".....1121p", ".....1111.", "......11..", "11...113..", ".31.113...", "..1113....", "...33....."]
+BEAST = ["...1111111...", "..122222221..", ".12222222211.", ".122222222141", ".112222222111", "..111111111..", "..1.1...1.1..", "..3.3...3.3.."]
+BIRD = ["1....1", ".1..1.", "..11..", "...1.."]
+FISH = ["......33......", ".....3..3.....", "..1111111...11", ".111111111.11.", "11411111111...", "12222222211...", ".222222222...."]
+
+
+def clouds():
+    o = ""
+    for x, y, s in ((70, 96, 1), (330, 142, .8), (560, 70, 1.1), (840, 128, .9), (1090, 84, 1)):
+        c = lambda dx, dy, f, a: P(f"M{x + dx} {y + dy}h{92 * s:.0f}v{-16 * s:.0f}h{-40 * s:.0f}v{8 * s:.0f}h{22 * s:.0f}M{x + dx - 26 * s:.0f} {y + dy + 13 * s:.0f}h{98 * s:.0f}M{x + dx} {y + dy}v{-24 * s:.0f}h{34 * s:.0f}", "none", f'stroke="{f}" stroke-width="{7.5 * s:.1f}" opacity="{a}"')
+        o += c(0, 0, "#f7fbf4", .92)
+    return o
+
+
+def far():
+    o = P("M0 330V250H70L96 206H232L262 262H356V330ZM640 330V262L664 150Q668 136 684 136H764Q780 136 784 152L812 330ZM968 330L986 236H1120L1150 286H1280V330Z", "#b98a5e")
+    o += P("M70 250L96 206H232L246 232L210 222L186 240L150 220L120 238ZM664 150Q668 136 684 136H764Q780 136 784 152L789 182L760 166L736 188L704 164L660 186ZM986 236H1120L1134 260L1096 250L1060 266L1020 248Z", "#8fa04e")
+    for x, y, s in ((120, 262, 1), (196, 250, .8), (712, 206, 1), (748, 256, 1.2), (690, 286, .8), (1030, 286, 1), (1102, 282, .8), (1220, 306, .7), (320, 292, .8)):
+        o += R(x - 2 * s, y, 4 * s, 24 * s, "#7a3a2c") + "".join(R(x - w * s, y - h * s, 2 * w * s, 8 * s, "#c64a50" if h != 12 else "#dd6a68") for w, h in ((22, 4), (15, 12), (8, 20)))
+    # a far lighthouse, half lost in haze
+    o += '<g opacity=".62">' + poly([(444, 330), (456, 96), (496, 96), (508, 330)], "#a9a6b4") + "".join(R(450 + (k % 2) * 6, 120 + k * 26, 44 - (k % 2) * 8, 9, "#8e8a9e") for k in range(8)) + R(446, 80, 60, 18, "#8e8a9e") + R(458, 52, 36, 28, "#f7e6a0") + poly([(450, 52), (502, 52), (476, 28)], "#c65a4c") + "</g>"
+    return o
+
+
+def snow():
+    o = P("M0 300L60 250L110 318L150 290L196 330L300 206Q314 186 330 206L420 322L500 196Q518 170 536 198L618 312L676 244Q690 230 704 246L770 330L850 268L900 316L1010 190Q1026 170 1042 190L1140 312L1196 262L1280 300V470H0Z", "#f1f6f3")
+    o += P("M0 372Q160 340 320 368T640 366T960 370T1280 372V470H0Z", "#dcebea")
+    for a in ((316, 262, 30), (518, 254, 34), (1026, 248, 32), (690, 292, 20), (60, 296, 18), (850, 306, 18), (1196, 300, 20)): o += flake(*a)
+    for x, y, r in ((410, 340, 15), (440, 358, 12), (382, 358, 10), (590, 322, 14), (620, 344, 17), (1120, 330, 15), (1150, 352, 12), (900, 346, 14), (150, 330, 12), (180, 352, 15), (1262, 330, 11), (744, 344, 12)): o += stone(x, y, r, x)
+    bp = {"1": "#6e4a38", "2": "#8f6248", "3": "#3c2720", "4": "#f3e6c8"}
+    o += pix(BEAST, 250, 318, 4.6, bp) + pix(BEAST, 940, 322, 4.6, bp, True) + pix(BEAST, 1002, 336, 3.2, bp, True)
+    for x, y in ((476, 350), (820, 352), (70, 350)): o += P(f"M{x} {y}v-38M{x} {y - 14}l-13 -13v-9M{x} {y - 22}l12 -10v-8", "none", 'stroke="#93a3a4" stroke-width="4"')
+    return o
+
+
+def forest():
+    o = P("M0 470Q60 440 130 456T300 398Q420 350 560 372T800 452Q900 480 1000 440T1190 432Q1240 440 1280 470V640H0Z", "#23603a")
+    o += P("M290 640Q310 420 470 386Q640 372 740 470Q800 540 800 640Z", "#174a35") + P("M900 640Q960 470 1090 452Q1200 452 1250 640Z", "#1c5438")
+    rnd = random.Random(7)
+    for k in range(34):
+        x = rnd.randint(8, 1262); y = rnd.randint(486, 560); s = rnd.choice((.8, 1, 1.2))
+        o += P(f"M{x} {y}q{-3 * s:.1f} {-14 * s:.1f} {5 * s:.1f} {-22 * s:.1f}h{9 * s:.1f}v{7 * s:.1f}h{-5 * s:.1f}", "none", f'stroke="{rnd.choice(("#3d8a4c", "#0f3527", "#66a653"))}" stroke-width="4"')
+    for x, y, s in ((390, 446, 1), (430, 430, .8), (468, 452, 1.1), (1040, 494, .9), (1078, 484, 1.1)):  # giant pink mushrooms
+        o += R(x - 3 * s, y, 6 * s, 30 * s, "#d9c3d2") + P(f"M{x - 19 * s:.1f} {y + 2}Q{x} {y - 34 * s:.1f} {x + 19 * s:.1f} {y + 2}Z", "#b06c9c") + R(x - 8 * s, y - 10 * s, 5 * s, 4 * s, "#ecd0e2") + R(x + 4 * s, y - 7 * s, 4 * s, 4 * s, "#ecd0e2")
+    o += P("M560 520L596 458L668 452L716 500L700 556L600 566Z", "#0a1c26") + "".join(P(f"M{x} {y}l5 -13l5 13l-5 6Z", c) for x, y, c in ((598, 520, "#4fc3e8"), (624, 496, "#7f8cf0"), (650, 528, "#4fc3e8"), (676, 502, "#a4e6f0"), (640, 552, "#7f8cf0")))
+    o += pix(SNAKE, 500, 470, 5, {"1": "#f0c83c", "2": "#1a1210", "3": "#3f7fc0", "p": "#e0443c"}) + pix(SNAKE, 1160, 474, 4.4, {"1": "#f0c83c", "2": "#1a1210", "3": "#3f7fc0", "p": "#e0443c"}, True)
+    for x, y, h in ((60, 520, 92), (104, 530, 70), (240, 520, 84), (850, 530, 96), (892, 540, 66)): o += tree(x, y, h, "#dfe9e4", "#ffffff").replace(' filter="url(#sh)"', "")
+    return o
+
+
+def cliff():
+    o = P("M0 566H64V548H170V560H236V590H300V560H352V544H470V556H560V590H640V600H700V566H768V548H884V562H960V590H1040V572H1090V552H1204V566H1280V680H0Z", "#c5bcae")
+    o += P("M0 566H64V548H170V560H236V572H170V560H64V578H0ZM300 560H352V544H470V556H560V568H470V556H352V572H300ZM700 566H768V548H884V562H960V574H884V562H768V578H700ZM1040 572H1090V552H1204V566H1280V578H1204V566H1090V584H1040Z", "#8fae4a")
+    for k, x in enumerate(range(16, 1280, 27)):
+        if not (236 < x < 296 or 560 < x < 700 or 960 < x < 1036): o += poly([(x, 584 + k * 7 % 9), (x + 11, 584 + k * 7 % 9), (x + 6 + k % 3, 624 + k * 5 % 14)], "#8a8078" if k % 3 else "#756b64")
+    return o
+
+
+def ground():
+    o = P("M0 628Q80 610 170 622T360 616T560 626T760 614T960 624T1140 614T1280 628V720H0Z", "#86a62c") + P("M0 640Q160 628 330 640T660 638T980 642T1280 640V720H0Z", "#6d8f22")
+    for k in range(30): x = 14 + k * 43; o += poly([(x, 632), (x + 5, 612 - k * 7 % 11), (x + 10, 632)], "#5b7f1e" if k % 2 else "#a4bf3e")
+    for x, s, c in ((96, 1, 0), (268, 1.25, 1), (452, .9, 0), (610, 1.2, 1), (790, 1, 0), (962, 1.3, 1), (1150, 1, 0)):  # two kinds of paper trees
+        o += P(f"M{x - 7 * s:.0f} 640V{640 - 38 * s:.0f}h{-9 * s:.0f}v{-7 * s:.0f}h{32 * s:.0f}v{7 * s:.0f}h{-9 * s:.0f}V640Z", "#54301c")
+        if c: o += "".join(P(f"M{x - w * s:.0f} {640 - y * s:.0f}L{x} {640 - (y + 34) * s:.0f}L{x + w * s:.0f} {640 - y * s:.0f}Z", f) for w, y, f in ((38, 40, "#2f7d4c"), (30, 58, "#3f9659"), (20, 76, "#57ad68")))
+        else: o += R(x - 32 * s, 640 - 82 * s, 64 * s, 40 * s, "#3f9659", f'rx="{12 * s:.0f}"') + R(x - 20 * s, 640 - 100 * s, 42 * s, 34 * s, "#57ad68", f'rx="{12 * s:.0f}"') + "".join(R(x + a * s, 640 - b * s, 6 * s, 6 * s, "#e8624c") for a, b in ((-18, 62), (6, 80), (16, 60)))
+    cp = {"1": "#d8532c", "2": "#1a1210", "3": "#ffd9b0"}
+    o += pix(CRAB, 350, 622, 3.4, cp) + pix(CRAB, 1048, 624, 3, cp)
+    for x in (30, 196, 540, 706, 880, 1226): o += daisy(x, 646, 9, x).replace(' filter="url(#sh)"', "")
+    return o + R(0, 650, 1280, 70, "#7a5a2c") + R(0, 650, 1280, 5, "#5c421e") + "".join(P(f"M{20 + k * 67} {672 + k * 13 % 34}h{16 + k % 3 * 8}v4h{-10 - k % 3 * 8}v4h-6z", "#96743c" if k % 2 else "#64491f") for k in range(19))
+
+
+def ship():
+    """paper airship with a terminal prompt on its balloon"""
+    o = P("M96 92Q104 54 150 50Q160 36 184 36Q208 36 218 50Q264 54 272 92Q240 112 184 112T96 92Z", "#79c3d8") + P("M150 50Q136 82 158 111L184 112V36Q160 36 150 50Z", "#a4dceb") + P("M96 92Q184 116 272 92L268 100Q184 124 100 100Z", "#4a93ab")
+    o += P("M166 64l14 11l-14 11M188 88h18", "none", 'stroke="#fff" stroke-width="7"') + P("M140 110L152 140M228 110L216 140M184 114V138", "none", 'stroke="#d8c07a" stroke-width="3.4"')
+    return o + P("M136 138H234L222 160H150Z", "#3c2417") + R(136, 134, 98, 6, "#c98f3a") + '<g class="pr">' + P("M124 136h7v26h-7zM121 146h12v6h-12z", "#1c1210") + "</g>"
+
+
+def loading():
+    lay = lambda f, sec: f'<g class="sc" style="animation-duration:{sec}s"><g id="t{sec}">{f}</g><use href="#t{sec}" x="1280"/></g>'
+    o = R(0, 0, 1280, 720, "url(#sky2)") + lay(far(), 90) + lay(clouds(), 64) + lay(snow(), 46) + f'<g class="fl">{ship()}</g>'
+    o += lay(forest(), 26) + lay(cliff(), 15) + lay(ground(), 8)
+    o += '<ellipse cx="350" cy="704" rx="300" ry="9" fill="#2c1c0a" opacity=".45"/>'
+    for k, n in enumerate(FACE): o += f'<g class="bo" style="animation-delay:-{k * .13:.2f}s">{otomo(n, 62 + k * 68, 642 + (k % 2) * 5, 3.5, 1)}</g>'
+    o += '<g class="bo">' + f'<g class="fa">{poodle(344, 612, 3.9, (5, 9, 20, 24))}</g><g class="fb">{poodle(344, 612, 3.9, (10, 12, 17, 19))}</g></g>'
+    o += f'<g class="bo" style="animation-delay:-.2s">{hunter(500, 598, 5.4)}</g>'
+    # hand-made lettering, bobbing one letter at a time
+    x = 818; o += '<g class="actG">'
+    for k, c in enumerate("Now Loading"):
+        if c != " ":
+            col = "#0d1c5c" if k in (0, 4) else "#0f4a78"
+            o += f'<g class="lt" style="animation-delay:{k * .09:.2f}s">' + T(c, x, 704, 58, col, w=900, extra=f'stroke="{col}" stroke-width="3" stroke-linejoin="round"') + f'<path d="M{x + 9} 708h14a7 7 0 0 1-14 0Z" fill="#49bdf0"/></g>'
+        x += width(c, 58, 900) + 9 if c != " " else 24
+    return o + "</g>" + R(0, 0, 1280, 720, "url(#weave)")
+
+
+def sheet(op):
+    """torn quest paper with the introduction"""
+    rnd = random.Random(5); a, b, c, d = 420, 176, 860, 586; e = []
+    n = 26
+    for k in range(n): e.append((a + (c - a) * k / n, b + rnd.choice((0, 0, 0, 7, 3))))
+    for k in range(n): e.append((c - rnd.choice((0, 0, 0, 7, 3)), b + (d - b) * k / n))
+    for k in range(n): e.append((c - (c - a) * k / n, d - rnd.choice((0, 0, 0, 7, 3))))
+    for k in range(n): e.append((a + rnd.choice((0, 0, 0, 7, 3)), d - (d - b) * k / n))
+    o = P("M330 78h620v58h-620z", "#f3ead0", 'opacity=".8"') + T(op["title"], 640, 118, 37, "#3b130c", "m", 860, 1, maxw=560, extra='stroke="#f6eed6" stroke-width="7" stroke-linejoin="round" paint-order="stroke"')
+    o += R(396, 138, 488, 3.4, "#6d5840") + hook(393, 124, "#6d5840", 1) + hook(887, 124, "#6d5840", -1)
+    o += poly([(x + 4, y + 6) for x, y in e], "#000", 'opacity=".28"') + poly(e, "#a89a72", 'stroke="#5d5136" stroke-width="3"') + poly([(640 + (x - 640) * .955, 389 + (y - 389) * .955) for x, y in e], "#b8ab84")
+    def lab(t, y): return T(t, 640, y, 25, "#1c4a78", "m", 860) + R(562, y + 8, 156, 2, "#1c4a78") + hook(562, y - 19, "#4c8a92", 1) + hook(718, y - 19, "#4c8a92", -1)
+    o += lab("依頼主", 222) + T(op["client"], 640, 261, 25, "#4a3216", "m", 800, maxw=380) + lab("依頼内容", 300)
+    for k, t in enumerate(op["text"][:7]): o += T(t, 458, 341 + k * 34.4, 25.4, "#fffdf4", w=760, maxw=370, extra='stroke="#4a4028" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke"')
+    return o
+
+
+DOG = ["......11", "....1111", "...11111", "...11111", ".1..1111", "11.11111", "11.11.11", "11.11.11", "11.11111", "11.1111.", "11..11..", "11..111.", ".1...11.", "......11"]
+
+
+def stamp():
+    C = "#e01f1b"; o = ""; cut = ""
+    oct_ = lambda w, h, k: f"M{-w + k} {-h}H{w - k}L{w} {-h + k}V{h - k}L{w - k} {h}H{-w + k}L{-w} {h - k}V{-h + k}Z"
+    m = P(oct_(486, 276, 150), "#fff") + P(oct_(468, 258, 142), "#000") + P(oct_(458, 248, 138), "#fff") + P(oct_(262, 116, 34), "#000")
+    # top: the poodle, with curls of cloud on both sides
+    m += R(-88, -250, 176, 138, "#000") + pix([r + r[::-1] for r in DOG], -68, -238, 8.5, {"1": "#fff"})
+    for s in (-1, 1):
+        for k in range(4): m += poly([(s * (112 + k * 44), -236), (s * (148 + k * 44), -236), (s * (130 + k * 44), -198)], "#000") + poly([(s * (112 + k * 44), -130), (s * (148 + k * 44), -130), (s * (130 + k * 44), -168)], "#000")
+        m += R(s * 190 - 88, -186, 176, 5, "#000")
+        # sides: nested code brackets
+        for k in range(4): m += P(f"M{s * (292 + k * 40)} {-104 + k * 6}L{s * (330 + k * 34)} 0L{s * (292 + k * 40)} {104 - k * 6}", "none", 'stroke="#000" stroke-width="11"')
+        for y in (-1, 1): m += P(f"M{s * 300} {y * 134}L{s * 396} {y * 134}L{s * 350} {y * 196}L{s * 312} {y * 220}Z", "#000") + P(f"M{s * 314} {y * 146}L{s * 372} {y * 146}L{s * 326} {y * 200}Z", "#fff") + P(f"M{s * 412} {y * 126}l{s * 20} {y * -14}v{y * -22}h{-s * 20}Z", "#000")
+    # bottom: four companions
+    for k, n in enumerate(FACE):
+        x = -219 + k * 116; m += R(x, 128, 90, 108, "#000", 'rx="8"') + grid(FACE[n], x + 9, 152, 6, lambda v, i, j: "#000" if v in "24" else "#fff", outline=None) + R(x + 12, 136, 66, 5, "#fff") + R(x + 12, 224, 66, 5, "#fff")
+    o = f'<mask id="st" maskUnits="userSpaceOnUse" x="-500" y="-290" width="1000" height="580">{m}</mask>' + R(-490, -280, 980, 560, C, 'mask="url(#st)"')
+    o = P(oct_(486, 276, 150), "#fff6e0", 'opacity=".5"') + o
+    for t, y in (("QUEST", -12), ("CLEAR", 88)):
+        o += T(t, 0, y, 84, C, "m", 900, 10, ak=.98, extra=f'stroke="{C}" stroke-width="7" stroke-linejoin="miter"')
+    return o
+
+
+def border():
+    C = "#e01f1b"; o = ""
+    for k in range(32):
+        x = k * 40
+        if 14 <= k <= 17: continue
+        o += P(f"M{x} 4h40v5h-13v14h-14v-14h-13zM{x + 13} 28h14l-7 9z", C)
+    o += R(566, 4, 148, 6, C) + "".join(f'<path d="M636 12h8v34h-8z" fill="{C}" transform="rotate({a} 640 10)"/>' for a in (-60, -30, 0, 30, 60))
+    return o + f'<g transform="translate(0 720) scale(1 -1)">{o}</g>'
+
+
+def opening(D, zoom=1):
+    s = save(D); a = s.index("<defs>") + 6; b = s.index("</defs>"); defs, body = s[a:b], s[b + 7:-6]
+    op = D["opening"]
+    css = kf("actA", [(0, "opacity:1"), (4.2, "opacity:1"), (4.6, "opacity:0;visibility:visible"), (4.61, "opacity:0;visibility:hidden"), (23.3, "opacity:0;visibility:hidden"), (23.31, "opacity:0;visibility:visible"), (23.9, "opacity:1"), (LOOP, "opacity:1")])
+    css += kf("actB", [(0, "visibility:hidden;opacity:0"), (4.6, "visibility:hidden;opacity:0"), (4.61, "visibility:visible;opacity:0"), (5.1, "visibility:visible;opacity:1"), (22.8, "visibility:visible;opacity:1"), (23.3, "visibility:visible;opacity:0"), (23.31, "visibility:hidden;opacity:0"), (LOOP, "visibility:hidden;opacity:0")])
+    css += kf("actC", [(0, "opacity:0;transform:scaleY(.1)"), (7.4, "opacity:0;transform:scaleY(.1)"), (7.65, "opacity:1;transform:scaleY(1.03)"), (7.75, "opacity:1;transform:none"), (17.4, "opacity:1;transform:none"), (17.7, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
+    css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (18.0, "opacity:0;transform:scale(2.1)"), (18.18, "opacity:.94;transform:scale(.95)"), (18.28, "opacity:.94;transform:scale(1.025)"), (18.4, "opacity:.94;transform:none"), (22.9, "opacity:.94;transform:none"), (23.3, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
+    css += kf("actE", [(0, "opacity:0"), (18.5, "opacity:0"), (18.7, "opacity:1"), (22.9, "opacity:1"), (23.3, "opacity:0"), (LOOP, "opacity:0")])
+    css += kf("actF", [(0, "opacity:0")] + [(3 + k * .14 + e, f"opacity:{v}") for k in range(8) for e, v in ((0, .75 * (k % 2)), (.13, .75 * (k % 2)))] + [(4.25, "opacity:0"), (LOOP, "opacity:0")])
+    css += kf("actG", [(0, "opacity:1"), (17.4, "opacity:1"), (17.8, "opacity:0"), (23.31, "opacity:0"), (23.4, "opacity:1"), (LOOP, "opacity:1")])
+    css += ".actC{transform-origin:640px 381px}.actB{visibility:hidden}.actD,.actC,.actE,.actF{opacity:0}@keyframes sc{to{transform:translateX(-1280px)}}.sc{animation:sc linear infinite}@keyframes fa{0%,49.9%{visibility:inherit}50%,100%{visibility:hidden}}.fa,.fb{animation:fa .36s infinite}.fb{animation-delay:-.18s}@keyframes bo{0%,100%{transform:none}50%{transform:translateY(-6px)}}.bo{animation:bo .36s infinite ease-in-out}@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}.fl{animation:fl 4s infinite ease-in-out}@keyframes lt{0%,30%,100%{transform:none}15%{transform:translateY(-12px)}}.lt{animation:lt 1.8s infinite ease-in-out}@keyframes pr{0%,49.9%{opacity:1}50%,100%{opacity:.25}}.pr{animation:pr .16s infinite}"
+    css += "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
+    defs += '<linearGradient id="sky2" x2="0" y2="1"><stop offset="0" stop-color="#23224f"/><stop offset=".05" stop-color="#46699c"/><stop offset=".16" stop-color="#8fb8cb"/><stop offset=".3" stop-color="#cfe5d6"/><stop offset=".5" stop-color="#eef1da"/></linearGradient><pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .6h5M0 3.1h5" stroke="#1c2a20" stroke-width=".9" opacity=".13"/><path d="M.6 0v5M3.1 0v5" stroke="#fff" stroke-width=".8" opacity=".12"/></pattern>'
+    win = R(300, 634, 680, 62, "#0b1512", 'opacity=".9"') + R(300, 634, 680, 62, "none", 'stroke="#2f7a52" stroke-width="2.6"') + "".join(curl(x, y, "#58b884", p, q, 2) for x, p in ((302, 1), (978, -1)) for y, q in ((636, 1), (694, -1))) + T(op["clear"], 640, 674, 25, "#f6f6f2", "m", 740, maxw=640)
+    o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label=' + quoteattr(op["title"] + "。" + "".join(op["text"])) + f"><defs>{defs}</defs><style>{css}</style>" + R(0, 0, 1280, 720, "#000")
+    o += f'<g class="actA">{body}' + R(54, 262, 564, 98, "#fffbe0", 'rx="10" class="actF"') + "</g>"
+    return o + f'<g class="actB">{loading()}<g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD">{stamp()}</g></g><g class="actE">{win}</g></g></svg>'

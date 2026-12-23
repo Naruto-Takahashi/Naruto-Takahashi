@@ -77,6 +77,9 @@ def fetch(cfg: dict) -> dict:
 ABBR = {"Python": "Py", "Rust": "Rs", "JavaScript": "JS", "TypeScript": "TS", "HTML": "HT", "CSS": "CS", "Shell": "Sh",
         "Lua": "Lu", "Nix": "Nx", "AutoHotkey": "AH", "PowerShell": "PS", "Makefile": "Mk", "C++": "C+", "Lean": "Le", "Java": "Jv"}
 
+COLOR = {"Python": "#4b8bd0", "Rust": "#d8643a", "JavaScript": "#d9b72c", "TypeScript": "#3f7fd6", "HTML": "#e2572c", "CSS": "#8a56c8", "Shell": "#5fae4a", "Lua": "#3a4fc0", "Nix": "#62a8e0",
+         "Swift": "#f0653a", "Java": "#b8742c", "C++": "#d0508a", "C": "#7d8796", "Lean": "#5b6b8c", "Makefile": "#4f8a3a", "AutoHotkey": "#5a9a78", "PowerShell": "#2f5fa8", "Just": "#7a6a4c"}
+
 
 def diary(raw: dict) -> list[dict]:
     """The two latest days with a public article or public commits."""
@@ -113,33 +116,65 @@ def view(cfg: dict, raw: dict) -> dict:
     medals = [(k, min(100, stat[k] * 100 // t[-1])) for k, t in cfg["medals"].items()]
     got = sum(stat[k] >= x for k, t in cfg["medals"].items() for x in t)
     md = lambda s: s[5:].replace("-", "/")
+    today = dt.date.fromisoformat(raw["days"][-1][0])
+    age = lambda s: (today - dt.date.fromisoformat(s)).days
+    def bars(repos):
+        n: dict[str, int] = {}
+        for r in repos:
+            for k, v in r["langs"].items():
+                n[k] = n.get(k, 0) + v
+        return [(k, max(1, round(v / 1024)), ABBR.get(k, k[:2])) for k, v in sorted(n.items(), key=lambda t: (-t[1], t[0]))][:15]
+    nice = lambda b: next(x for x in (100, 200, 300, 500, 1000, 2000, 5000, 10**4, 10**5, 10**9) if not b or b[0][1] <= x * 1.1)
+    whole, fresh = bars(raw["repos"]), bars([r for r in raw["repos"] if age(r["pushed"]) <= 30])
+    charts = [("総合", whole, nice(whole)), ("総合・拡大", whole, 100), ("最近の作品", fresh, nice(fresh))]
+    quests = []
+    for r in sorted((r for r in works if r["desc"]), key=lambda r: (r["pushed"], r["commits"], r["name"]), reverse=True)[:12]:
+        q = cfg.get("quests", {}).get(r["name"], {})
+        top = sorted(r["langs"].items(), key=lambda t: (t[0] in ("HTML", "CSS"), -t[1], t[0]))[:3]  # markup last
+        quests.append(dict(name=r["name"], title=q.get("title", r["name"]), text=q.get("text", r["desc"]), commits=r["commits"],
+            created=r["created"].replace("-", "/"), pushed=r["pushed"].replace("-", "/"), kind=f"{top[0][0]}狩猟クエスト" if top else "執筆クエスト",
+            state="NEW" if age(r["created"]) <= 30 else "狩猟中" if age(r["pushed"]) <= 30 else "CLEAR",
+            langs=[(k, ABBR.get(k, k[:2]), COLOR.get(k, "#8a8f98")) for k, _ in top]))
     return dict(
         alt=f"{cfg['name']} のギルドカード", title=cfg["title"], name=cfg["name"], hr=min(999, raw["total"]),
         rows=[("コミット", raw["commits"], "回"), ("プルリクエスト", raw["prs"], "回"), ("イシュー", raw["issues"], "回"),
               ("Zenn記事", len(raw["articles"]), "本"), ("活動した日", active, "日"), ("最長連続", best, "日"), ("最多の1日", max(counts), "回")],
         equip=[(n, "n" if i in (0, 6) else "r") for i, n in enumerate(cfg["equip"])],
-        gauge="貢献度", now=raw["total"], goal=cfg["goal"], days=active, nworks=len(works), team=cfg["team"], save=cfg["save"],
-        tabs=["総合", "作品", "研究", "環境"],
-        bars=[(k, max(1, round(v / 1024)), ABBR.get(k, k[:2])) for k, v in sorted(lang.items(), key=lambda t: (-t[1], t[0]))][:15],
+        quests=quests, calendar=raw["days"],
+        gauge="貢献度", now=raw["total"], goal=cfg["goal"], days=active, nworks=len(works), team=cfg["team"], save=cfg["save"], opening=cfg["opening"],
+        greet=cfg["greet"], charts=charts,
         works=[(r["name"], md(r["created"]), md(r["pushed"]), r["commits"]) for r in sorted(works, key=lambda r: (-r["commits"], r["name"]))],
         diary=diary(raw), medals=medals, mcount=got, mrate=got * 100 // sum(len(t) for t in cfg["medals"].values()))
 
 
 MENU = [("ギルドカード", "自己紹介と記録", ("#8fd3dc", "#3d8fa0"), 0, "card"), ("オトモ", "一緒に作るAIたち", ("#8fd3dc", "#3d8fa0"), 0, "team"),
         ("武器使用頻度", "使っている言語", ("#1546b8", "#0a2a78"), 1, "weapon"), ("狩人生活日記", "最近の活動", ("#d9a51a", "#8d6406"), 0, "diary"),
-        ("勲章", "続けてきた証", ("#8fd3dc", "#3d8fa0"), 0, "medal"), ("作品狩猟記録", "つくったもの", ("#c23fae", "#741c66"), 1, "works")]
+        ("勲章", "続けてきた証", ("#8fd3dc", "#3d8fa0"), 0, "medal"), ("アイテムボックス", "1年分の活動", ("#c9553a", "#7a2416"), 1, "box"), ("作品狩猟記録", "つくったものの記録", ("#c23fae", "#741c66"), 1, "works")]
+COUNTER = ("クエストカウンター", "作品の依頼書", ("#2f9a6c", "#175a3e"), 1, "counter")
+
+# phones get a second file cropped to the part that matters
+ZOOM = dict.fromkeys(("card", "team", "weapon", "diary", "medal", "works"), "236 70 808 582") | {
+    "quest": "16 92 732 612", "box": "746 44 520 662"}
 
 
 def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
-    import draw, pages
+    import draw, opening, pages, quest
     def clean(x):
         if isinstance(x, str): return draw.clean(x)
         if isinstance(x, dict): return {k: clean(v) for k, v in x.items()}
         if isinstance(x, (list, tuple)): return type(x)(clean(v) for v in x)
         return x
     d = clean(view(cfg, raw))
-    svg = {"save": pages.save(d), "card": draw.build(d), "team": pages.p3(d), "weapon": pages.p4(d), "diary": pages.p5(d), "medal": pages.p6(d), "works": pages.p7(d)}
-    svg |= {f"menu-{f}": pages.row(t, s, c, k) for t, s, c, k, f in MENU}
+    svg = {"opening": opening.opening(d), "cover": pages.cover(d), "card": draw.build(d), "team": pages.p3(d), "weapon": pages.p4(d), "diary": pages.p5(d), "medal": pages.p6(d), "works": pages.p7(d)}
+    svg["box"] = quest.box(d)
+    for i, q in enumerate(d["quests"]):
+        svg |= {f"quest-{i + 1}": quest.quest(d, i), f"quest-{i + 1}-row": quest.qrow(q)}
+    svg |= {f"menu-{f}": pages.row(t, s, c, k) for t, s, c, k, f in MENU + [COUNTER]}
+    for n in list(svg):
+        z = ZOOM.get(n.rstrip("0123456789-"))
+        if z and not n.endswith("-row"):
+            svg[f"{n}-m"] = svg[n].replace('viewBox="0 0 1280 720"', f'viewBox="{z}"', 1)
+    svg["opening-m"] = opening.opening(d, 1.38)
     for name, s in svg.items():
         ET.fromstring(s)
         if "nan" in s or len(s) < 1000:
@@ -147,14 +182,25 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
     return svg
 
 
-def card_block(svg: dict[str, str]) -> str:
+def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
     # <picture> keeps GitHub from wrapping images in links, which would swallow the click on <summary>
     # the query string changes with the content, so GitHub's image cache never serves a stale page
     src = lambda n: f"./assets/guildcard/{n}.svg?v={hashlib.sha256(svg[n].encode()).hexdigest()[:8]}"
-    o = [f'<picture><img src="{src("save")}" width="100%" alt="セーブデータの選択画面"></picture>', ""]
+    def img(n, w, alt):
+        s = f'<source media="(max-width: 600px)" srcset="{src(n + "-m")}">' if n + "-m" in svg else ""
+        return f'<picture>{s}<img src="{src(n)}" width="{w}%" alt="{html.escape(alt)}"{" align=absmiddle" if w < 100 else ""}></picture>'
+    o = [img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), ""]
+    inner = []
+    for i, q in enumerate(quests):
+        inner += ['<details name="quest">', f'<summary>{img(f"quest-{i + 1}-row", 91, q["title"])}</summary>',
+                  f'<a href="https://github.com/{cfg["user"]}/{q["name"]}">{img(f"quest-{i + 1}", 100, q["title"] + "の依頼書")}</a>', "</details>"]
     for t, sub, _, _, f in MENU:
-        o += [f'<details name="guildcard"{" open" if f == "card" else ""}>', f'<summary><picture><img src="{src("menu-" + f)}" width="91%" alt="{t}: {sub}"></picture></summary>',
-              f'<picture><img src="{src(f)}" width="100%" alt="{t}の画面"></picture>', "</details>"]
+        if f == "team":
+            o += ['<details name="guildcard">', f'<summary>{img("menu-counter", 91, "クエストカウンター: 作品の依頼書")}</summary>', "<blockquote>", *inner, "</blockquote>", "</details>"]
+        body = [img(f, 100, f"{t}の画面")]
+        if f == "card":
+            body.insert(0, img("cover", 100, f"{t}の表紙"))
+        o += [f'<details name="guildcard"{" open" if f == "card" else ""}>', f'<summary>{img("menu-" + f, 91, f"{t}: {sub}")}</summary>', *body, "</details>"]
     return "\n".join(o + ["", "<sub>本作品はカプコンの知的財産を利用した二次創作です。非公式であり、画像はすべて自作です。</sub>"])
 
 
@@ -183,8 +229,11 @@ def main() -> None:
     raw = json.loads(DATA.read_text(encoding="utf-8")) if "--offline" in sys.argv else fetch(cfg)
     svg = draw_all(cfg, raw)
     text = README.read_text(encoding="utf-8")
-    text = put(put(text, "GUILDCARD", card_block(svg)), "WORKS", works_block(cfg, raw))
+    text = put(put(text, "GUILDCARD", card_block(cfg, svg, view(cfg, raw)["quests"])), "WORKS", works_block(cfg, raw))
     OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("*.svg"):
+        if old.stem not in svg:
+            old.unlink()
     for name, s in svg.items():
         write(OUT / f"{name}.svg", s)
     write(DATA, json.dumps(raw, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
