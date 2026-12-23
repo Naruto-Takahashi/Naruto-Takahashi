@@ -5,48 +5,83 @@ LOOP = 43  # the whole movie
 LENGTH = 10.2
 BEATS = (("Claude", 2.3, "Claudeの 設計斬り！"), ("Codex", 3.6, "Codexの レビュー砲！"), ("Agy", 4.9, "Agyの 反重力！"), ("Muse", 6.2, "Museの 段取り波！"))
 FINISH = 7.5
+SWING = FINISH + .55  # the great sword starts its swing
+STRIKE = SWING + .1  # the blade meets the neck; the world freezes for a beat
+DOWN = STRIKE + .95  # the bug hits the ground
+
+
+def ridge(pts, h, c, k="#20180a"):
+    """spines standing out of a curve, h long, on its left-hand side"""
+    o = ""
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        dx, dy = x1 - x0, y1 - y0; n = math.hypot(dx, dy); mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        o += poly([(round(x0, 1), round(y0, 1)), (round(mx + dy / n * h + dx * .25, 1), round(my - dx / n * h + dy * .25, 1)), (round(x1, 1), round(y1, 1))], c, f'stroke="{k}" stroke-width="4" stroke-linejoin="round"')
+    return o
 
 
 def bug():
     """golden mantis facing left, after the last boss of XX; origin on the ground under its middle"""
-    K, D, S, G, L, O, V, E = "#1a1408", "#5d4710", "#a57a16", "#dba91f", "#ffe06a", "#3f421c", "#80509a", "#ff2fd0"
-    ln = lambda d, c=K, w=6: P(d, "none", f'stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"')
-    sh = lambda d, f: P(d, f, f'stroke="{K}" stroke-width="7" stroke-linejoin="round"')
-    petal = lambda d, f, veins: sh(d, f) + ln(veins, V, 11) + ln(veins, L, 3.4)
+    K, D, L, V, E = "#20180a", "#4f3c0c", "#ffe58a", "#7c4f98", "#ff2fd0"
+    G, S, O, Q = "url(#bgG)", "url(#bgS)", "url(#bgO)", "url(#bgP)"
+    ln = lambda d, c=K, w=6, e="": P(d, "none", f'stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" {e}')
+    sc = lambda d: P(d, "url(#bSc)")  # scale texture laid over a plate
+    sh = lambda d, f, t=0: P(d, f, f'stroke="{K}" stroke-width="5.5" stroke-linejoin="round"') + (sc(d) if t else "")
+    rim = lambda d, w=4: ln(d, L, w, 'stroke-dasharray="26 7" opacity=".85"')  # broken highlight on a lit edge
+    petal = lambda d, f, veins: sh(d, f) + P(d, Q) + ln(veins, V, 10, 'opacity=".75"') + ln(veins, L, 3)
+    grad = lambda i, *c: f'<linearGradient id="{i}" x2="0" y2="1">' + "".join(f'<stop offset="{k / (len(c) - 1):g}" stop-color="{v}"/>' for k, v in enumerate(c)) + "</linearGradient>"
+    o = "<defs>" + grad("bgG", "#ffd858", "#e0a823", "#b07a12", "#6e4a08") + grad("bgS", "#d29d22", "#a06f12", "#583a06") + grad("bgO", "#6f7130", "#4a4c1e", "#262810")
+    o += '<linearGradient id="bgP" x2=".4" y2="1"><stop offset=".25" stop-color="#b48ad8" stop-opacity="0"/><stop offset="1" stop-color="#9a74d0" stop-opacity=".55"/></linearGradient>'
+    o += '<pattern id="bSc" width="40" height="26" patternUnits="userSpaceOnUse"><path d="M0 26a20 15 0 0 1 40 0M-20 13a20 15 0 0 1 40 0M20 13a20 15 0 0 1 40 0" fill="none" stroke="#3c2a06" stroke-width="3" opacity=".34"/><path d="M6 21a14 9 0 0 1 22 -2M-14 8a14 9 0 0 1 22 -2M26 8a14 9 0 0 1 22 -2" fill="none" stroke="#fff4b8" stroke-width="2" opacity=".3"/></pattern></defs>'
     # silk, holding the beast up
-    o = ln("M1180 385L1620 196M410 575L-260 420M1000 424L1500 -120M590 525L645 510", "#fffdf2", 5)
+    silk = "M1180 385L1620 196M410 575L-260 420M1000 424L1500 -120M760 446L700 -700M1250 300L1330 -700M590 525L645 510"
+    o += ln(silk, "#fffdf2", 14, 'opacity=".16"') + ln(silk, "#fffdf2", 4.5) + ln("M1012 410L1494 -110M772 430L716 -640", "#c8f0ff", 2)
     # far legs
-    o += sh("M690 540L760 560L745 650L790 735L765 745L715 660Z", D) + sh("M775 555L850 640L930 548L950 590L862 668L828 655L750 590Z", S) + petal("M868 646L944 580L960 740L916 752L872 738Z", S, "M940 600L890 735M948 650L920 742")
-    o += sh("M560 545C600 560 640 610 640 690L590 720L548 680Z", S) + sh("M470 740L520 690L540 720L505 785L460 790Z", O)
-    # abdomen and its hooks
-    o += sh("M1035 270L1185 345L1170 460L1105 440Z", O) + sh("M1235 205C1190 155 1130 148 1078 175L1092 238C1112 205 1150 205 1185 222Z", O)
-    o += sh("M930 430C1010 425 1110 470 1172 486C1250 450 1280 380 1262 300L1362 226C1430 340 1384 490 1290 592C1230 640 1120 634 1050 612C990 580 940 520 930 430Z", S)
-    o += P("M1172 490C1250 455 1290 380 1275 305L1350 250C1400 350 1340 480 1250 550C1160 580 1060 560 1000 510Z", G) + ln("M1060 470C1050 520 1070 580 1110 620M1140 490C1140 530 1170 590 1210 620M1210 462C1230 500 1270 540 1310 560M1262 400C1300 420 1350 440 1386 440M1275 330C1320 330 1370 330 1396 326", D, 6)
-    o += sh("M1372 310C1376 205 1262 168 1160 204L1152 274C1190 240 1240 246 1262 304C1286 350 1290 392 1262 440C1320 420 1366 370 1372 310Z", O) + ln("M1180 214C1260 196 1330 230 1348 300", "#7d8238", 7)
-    o += sh("M1185 328C1256 306 1312 384 1250 474L1168 486C1206 440 1212 392 1185 328Z", "#565a26")
+    o += '<g class="qLf">' + sh("M690 540L760 560L745 650L790 735L765 745L715 660Z", O) + sh("M775 555L850 640L930 548L950 590L862 668L828 655L750 590Z", S) + petal("M868 646L944 580L960 740L916 752L872 738Z", S, "M940 600L890 735M948 650L920 742")
+    o += sh("M560 545C600 560 640 610 640 690L590 720L548 680Z", S) + sh("M470 740L520 690L540 720L505 785L460 790Z", O) + "</g>"
+    # abdomen and its hooks, breathing on its own pivot
+    o += '<g class="qAb"><g class="iAb">' + sh("M1035 270L1185 345L1170 460L1105 440Z", O) + sh("M1235 205C1190 155 1130 148 1078 175L1092 238C1112 205 1150 205 1185 222Z", O)
+    ab = "M930 430C1010 425 1110 470 1172 486C1250 450 1280 380 1262 300L1362 226C1430 340 1384 490 1290 592C1230 640 1120 634 1050 612C990 580 940 520 930 430Z"
+    o += sh(ab, S, 1) + P("M1172 490C1250 455 1290 380 1275 305L1350 250C1400 350 1340 480 1250 550C1160 580 1060 560 1000 510Z", G) + sc("M1172 490C1250 455 1290 380 1275 305L1350 250C1400 350 1340 480 1250 550C1160 580 1060 560 1000 510Z")
+    o += ln("M1060 470C1050 520 1070 580 1110 620M1140 490C1140 530 1170 590 1210 620M1210 462C1230 500 1270 540 1310 560M1262 400C1300 420 1350 440 1386 440M1275 330C1320 330 1370 330 1396 326", D, 6) + ln("M1066 478C1058 520 1076 570 1110 606M1148 494C1150 530 1176 580 1206 606M1218 470C1240 504 1270 532 1300 548", L, 2.6, 'opacity=".7"')
+    o += ridge([(1262, 300), (1290, 278), (1318, 258), (1346, 238)], 26, "#8a6a12") + rim("M1366 236C1420 330 1388 470 1300 584", 5)
+    o += sh("M1372 310C1376 205 1262 168 1160 204L1152 274C1190 240 1240 246 1262 304C1286 350 1290 392 1262 440C1320 420 1366 370 1372 310Z", O) + ln("M1180 214C1260 196 1330 230 1348 300", "#8d9240", 6)
+    o += sh("M1185 328C1256 306 1312 384 1250 474L1168 486C1206 440 1212 392 1185 328Z", "#4e5222") + "</g></g>"
     # trunk with lit plates
-    o += sh("M640 430C700 486 760 474 820 428C880 404 950 410 1010 432L1110 456L1150 512L1070 590C980 520 860 530 760 562C690 562 620 540 596 480Z", G)
-    o += P("M700 474C760 480 800 450 830 436C890 416 960 422 1090 460L1110 486C1000 460 880 470 800 500C750 512 710 500 700 474Z", L) + ln("M820 432L842 484M880 416L900 470M950 416L962 466M1020 436L1022 474", S, 5) + ln("M700 520C800 520 900 500 1060 540", D, 5)
+    tr = "M640 430C700 486 760 474 820 428C880 404 950 410 1010 432L1110 456L1150 512L1070 590C980 520 860 530 760 562C690 562 620 540 596 480Z"
+    o += sh(tr, G, 1) + P("M700 474C760 480 800 450 830 436C890 416 960 422 1090 460L1110 486C1000 460 880 470 800 500C750 512 710 500 700 474Z", L, 'opacity=".9"') + ln("M820 432L842 484M880 416L900 470M950 416L962 466M1020 436L1022 474", "#8a6410", 5) + ln("M700 520C800 520 900 500 1060 540", D, 5) + P("M760 562C860 530 980 520 1070 590L1110 552C1000 500 860 510 740 540Z", "#3a2806", 'opacity=".35"')
     o += "".join(sh(f"M{x} {y}L{x + 6} {y - 44}L{x + 34} {y + 2}Z", O) for x, y in ((706, 454), (1040, 440), (1085, 452)))
-    # neck
-    o += sh("M538 112C612 180 664 246 658 332C652 400 680 440 724 446L704 524C640 528 566 516 542 482C520 430 494 404 500 380L566 200Z", G) + P("M552 140C610 200 650 260 642 334C634 404 660 440 690 462L690 505C640 480 604 420 606 340C606 260 590 200 552 140Z", S) + ln("M560 350L604 336M558 396L608 390M566 440L622 442M590 490L650 484", D, 6) + ln("M556 160C596 230 604 290 598 340", L, 6)
-    # head: long crest, narrow face, violet eyes
-    o += sh("M285 25C330 100 420 140 500 165C552 185 590 226 588 292C578 350 530 402 492 412L450 458L430 404L438 292C430 254 404 232 386 206L424 216C370 150 300 92 285 25Z", G)
-    o += P("M285 25C330 100 420 140 500 165C540 180 566 204 576 236C500 214 400 190 340 120Z", L) + P("M424 218C470 240 520 250 572 246C580 330 530 396 492 408L452 450L438 404L444 296Z", S) + ln("M470 250L462 300M508 262L512 296M540 262L548 330M330 92C390 150 450 176 520 196", V, 8)
-    o += P("M510 284C516 340 486 402 456 408C438 382 470 308 510 284Z", E, f'stroke="{K}" stroke-width="6"') + P("M498 312C496 346 480 376 464 386C462 362 478 330 498 312Z", "#ffb0f4") + P("M440 322L424 352L430 396L438 380Z", E)
+    # neck and head ride on their own pivots, so they can look around, rear up and droop
+    o += '<g class="qNk"><g class="iNk">'
+    nk = "M538 112C612 180 664 246 658 332C652 400 680 440 724 446L704 524C640 528 566 516 542 482C520 430 494 404 500 380L566 200Z"
+    o += sh(nk, G, 1) + P("M552 140C610 200 650 260 642 334C634 404 660 440 690 462L690 505C640 480 604 420 606 340C606 260 590 200 552 140Z", S) + ln("M560 350L604 336M558 396L608 390M566 440L622 442M590 490L650 484", D, 6) + ln("M556 160C596 230 604 290 598 340", L, 6)
+    o += ridge([(566, 140), (596, 170), (622, 204), (642, 242), (655, 284), (658, 326)], -24, "#c08a18") + rim("M540 482C566 516 640 528 704 524", 3)
+    o += '<g class="qHd"><g class="iHd">'
+    # jaws, opened by the roar
+    o += '<g class="qJa">' + sh("M452 420L404 462L414 496L440 470L466 446Z", O) + "</g>" + '<g class="qJb">' + sh("M480 410L470 470L490 500L496 458L500 418Z", O) + "</g>"
+    hd = "M285 25C330 100 420 140 500 165C552 185 590 226 588 292C578 350 530 402 492 412L450 458L430 404L438 292C430 254 404 232 386 206L424 216C370 150 300 92 285 25Z"
+    o += sh(hd, G) + P("M285 25C330 100 420 140 500 165C540 180 566 204 576 236C500 214 400 190 340 120Z", L) + P("M424 218C470 240 520 250 572 246C580 330 530 396 492 408L452 450L438 404L444 296Z", S) + sc("M424 218C470 240 520 250 572 246C580 330 530 396 492 408L452 450L438 404L444 296Z")
+    o += ln("M470 250L462 300M508 262L512 296M540 262L548 330M330 92C390 150 450 176 520 196", V, 8) + ln("M300 50C340 110 420 150 500 172C548 190 576 222 582 270", "#fff6c8", 3, 'opacity=".8"')
+    o += '<g class="qEy">' + f'<path d="M510 284C516 340 486 402 456 408C438 382 470 308 510 284Z" fill="{E}" opacity=".3" transform="translate(-4 2) scale(1.08)"/>' + P("M510 284C516 340 486 402 456 408C438 382 470 308 510 284Z", E, f'stroke="{K}" stroke-width="5"') + P("M498 312C496 346 480 376 464 386C462 362 478 330 498 312Z", "#ffb0f4") + P("M440 322L424 352L430 396L438 380Z", E) + '<circle cx="492" cy="320" r="5" fill="#fff"/></g>'
+    o += "</g></g></g></g>"
     # near walking legs, petals veined in violet
-    o += sh("M1052 776L1114 792L1190 832L1276 862L1296 900L1180 888L1088 832Z", O)
-    o += petal("M902 412C926 378 972 386 978 430C1044 500 1074 560 1090 640L1116 794L1058 802C1036 758 960 742 940 662C928 580 944 480 934 440Z", G, "M960 470C1000 540 1030 620 1040 740M950 540C970 610 1000 670 1020 730M1000 500C1050 580 1070 660 1084 770") + ln("M930 410C950 396 962 410 966 440", L, 9)
-    o += sh("M530 728L580 746L548 806L494 894L450 908L442 868L476 818Z", O) + ln("M470 850L520 770", "#7d8238", 6)
-    o += petal("M760 430L738 528L704 640C694 744 640 784 572 764L532 742C556 620 640 560 700 496Z", G, "M700 540C650 600 610 660 584 750M720 560C690 640 670 700 630 760M672 540C610 600 570 670 556 738") + P("M760 430L700 496C680 520 660 534 640 552L694 536L738 500Z", L)
-    # folded sickle arm, big as a shield
-    o += '<g class="mA">' + sh("M468 600L560 474L614 512L548 650Z", S) + sh("M120 640L14 590L44 650L-4 668L70 690L60 716L160 724Z", O) + sh("M200 730L250 790L320 830L310 770L370 826L388 770L340 736Z", O)
-    o += sh("M106 594C128 540 200 512 276 518L292 526C344 518 392 540 424 572C474 592 524 602 552 600C546 684 482 744 402 754C300 768 200 752 158 720C120 690 98 642 106 594Z", G)
-    o += P("M124 606C180 566 300 560 380 590C430 610 500 622 540 616C520 580 440 590 416 574C380 540 330 530 290 540C210 520 130 550 124 606Z", L) + P("M150 700C240 740 400 730 520 660C480 720 440 742 400 746C300 760 200 744 150 700Z", S)
-    o += ln("M140 640C230 590 330 590 420 620M160 676C250 630 350 630 450 652M290 536C250 560 190 580 150 612", D, 6) + ln("M222 616L230 700M290 604L300 716M356 606L370 716M420 622L432 694", V, 7) + "</g>"
+    o += '<g class="iLg">' + sh("M1052 776L1114 792L1190 832L1276 862L1296 900L1180 888L1088 832Z", O)
+    o += petal("M902 412C926 378 972 386 978 430C1044 500 1074 560 1090 640L1116 794L1058 802C1036 758 960 742 940 662C928 580 944 480 934 440Z", G, "M960 470C1000 540 1030 620 1040 740M950 540C970 610 1000 670 1020 730M1000 500C1050 580 1070 660 1084 770") + ln("M930 410C950 396 962 410 966 440", L, 9) + rim("M980 432C1046 502 1076 562 1092 640", 4)
+    o += sh("M530 728L580 746L548 806L494 894L450 908L442 868L476 818Z", O) + ln("M470 850L520 770", "#8d9240", 6)
+    o += petal("M760 430L738 528L704 640C694 744 640 784 572 764L532 742C556 620 640 560 700 496Z", G, "M700 540C650 600 610 660 584 750M720 560C690 640 670 700 630 760M672 540C610 600 570 670 556 738") + P("M760 430L700 496C680 520 660 534 640 552L694 536L738 500Z", L) + "</g>"
+    # folded sickle arm, big as a shield, serrated along its cutting edge
+    o += '<g class="qSk"><g class="iSk">' + sh("M468 600L560 474L614 512L548 650Z", S) + sh("M120 640L14 590L44 650L-4 668L70 690L60 716L160 724Z", O) + sh("M200 730L250 790L320 830L310 770L370 826L388 770L340 736Z", O)
+    sk = "M106 594C128 540 200 512 276 518L292 526C344 518 392 540 424 572C474 592 524 602 552 600C546 684 482 744 402 754C300 768 200 752 158 720C120 690 98 642 106 594Z"
+    o += sh(sk, G, 1) + P("M124 606C180 566 300 560 380 590C430 610 500 622 540 616C520 580 440 590 416 574C380 540 330 530 290 540C210 520 130 550 124 606Z", L) + P("M150 700C240 740 400 730 520 660C480 720 440 742 400 746C300 760 200 744 150 700Z", S)
+    o += "".join(poly([(x, y), (x + 14, y + 26), (x + 28, y)], "#f4e2a0", f'stroke="{K}" stroke-width="3.5" stroke-linejoin="round"') for x, y in ((190, 744), (232, 752), (276, 756), (322, 756), (368, 750), (410, 742)))
+    o += ln("M140 640C230 590 330 590 420 620M160 676C250 630 350 630 450 652M290 536C250 560 190 580 150 612", D, 6) + ln("M222 616L230 700M290 604L300 716M356 606L370 716M420 622L432 694", V, 7, 'opacity=".8"') + rim("M112 590C134 542 200 518 276 522L292 530C344 522 392 544 424 576C474 596 520 604 548 604", 4.5) + "</g></g>"
     return f'<g transform="scale(.6) translate(-750 -890)">{o}</g>'
 
 
+def idle(name, a, b, per, t1, t2):
+    """sways between two poses from t1 to t2, then settles"""
+    e = ";animation-timing-function:ease-in-out"; st = [(0, "transform:none"), (t1, "transform:none" + e)]; x, k = t1 + per / 4, 0
+    while x < t2 - per / 4: st.append((x, f"transform:{(a, b)[k % 2]}{e}")); x += per / 2; k += 1
+    return st + [(t2, "transform:none")]
 def arena():
     """ruined fortress in the desert at dusk, cut from paper"""
     n = world.NIGHT
@@ -113,52 +148,122 @@ def burst(x, y, r, c):
     return poly(q(1), c) + poly(q(.6), "#fff")
 
 
+def dust(x0, x1, y, at, n, s, c, seed=0):
+    """a row of sand clouds kicked up at second `at`; every cloud shares the qD keyframes"""
+    rnd = random.Random(seed); o = ""
+    for k in range(n):
+        x = x0 + (x1 - x0) * (k + .5) / n + rnd.uniform(-14, 14); q = s * rnd.uniform(.75, 1.2); f = -1 if x < (x0 + x1) / 2 else 1
+        o += f'<g transform="translate({x:.0f} {y + rnd.randint(-6, 6)}) scale({q * f:.2f} {q:.2f})"><g class="qD" style="animation-delay:{at + rnd.uniform(0, .08):.2f}s">'
+        o += f'<circle cx="0" cy="-24" r="28" fill="{c[0]}"/><circle cx="26" cy="-14" r="20" fill="{c[0]}"/><circle cx="-24" cy="-12" r="18" fill="{c[1]}"/><circle cx="6" cy="-34" r="15" fill="{c[2]}"/></g></g>'
+    return o
+
+
+def shots(cls, at, svg):
+    """a one-off effect on the shared keyframes `cls`, starting at second `at`"""
+    return f'<g class="{cls}" style="animation-delay:{at:.2f}s">{svg}</g>'
+
+
 def scene_hunt(D, kf, t0):
     """returns (css, svg); kf builds keyframes on the movie's clock"""
     t = lambda s: t0 + s
+    e = lambda f: f";animation-timing-function:{f}"
+    EI, EO, IO = e("cubic-bezier(.55,0,1,.45)"), e("cubic-bezier(0,.55,.45,1)"), e("ease-in-out")
     css, o = "", ""
-    # the bug: roar, five hits, collapse
+    n = world.NIGHT
+    sand = ("#4a4c78", "#3c3e68", "#5c5e8a") if n else ("#e9cfa6", "#d6b48a", "#f6e4c4")
+    # shared one-off effects: dust, roar rings, charge glints. Each starts at its own animation-delay and repeats with the movie
+    one = lambda name, frames, extra="": f"@keyframes {name}{{{frames}}}.{name}{{opacity:0;animation:{name} {LOOP}s linear infinite;transform-box:fill-box;transform-origin:50% 100%{extra}}}"
+    css += one("qD", f"0%{{opacity:.95;transform:scale(.3)}}{.9 / LOOP * 100:.2f}%{{opacity:.6;transform:translate(-26px,-22px) scale(1.2)}}{1.5 / LOOP * 100:.2f}%{{opacity:0;transform:translate(-40px,-30px) scale(1.5)}}100%{{opacity:0}}", ";animation-timing-function:cubic-bezier(.2,.7,.3,1)")
+    css += one("qR", f"0%{{opacity:.85;transform:scale(.25)}}{.55 / LOOP * 100:.2f}%{{opacity:0;transform:scale(2.4)}}100%{{opacity:0}}", ";transform-origin:50% 50%")
+    css += one("qG", f"0%{{opacity:1;transform:scale(.2) rotate(0)}}{.12 / LOOP * 100:.2f}%{{opacity:1;transform:scale(1.15) rotate(20deg)}}{.3 / LOOP * 100:.2f}%{{opacity:0;transform:scale(.6) rotate(45deg)}}100%{{opacity:0}}", ";transform-origin:50% 50%")
+    # ---- the bug: drops in on its silk, roars, takes five hits, falls ----------
     hits = [b[1] + .45 for b in BEATS]
-    st = [(0, "transform:translateX(420px)"), (t(.2), "transform:translateX(420px)"), (t(.75), "transform:none"), (t(.95), "transform:rotate(4deg)")] + [(t(1.05 + k * .08), f"transform:rotate(4deg) translate({6 if k % 2 else -6}px,0)") for k in range(9)] + [(t(1.95), "transform:none")]
+    st = [(0, "transform:translateY(-820px)"), (t(.2), "transform:translateY(-820px)" + EI), (t(.62), "transform:translateY(14px) scale(1.03,.94)" + EO), (t(.76), "transform:translateY(-6px)" + IO), (t(.88), "transform:none")]
+    st += [(t(.95), "transform:none" + IO), (t(1.15), "transform:translate(10px,-8px) rotate(-2deg)" + EO), (t(1.25), "transform:translate(-16px,2px) rotate(1.5deg)")]
+    st += [(t(1.3 + k * .07), f"transform:translate({-16 + (3 if k % 2 else -3)}px,{2 if k % 2 else 0}px) rotate(1.5deg)") for k in range(8)] + [(t(1.9), "transform:translate(-16px,2px) rotate(1.5deg)" + IO), (t(2.1), "transform:none")]
+    nk = [(0, "transform:none"), (t(.95), "transform:none" + IO), (t(1.15), "transform:rotate(11deg)" + EO), (t(1.25), "transform:rotate(-8deg)"), (t(1.9), "transform:rotate(-8deg)" + IO), (t(2.1), "transform:none")]
+    cam = [(0, "transform:none"), (t(.62), "transform:none"), (t(.64), "transform:translate(0,12px) scale(1.03)"), (t(.7), "transform:translate(0,-8px) scale(1.03)"), (t(.76), "transform:translate(0,6px) scale(1.03)"), (t(.82), "transform:translate(0,-3px) scale(1.02)"), (t(.9), "transform:none" + EO)]
+    cam += [(t(1.2), "transform:translate(-8px,12px) scale(1.1)")] + [(t(1.26 + k * .06), f"transform:translate({-8 + (6 if k % 2 else -6)}px,{12 + (4 if k % 3 else -4)}px) scale(1.1)") for k in range(10)] + [(t(1.9), "transform:translate(-8px,12px) scale(1.1)" + IO), (t(2.15), "transform:none")]
+    fx2 = dust(620, 1180, 612, t(.62), 9, 1.25, sand, 1) + "".join(f'<ellipse cx="740" cy="300" rx="130" ry="96" fill="none" stroke="#fff6e8" stroke-width="{w}" class="qR" style="animation-delay:{t(a):.2f}s"/>' for a, w in ((1.25, 9), (1.45, 7), (1.65, 6)))
     for i, h in enumerate(hits):
         up = -120 if i == 2 else 0
-        st += [(t(h - .04), "transform:none"), (t(h + .06), f"transform:translate(34px,{up}px) rotate(5deg)"), (t(h + .2), f"transform:translate(-10px,{up}px)"), (t(h + (.55 if up else .34)), "transform:none")]
-    st += [(t(FINISH + .3), "transform:none;opacity:1"), (t(FINISH + .45), "transform:translate(46px,0) rotate(8deg);opacity:1"), (t(FINISH + 1.1), "transform:translate(70px,60px) rotate(24deg);opacity:1"), (t(FINISH + 1.7), "transform:translate(80px,90px) rotate(28deg);opacity:0")]
-    css += kf("hBug", st) + ".hBug{transform-box:view-box;transform-origin:890px 600px}@keyframes mA{50%{transform:rotate(-7deg)}}.mA{animation:mA 1.4s ease-in-out infinite;transform-box:view-box;transform-origin:570px 500px}"
-    css += kf("hHp", [(0, "transform:none"), (t(1.1), "transform:none"), (t(1.3), "transform:scaleX(.62)"), (t(LENGTH), "transform:scaleX(.62)")]) + ".hp{animation:hHp " + str(LOOP) + "s linear infinite;transform-box:fill-box;transform-origin:0 0}"
-    o += arena() + f'<ellipse cx="900" cy="604" rx="330" ry="26" fill="#120a18" opacity=".45"/><g class="hBug"><g transform="translate(890 604)">{bug()}</g></g>'
-    # companions leap, strike and return; each has its own move
+        if up:  # lifted by the anti-gravity, then slammed into the sand
+            st += [(t(h - .04), "transform:none"), (t(h + .04), "transform:translate(24px,-30px) rotate(3deg)" + EO), (t(h + .35), "transform:translate(34px,-120px) rotate(6deg)"), (t(h + .75), "transform:translate(34px,-128px) rotate(7deg)" + EI), (t(h + .95), "transform:translate(8px,10px) scale(1.02,.95)" + EO), (t(h + 1.1), "transform:none")]
+            fx2 += dust(640, 1160, 612, t(h + .95), 7, 1.05, sand, 7)
+            cam += [(t(h + .94), "transform:none"), (t(h + .97), "transform:translate(0,11px) scale(1.03)"), (t(h + 1.03), "transform:translate(0,-7px) scale(1.03)"), (t(h + 1.09), "transform:translate(0,4px) scale(1.02)"), (t(h + 1.18), "transform:none")]
+        else:
+            st += [(t(h - .04), "transform:none"), (t(h + .04), "transform:translate(30px,0) rotate(4deg)"), (t(h + .16), "transform:translate(33px,0) rotate(4.5deg)" + EO), (t(h + .34), "transform:translate(-8px,0)" + IO), (t(h + .55), "transform:none")]
+        nk += [(t(h - .04), "transform:none"), (t(h + .04), "transform:rotate(9deg)"), (t(h + .16), "transform:rotate(10deg)" + IO), (t(h + .45), "transform:none")]
+        cam.append((t(h - .01), "transform:none"))
+        cam += [(t(h + .04), "transform:translate(9px,-6px) scale(1.025)"), (t(h + .1), "transform:translate(-7px,5px) scale(1.025)"), (t(h + .16), "transform:translate(4px,-3px) scale(1.02)"), (t(h + .24), "transform:none")]
+    cam.sort(key=lambda s: s[0])
+    # the finishing cut: hit-stop, rear up, then the long fall
+    st += [(t(STRIKE), "transform:none"), (t(STRIKE + .03), "transform:translate(30px,-6px) rotate(4deg)"), (t(STRIKE + .15), "transform:translate(32px,-6px) rotate(4.5deg)" + EO), (t(STRIKE + .5), "transform:translate(44px,-18px) rotate(-4deg)" + EI), (t(DOWN), "transform:translate(40px,30px) rotate(-7deg) scale(1.02,.84)" + EO), (t(DOWN + .12), "transform:translate(40px,24px) rotate(-6deg) scale(1.02,.86)" + IO), (t(DOWN + .3), "transform:translate(40px,30px) rotate(-7deg) scale(1.02,.84)")]
+    nk += [(t(STRIKE), "transform:none"), (t(STRIKE + .03), "transform:rotate(12deg)"), (t(STRIKE + .15), "transform:rotate(13deg)" + EO), (t(STRIKE + .5), "transform:rotate(17deg)" + EI), (t(DOWN), "transform:rotate(-30deg)" + EO), (t(DOWN + .12), "transform:rotate(-26deg)" + IO), (t(DOWN + .3), "transform:rotate(-30deg)")]
+    cam += [(t(FINISH - .05), "transform:none" + IO), (t(SWING), "transform:translate(-19px,2px) scale(1.08)" + EI), (t(STRIKE), "transform:translate(-29px,4px) scale(1.12)")]
+    cam += [(t(STRIKE + .03 + k * .03), f"transform:translate({-29 + (12 if k % 2 else -12)}px,{4 + (8 if k % 2 else -6)}px) scale(1.12)") for k in range(4)] + [(t(STRIKE + .16), "transform:translate(-29px,4px) scale(1.12)" + EO), (t(DOWN - .2), "transform:translate(-10px,0) scale(1.05)")]
+    cam += [(t(DOWN), "transform:translate(-10px,0) scale(1.05)"), (t(DOWN + .04), "transform:translate(-10px,14px) scale(1.05)"), (t(DOWN + .1), "transform:translate(-10px,-10px) scale(1.05)"), (t(DOWN + .17), "transform:translate(-10px,7px) scale(1.05)"), (t(DOWN + .25), "transform:translate(-10px,-4px) scale(1.05)"), (t(DOWN + .34), "transform:translate(-10px,0) scale(1.05)" + IO), (t(DOWN + .8), "transform:none")]
+    fx2 += dust(560, 1220, 616, t(DOWN), 12, 1.45, sand, 3)
+    ab = [(0, "transform:none"), (t(STRIKE + .5), "transform:none" + EI), (t(DOWN), "transform:rotate(7deg)")]
+    sk = [(0, "transform:none"), (t(.95), "transform:none" + IO), (t(1.2), "transform:rotate(16deg)"), (t(1.9), "transform:rotate(16deg)" + IO), (t(2.1), "transform:none"), (t(STRIKE + .03), "transform:none"), (t(STRIKE + .5), "transform:rotate(12deg)" + EI), (t(DOWN), "transform:rotate(-7deg)")]
+    ja = lambda a: [(0, "transform:none"), (t(1.12), "transform:none"), (t(1.25), f"transform:rotate({a}deg)"), (t(1.85), f"transform:rotate({a}deg)"), (t(2.05), "transform:none"), (t(STRIKE), "transform:none"), (t(STRIKE + .1), f"transform:rotate({a * .7}deg)")]
+    css += kf("hBug", st) + kf("qNk", nk) + kf("qCam", cam) + kf("qAb", ab) + kf("qSk", sk) + kf("qJa", ja(-24)) + kf("qJb", ja(14))
+    css += kf("qEy", [(0, "opacity:1"), (t(DOWN + .1), "opacity:1"), (t(DOWN + .7), "opacity:.2")]) + kf("qBs", [(0, "transform:scale(.25);opacity:.2"), (t(.2), "transform:scale(.25);opacity:.2" + EI), (t(.62), "transform:none;opacity:1"), (t(DOWN - .3), "transform:none;opacity:1"), (t(DOWN), "transform:scale(1.12,1.3);opacity:1")])
+    alive = t(2.1), t(STRIKE)
+    css += kf("iNk", idle("iNk", "rotate(2.6deg)", "rotate(-2deg)", 2.6, *alive)) + kf("iHd", idle("iHd", "rotate(-5deg)", "rotate(3deg)", 1.9, *alive)) + kf("iAb", idle("iAb", "rotate(2deg)", "rotate(-1.6deg)", 3.1, *alive)) + kf("iSk", idle("iSk", "rotate(-8deg)", "rotate(1deg)", 1.4, *alive)) + kf("iLg", idle("iLg", "translateX(-4px)", "translateX(3px)", 2.2, *alive))
+    vb = lambda c, x, y: f".{c}{{transform-box:view-box;transform-origin:{x}px {y}px}}"
+    css += vb("hBug", 890, 600) + vb("qCam", 640, 360) + vb("qNk", 690, 480) + vb("iNk", 690, 480) + vb("iHd", 540, 250) + vb("qAb", 1040, 480) + vb("iAb", 1040, 480) + vb("qSk", 570, 500) + vb("iSk", 570, 500) + vb("qJa", 466, 440) + vb("qJb", 496, 420) + vb("iLg", 900, 720) + vb("qBs", 900, 604)
+    css += kf("hHp", [(0, "transform:none"), (t(1.25), "transform:none"), (t(1.4), "transform:scaleX(.62)"), (t(LENGTH), "transform:scaleX(.62)")]) + ".hp{animation:hHp " + str(LOOP) + "s linear infinite;transform-box:fill-box;transform-origin:0 0}"
+    o += f'<g class="qCam">{arena()}<ellipse cx="900" cy="604" rx="330" ry="26" fill="#120a18" opacity=".45" class="qBs"/><g class="hBug"><g transform="translate(890 604)">{bug()}</g></g>'
+    # ---- companions leap, strike and return; each has its own move -------------
     home = {"Claude": (110, 560), "Codex": (232, 520), "Agy": (560, 640), "Muse": (690, 690)}
     leap = {"Claude": (470, -250), "Codex": (40, -30), "Agy": (60, -90), "Muse": (20, -40)}
     spot = {"Claude": (690, 330), "Codex": (700, 300), "Agy": (900, 250), "Muse": (860, 420)}
     col = {"Claude": "#ff9a5c", "Codex": "#8f8bff", "Agy": "#ffd24a", "Muse": "#3fb2ff"}
-    fx = ""
-    for i, (n, at, say) in enumerate(BEATS):
-        (x, y), (dx, dy), (sx, sy) = home[n], leap[n], spot[n]
-        spin = " rotate(-360deg)" if n == "Claude" else ""
-        css += kf(f"hA{i}", [(0, "transform:none"), (t(at), "transform:none"), (t(at + .12), "transform:translateY(8px) scaleY(.86)"), (t(at + .42), f"transform:translate({dx}px,{dy}px){spin}"), (t(at + .6), f"transform:translate({dx}px,{dy}px){spin}"), (t(at + .95), f"transform:none")]) + f".hA{i}{{transform-box:fill-box;transform-origin:50% 100%}}"
-        o += f'<ellipse cx="{x}" cy="{y}" rx="62" ry="9" fill="#120a18" opacity=".4"/><g class="hA{i}">{ai(n, x, y, 1.25)}</g>'
+    fx, says = "", ""
+    for i, (n_, at, say) in enumerate(BEATS):
+        (x, y), (dx, dy), (sx, sy) = home[n_], leap[n_], spot[n_]
+        spin = " rotate(-360deg)" if n_ == "Claude" else ""
+        css += kf(f"hA{i}", [(0, "transform:none"), (t(at), "transform:none"), (t(at + .12), "transform:translateY(8px) scaleY(.86)" + EO), (t(at + .42), f"transform:translate({dx}px,{dy}px){spin}"), (t(at + .6), f"transform:translate({dx}px,{dy}px){spin}" + EI), (t(at + .92), "transform:translateY(4px) scaleY(.9)"), (t(at + 1.02), "transform:none")]) + f".hA{i}{{transform-box:fill-box;transform-origin:50% 100%}}"
+        o += f'<ellipse cx="{x}" cy="{y}" rx="62" ry="9" fill="#120a18" opacity=".4"/><g class="hA{i}">{ai(n_, x, y, 1.25)}</g>'
+        fx2 += dust(x - 50, x + 50, y + 4, t(at + .92), 2, .55, sand, 20 + i)
         ex, ey = x + dx + 50, y + dy - 60
         beam = {"Claude": "".join(P(f"M{620 + k * 34} {250 + k * 6}Q{720 + k * 22} {330 + k * 8} {700 + k * 26} {440 + k * 4}", "none", f'stroke="{c}" stroke-width="{w}" stroke-linecap="round"') for k, c, w in ((0, "#ff9a5c", 16), (1, "#fff", 9), (2, "#d97757", 13))),
                 "Codex": poly([(ex, ey - 9), (sx + 40, sy - 34), (sx + 40, sy + 34), (ex, ey + 9)], "#7f8cff", 'opacity=".85"') + poly([(ex, ey - 4), (sx + 40, sy - 14), (sx + 40, sy + 14), (ex, ey + 4)], "#fff") + "".join(T(c, 400 + k * 92, 330 - k * 34, 40, "#fff", "m", 900) for k, c in enumerate((">_", "OK", ">_"))),
                 "Agy": "".join(P(f"M{690 - k * 0} 620Q{900} {-40 + k * 60} 1110 620", "none", f'stroke="{c}" stroke-width="22" opacity=".85"') for k, c in enumerate(("#ff4b3e", "#f6b91a", "#22b860", "#3186ff"))) + "".join(P(f"M{780 + k * 60} {600 - k % 2 * 40}v-70m-14 16l14 -16l14 16", "none", 'stroke="#fff" stroke-width="7" stroke-linecap="round"') for k in range(5)),
-                "Muse": P(f"M{ex} {ey}L770 520L760 400L850 470L850 330L930 420L950 290L1010 380", "none", 'stroke="#0a55f0" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"') + P(f"M{ex} {ey}L770 520L760 400L850 470L850 330L930 420L950 290L1010 380", "none", 'stroke="#c8ecff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"')}[n]
+                "Muse": P(f"M{ex} {ey}L770 520L760 400L850 470L850 330L930 420L950 290L1010 380", "none", 'stroke="#0a55f0" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"') + P(f"M{ex} {ey}L770 520L760 400L850 470L850 330L930 420L950 290L1010 380", "none", 'stroke="#c8ecff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"')}[n_]
         css += kf(f"hF{i}", [(0, "opacity:0"), (t(at + .38), "opacity:0"), (t(at + .42), "opacity:1"), (t(at + .72), "opacity:1"), (t(at + .86), "opacity:0")]) + f".hF{i}{{opacity:0}}"
         css += kf(f"hS{i}", [(0, "opacity:0"), (t(at - .02), "opacity:0"), (t(at + .06), "opacity:1"), (t(at + 1.12), "opacity:1"), (t(at + 1.2), "opacity:0")]) + f".hS{i}{{opacity:0}}"
-        fx += f'<g class="hF{i}">{beam}{burst(sx, sy, 92, col[n])}</g><g class="hS{i}">{line_of(say, n)}</g>'
-    # the hunter, seen from behind, ends it with one cut
-    css += kf("hH", [(0, "transform:none"), (t(FINISH - .1), "transform:none"), (t(FINISH + .1), "transform:translateY(16px)"), (t(FINISH + .3), "transform:translate(210px,-110px) rotate(9deg)"), (t(FINISH + .75), "transform:translate(210px,-110px) rotate(9deg)"), (t(FINISH + 1.2), "transform:none")]) + ".hH{transform-box:fill-box;transform-origin:50% 100%}"
-    o += f'<ellipse cx="400" cy="706" rx="150" ry="14" fill="#120a18" opacity=".5"/><g class="hH"><g class="hX">{hunter(400, 712, .56, "#c0a0e8")}</g><g class="hY">{hunter(400, 712, .56, "#c0a0e8", True)}</g></g>' + fx
+        fx += f'<g class="hF{i}">{beam}{burst(sx, sy, 92, col[n_])}</g>'
+        says += f'<g class="hS{i}">{line_of(say, n_)}</g>'
+    o += fx2 + fx
+    # ---- the hunter, seen from behind: step in, charge, one swing, freeze ------
+    hx, hy, hs = 400, 712, .56
+    css += kf("hH", [(0, "transform:none"), (t(FINISH - .1), "transform:none" + EO), (t(FINISH + .05), "transform:translateX(40px)" + IO)] + [(t(FINISH + .1 + k * .06), f"transform:translate({40 + (1.5 if k % 2 else -1.5)}px,{8 + k * .3:.1f}px) scaleY(.975)") for k in range(7)] + [(t(SWING), "transform:translate(40px,10px) scaleY(.97)" + EI), (t(STRIKE), "transform:translate(200px,-60px) rotate(4deg)"), (t(STRIKE + .15), "transform:translate(204px,-62px) rotate(4deg)" + EI), (t(STRIKE + .45), "transform:translate(220px,4px) scaleY(.96)" + EO), (t(STRIKE + .6), "transform:translateX(220px)")])
+    css += f".hH{{transform-box:view-box;transform-origin:{hx}px {hy}px}}"
+    # sword angle: 0 points down, 90 left, 180 up, 270 right
+    sw = [(0, "transform:rotate(120deg)"), (t(FINISH - .1), "transform:rotate(120deg)" + EO), (t(FINISH + .08), "transform:rotate(160deg)")] + [(t(FINISH + .12 + k * .07), f"transform:rotate({160 + k * 1.6 + (1.5 if k % 2 else -1.5):.1f}deg)") for k in range(6)]
+    sw += [(t(SWING), "transform:rotate(172deg)" + EI), (t(STRIKE), "transform:rotate(256deg)"), (t(STRIKE + .15), "transform:rotate(260deg)" + EO), (t(STRIKE + .5), "transform:rotate(318deg)")]
+    css += kf("qSw", sw) + ".qSw{transform-box:view-box;transform-origin:0 0}"
     for c, on in (("hX", 0), ("hY", 1)):
         a, b = ("visible", "hidden") if on else ("hidden", "visible")
-        css += kf(c, [(0, f"visibility:{b}"), (t(FINISH - .1), f"visibility:{b}"), (t(FINISH - .09), f"visibility:{a}"), (t(FINISH + 1.6), f"visibility:{a}"), (t(FINISH + 1.61), f"visibility:{b}")])
+        css += kf(c, [(0, f"visibility:{b}"), (t(FINISH - .1), f"visibility:{b}"), (t(FINISH - .09), f"visibility:{a}")])
     css += ".hY{visibility:hidden}"
-    cut = poly([(470, 640), (820, 330), (1190, 90), (860, 372)], "#fff") + poly([(500, 660), (840, 366), (1200, 96), (880, 420)], "#ff4a5c", 'opacity=".8"')
-    css += kf("hC", [(0, "opacity:0;transform:scale(.2)"), (t(FINISH + .22), "opacity:0;transform:scale(.2)"), (t(FINISH + .34), "opacity:1;transform:none"), (t(FINISH + .7), "opacity:1;transform:none"), (t(FINISH + .95), "opacity:0;transform:none")]) + ".hC{opacity:0;transform-box:fill-box;transform-origin:0 100%}"
-    css += kf("hW", [(0, "opacity:0"), (t(FINISH + .28), "opacity:0"), (t(FINISH + .33), "opacity:.55"), (t(FINISH + .6), "opacity:0")]) + ".hW{opacity:0}"
-    css += kf("hE", [(0, "opacity:0"), (t(FINISH + 1), "opacity:0"), (t(FINISH + 1.15), "opacity:1"), (t(LENGTH), "opacity:1"), (t(LENGTH + .1), "opacity:0")]) + ".hE{opacity:0}"
-    css += kf("hN", [(0, "opacity:0;transform:translateX(-60px)"), (t(.5), "opacity:0;transform:translateX(-60px)"), (t(.75), "opacity:1;transform:none"), (t(1.95), "opacity:1;transform:none"), (t(2.15), "opacity:0;transform:none")]) + ".hN{opacity:0}"
-    o += R(0, 0, 1280, 720, "#fff", 'class="hW"') + f'<g class="hC">{cut}</g>' + hud(D["name"])
+    # the trail the blade tip leaves, drawn in the shoulder's frame
+    arc = lambda a0, a1, r0, r1: [(round(-r * math.sin(math.radians(a)), 1), round(r * math.cos(math.radians(a)), 1)) for a, r in [(a0 + (a1 - a0) * k / 16, r0) for k in range(17)] + [(a1 - (a1 - a0) * k / 16, r1 - (r1 - r0 * .99) * (k / 16) ** 1.6) for k in range(17)]]
+    trail = poly(arc(176, 256, 668, 380), "#fff", 'opacity=".92"') + poly(arc(196, 256, 640, 470), "#ffd0a0", 'opacity=".9"') + P("M" + "L".join(f"{x:g} {y:g}" for x, y in arc(176, 256, 668, 668)[:17]), "none", 'stroke="#ff4a3c" stroke-width="10" stroke-linecap="round"')
+    css += kf("qT", [(0, "opacity:0"), (t(SWING + .04), "opacity:0"), (t(STRIKE), "opacity:1"), (t(STRIKE + .15), "opacity:1"), (t(STRIKE + .5), "opacity:0")]) + ".qT{opacity:0}"
+    glint = lambda r: P(f"M0 {-r}L{r * .18:.1f} {-r * .18:.1f}L{r} 0L{r * .18:.1f} {r * .18:.1f}L0 {r}L{-r * .18:.1f} {r * .18:.1f}L{-r} 0L{-r * .18:.1f} {-r * .18:.1f}Z", "#fff6c0") + f'<circle r="{r * .3:.0f}" fill="#ffb03c" opacity=".8"/>'
+    gl = "".join(f'<g transform="translate({-r * math.sin(math.radians(a)):.0f} {r * math.cos(math.radians(a)):.0f})">{shots("qG", t(w), glint(z))}</g>' for a, r, w, z in ((166, 420, FINISH + .25, 70), (164, 560, FINISH + .4, 90), (168, 300, SWING - .1, 130)))
+    sheathed = f'<g class="hX"><g transform="translate(-6 -372) rotate(38)">{greatsword()}</g></g>'
+    drawn = f'<g transform="translate({hx} {hy}) scale({hs})"><g class="hY"><g transform="translate(130 -470)"><g class="qT">{trail}</g><g class="qSw"><g transform="translate(0 290)">{greatsword()}</g></g>{gl}</g></g></g>'
+    css += kf("hW", [(0, "opacity:0"), (t(STRIKE - .01), "opacity:0"), (t(STRIKE), "opacity:.42"), (t(STRIKE + .14), "opacity:.3"), (t(STRIKE + .3), "opacity:0")]) + ".hW{opacity:0}"
+    css += kf("hC", [(0, "opacity:0;transform:scale(.3)"), (t(STRIKE - .01), "opacity:0;transform:scale(.3)"), (t(STRIKE + .03), "opacity:1;transform:none"), (t(STRIKE + .15), "opacity:1;transform:scale(1.08)"), (t(STRIKE + .4), "opacity:0;transform:scale(1.3)")]) + ".hC{opacity:0;transform-box:fill-box;transform-origin:50% 50%}"
+    spark = burst(880, 330, 150, "#ff5a3c") + "".join(P(f"M{880 + 60 * math.cos(a):.0f} {330 + 60 * math.sin(a):.0f}L{880 + 210 * math.cos(a):.0f} {330 + 210 * math.sin(a):.0f}", "none", f'stroke="{c}" stroke-width="{w}" stroke-linecap="round"') for a, c, w in ((-.5, "#fff", 12), (.4, "#ffd24a", 9), (2.4, "#fff", 10), (3.6, "#ffd24a", 8), (1.3, "#fff", 7), (4.5, "#fff", 9)))
+    o += R(-40, -40, 1360, 800, "#fff", 'class="hW"') + f'<ellipse cx="{hx}" cy="706" rx="150" ry="14" fill="#120a18" opacity=".5"/><g class="hH">{hunter(hx, hy, hs, "#c0a0e8", blade=sheathed)}{drawn}</g><g class="hC">{spark}</g></g>'
+    css += kf("hE", [(0, "opacity:0"), (t(DOWN + .4), "opacity:0"), (t(DOWN + .55), "opacity:1"), (t(LENGTH), "opacity:1"), (t(LENGTH + .1), "opacity:0")]) + ".hE{opacity:0}"
+    css += kf("hN", [(0, "opacity:0;transform:translateX(-60px)"), (t(.9), "opacity:0;transform:translateX(-60px)" + EO), (t(1.15), "opacity:1;transform:none"), (t(2.3), "opacity:1;transform:none"), (t(2.5), "opacity:0;transform:none")]) + ".hN{opacity:0}"
+    o += says + hud(D["name"])
     name = D["opening"]["monster"]
     o += '<g class="hN">' + band(232, 104, 450, 76, "#7a0f14", 4, 9, 9) + R(250, 113, 414, 2.4, "#f2c23c") + R(250, 169, 414, 2.4, "#f2c23c") + T(name, 457, 157, 44, "#fff6e0", "m", 900, 3, maxw=390) + "</g>"
     return css, o + f'<g class="hE">{line_of("目的を達成しました！", None)}</g>'

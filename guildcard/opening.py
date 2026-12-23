@@ -15,7 +15,9 @@ def kf(name, steps):
 
 # ---- landscape, one tile is 1280 wide -------------------------------------
 def flake(x, y, r, f="#a9cfe0"):
-    return "".join(f'<path d="M{x} {y}v{-r}M{x} {y - r * .55:.1f}l{-r * .3:.1f} {-r * .3:.1f}M{x} {y - r * .55:.1f}l{r * .3:.1f} {-r * .3:.1f}" stroke="{f}" stroke-width="{r * .13:.1f}" fill="none" transform="rotate({k * 60} {x} {y})"/>' for k in range(6))
+    arm = lambda a, p, q: (round(p * math.cos(a) - q * math.sin(a), 2), round(p * math.sin(a) + q * math.cos(a), 2))
+    d = "".join("M0 0L{0[0]:g} {0[1]:g}M{1[0]:g} {1[1]:g}L{2[0]:g} {2[1]:g}L{3[0]:g} {3[1]:g}".format(arm(a, 0, -1), arm(a, -.3, -.85), arm(a, 0, -.55), arm(a, .3, -.85)) for a in (k * math.pi / 3 for k in range(6)))
+    return f'<path d="{d}" stroke="{f}" stroke-width=".13" fill="none" transform="translate({x} {y}) scale({r})"/>'
 
 
 def stone(x, y, r, a=0):
@@ -211,15 +213,42 @@ def result(D, N, E):
     slide = lambda c, at, frm: kf(c, [(0, f"opacity:0;transform:{frm}"), (N + at, f"opacity:0;transform:{frm}"), (N + at + .25, "opacity:1;transform:none")])
     css += slide("rA", .5, "translateX(-40px)") + slide("rB", 1.3, "translateY(-26px)") + slide("rC", 1.7, "scale(1.5)") + slide("rD", 2.2, "scale(2.4)") + ".rA,.rB,.rC,.rD{transform-box:fill-box;transform-origin:50% 50%}@keyframes dn{50%{transform:translateY(7px)}}.dn{animation:dn .8s ease-in-out infinite}"
     kind, col = items.pick(r["count"]) or (0, items.ITEMS[0][2][0])
-    sh = lambda t, x, y, s, a="l", w=720, f="#fff": T(t, x + 2, y + 3, s, "#000", a, w, 1) + T(t, x, y, s, f, a, w, 1)
+    ids = iter(range(99))
+    def sh(t, x, y, s, a="l", w=720, f="#fff"):  # drawn once, shadow cast with <use>
+        i = f"rt{next(ids)}"; return f'<use href="#{i}" x="2" y="3" fill="#000"/><g fill="{f}">' + T(t, x, y, s, "inherit", a, w, 1, extra=f'id="{i}"') + "</g>"
     o = "<defs>" + items.symbol(kind) + "</defs>" + sh("狩人生活記録", 640, 166, 33, "m") + sh("1日の最多貢献", 640, 276, 44, "m", 820)
     o += R(574, 316, 132, 132, "#4c4842", 'rx="8" stroke="#2a2724" stroke-width="4"') + items.use(kind, col, 588, 330, 104)
     o += f'<g class="rA">{sh("これまで", 424, 506, 33)}{sh(str(r["prev"]) + "回", 880, 506, 34, "r")}</g>'
     o += '<g class="rB"><g class="dn">' + poly([(598, 532), (682, 532), (640, 580)], "#f0561c") + poly([(616, 541), (664, 541), (640, 568)], "none", 'stroke="#2a0d04" stroke-width="4"') + "</g></g>"
     crown = grid([".....11.....", ".1...11...1.", "11..1111..11", ".1.114411.1.", ".1111331111.", ".1141331411.", ".1111111111.", "..22222222..", "..23222232.."], 372, 598, 3.2, lambda v, i, j: {"1": "#f9cf1c", "2": "#c98a06", "3": "#e0301e", "4": "#fff3a0"}[v])
     o += f'<g class="rC">{crown}{sh(f"{int(r['day'][5:7])}月{int(r['day'][8:])}日", 424, 626, 33)}{sh(str(r["count"]) + "回", 880, 626, 37, "r", 820, "#ffe14a")}</g>'
-    rib = band(-142, -30, 284, 60, "#e02312", 4, 7, 12) + R(-126, -25, 252, 2.4, "#ff8a5a") + R(-126, 23, 252, 2.4, "#ff8a5a") + T("記録更新", 0, 15, 41, "#5a0a04", "m", 900, 4, extra='stroke="#5a0a04" stroke-width="7" stroke-linejoin="round"') + T("記録更新", 0, 15, 41, "#ffe32e", "m", 900, 4)
+    rib = band(-142, -30, 284, 60, "#e02312", 4, 7, 12) + R(-126, -25, 252, 2.4, "#ff8a5a") + R(-126, 23, 252, 2.4, "#ff8a5a") + T("記録更新", 0, 15, 41, "#ffe32e", "m", 900, 4, extra='stroke="#5a0a04" stroke-width="7" stroke-linejoin="round" paint-order="stroke"')
     return css, o + f'<g transform="translate(932 136) rotate(20)"><g class="rD">{rib}</g></g>'
+
+
+def squeeze(svg):
+    """rewrite long absolute paths (mostly lettering) as relative ones in tenths; draws the same, a fifth smaller"""
+    def rel(d):
+        tok = re.findall(r"[MLHVQCZ]|-?\d*\.?\d+", d); out, i, prev = [], 0, ""; cx = cy = sx = sy = 0
+        def emit(c, vals):
+            nonlocal prev
+            s = "" if c == prev and c != "m" else c; first = not s
+            for v in vals:
+                t = f"{v / 10:.1f}".rstrip("0").rstrip("."); t = t.replace("0.", ".", 1) if abs(v) < 10 else t
+                s += t if ((not s and not first) or (s and s[-1].isalpha()) or t[0] == "-") else " " + t
+            out.append(s); prev = c
+        while i < len(tok):
+            c = tok[i]; i += 1
+            if c == "Z": out.append("z"); prev = "z"; cx, cy = sx, sy; continue
+            n = {"M": 2, "L": 2, "Q": 4, "C": 6, "H": 1, "V": 1}[c]
+            while i < len(tok) and tok[i] not in "MLHVQCZ":
+                a = [round(float(x) * 10) for x in tok[i:i + n]]; i += n
+                if c in "HV": emit(c.lower(), [a[0] - (cx if c == "H" else cy)]); cx, cy = (a[0], cy) if c == "H" else (cx, a[0]); continue
+                emit(c.lower(), [a[k] - (cy if k % 2 else cx) for k in range(n)]); cx, cy = a[-2], a[-1]
+                if c == "M": sx, sy, c = cx, cy, "L"
+        return "".join(out)
+    fine = re.compile(r"\.\d\d")  # finer than tenths: leave alone
+    return re.sub(r'd="(M[MLHVQCZ0-9 .\-]{200,})"', lambda m: f'd="{m[1] if fine.search(m[1]) else rel(m[1])}"', svg)
 
 
 def opening(D, zoom=1):
@@ -247,4 +276,4 @@ def opening(D, zoom=1):
     win = R(300, 634, 680, 62, "#0b1512", 'opacity=".9"') + R(300, 634, 680, 62, "none", 'stroke="#2f7a52" stroke-width="2.6"') + "".join(curl(x, y, "#58b884", p, q, 2) for x, p in ((302, 1), (978, -1)) for y, q in ((636, 1), (694, -1))) + T(op["clear"], 640, 674, 25, "#f6f6f2", "m", 740, maxw=640)
     o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label=' + quoteattr(op["title"] + "。" + "".join(op["text"])) + f"><defs>{defs}</defs><style>{css}</style>" + R(0, 0, 1280, 720, "#000")
     o += f'<g class="actA">{body}' + R(54, 146, 564, 98, "#fffbe0", 'rx="10" class="actF"') + "</g>"
-    return o + f'<g class="actB"><g class="actL">{loading()}</g><g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actH">{battle}{R(0, 0, 1280, 720, "url(#weave)")}</g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD"><g id="stp">{stamp()}</g></g></g><g class="actE">{win}</g><g class="actR">{back()}<g transform="{"translate(640 74) scale(1.12) translate(-640 -140)" if zoom > 1 else "translate(0 0)"}">{sheet2}</g>{foot(N, E)}</g></g></svg>'
+    return squeeze(o + f'<g class="actB"><g class="actL">{loading()}</g><g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actH">{battle}{R(0, 0, 1280, 720, "url(#weave)")}</g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD"><g id="stp">{stamp()}</g></g></g><g class="actE">{win}</g><g class="actR">{back()}<g transform="{"translate(640 74) scale(1.12) translate(-640 -140)" if zoom > 1 else "translate(0 0)"}">{sheet2}</g>{foot(N, E)}</g></g></svg>')

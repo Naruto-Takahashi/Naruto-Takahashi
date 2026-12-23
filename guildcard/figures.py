@@ -42,8 +42,15 @@ def otomo(n, x, y, u, step_=None):
 
 
 # ---- the hunter: seen from behind, face never shown -------------------------
-def hunter(x, y, s=1, rim="#7d93c8", drawn=False):
-    """armoured hunter, origin between the feet, about 700 tall with the horns"""
+def greatsword():
+    """the great sword, grip up at (0, -290), tip down at (0, 372)"""
+    K, A, G = "#0c0e16", "#212839", "#d3a044"
+    o = poly([(-26, -214), (26, -214), (38, -150), (30, 40), (40, 90), (28, 260), (-6, 372), (-30, 300), (-26, 120), (-38, 70), (-28, -100)], K) + poly([(4, -206), (22, -206), (32, -150), (24, 40), (34, 92), (22, 256), (-4, 352), (2, 200)], "#a9b8d6") + poly([(14, -206), (22, -206), (32, -150), (24, 40), (34, 92), (22, 256), (-4, 352), (18, 232)], "#e8eefb") + poly([(-20, -200), (0, -200), (-2, 200), (-10, 330), (-24, 290), (-20, 118), (-32, 68), (-22, -100)], A)
+    return o + "".join(poly([(-14, -170 + k * 62), (-4, -156 + k * 62), (-14, -130 + k * 62), (-20, -148 + k * 62)], "#ff5a3c") for k in range(7)) + poly([(-62, -226), (-20, -240), (20, -240), (62, -226), (44, -206), (-44, -206)], G) + R(-9, -334, 18, 96, "#2a1a16") + "".join(P(f"M-9 {-326 + k * 18}l18 10", "none", f'stroke="{G}" stroke-width="4"') for k in range(5)) + poly([(-15, -334), (0, -364), (15, -334), (0, -322)], G)
+
+
+def hunter(x, y, s=1, rim="#7d93c8", drawn=False, blade=None):
+    """armoured hunter, origin between the feet, about 700 tall with the horns. blade: svg drawn in place of the sword"""
     K, A, L, G, CR, CD = "#12141d", "#212839", "#36425e", "#d3a044", "#7a1a26", "#4a0d18"
     both = lambda f: f(1) + f(-1)
     pl = lambda d, pts, f, e="": poly([(d * a, b) for a, b in pts], f, e)
@@ -60,8 +67,7 @@ def hunter(x, y, s=1, rim="#7d93c8", drawn=False):
     o += both(lambda d: "".join(pl(d, [(44, -556 + k * 26), (98 + k * 8, -578 + k * 30), (190 - k * 22, -616 + k * 52), (160 - k * 12, -540 + k * 34), (112, -494 + k * 20), (60, -508 + k * 20)], f) + ed(d, [(98 + k * 8, -578 + k * 30), (190 - k * 22, -616 + k * 52), (160 - k * 12, -540 + k * 34), (112, -494 + k * 20)], rim if k == 2 else "#55648c", 2.6) for k, f in ((2, K), (1, A), (0, L))) + ed(d, [(62, -540), (104, -556), (160, -580)], G))
     # great blade across the back, over its harness
     o += ed(1, [(-84, -500), (104, -286)], "#0c0e16", 13) + ed(1, [(-84, -500), (104, -286)], G, 2.4)
-    o += f'<g transform="{"translate(321 -435) rotate(-140)" if drawn else "translate(-6 -372) rotate(38)"}">' + poly([(-26, -214), (26, -214), (38, -150), (30, 40), (40, 90), (28, 260), (-6, 372), (-30, 300), (-26, 120), (-38, 70), (-28, -100)], "#0c0e16") + poly([(4, -206), (22, -206), (32, -150), (24, 40), (34, 92), (22, 256), (-4, 352), (2, 200)], "#a9b8d6") + poly([(14, -206), (22, -206), (32, -150), (24, 40), (34, 92), (22, 256), (-4, 352), (18, 232)], "#e8eefb") + poly([(-20, -200), (0, -200), (-2, 200), (-10, 330), (-24, 290), (-20, 118), (-32, 68), (-22, -100)], A)
-    o += "".join(poly([(-14, -170 + k * 62), (-4, -156 + k * 62), (-14, -130 + k * 62), (-20, -148 + k * 62)], "#ff5a3c") for k in range(7)) + poly([(-62, -226), (-20, -240), (20, -240), (62, -226), (44, -206), (-44, -206)], G) + R(-9, -334, 18, 96, "#2a1a16") + "".join(P(f"M-9 {-326 + k * 18}l18 10", "none", f'stroke="{G}" stroke-width="4"') for k in range(5)) + poly([(-15, -334), (0, -364), (15, -334), (0, -322)], G) + "</g>"
+    o += f'<g transform="{"translate(321 -435) rotate(-140)" if drawn else "translate(-6 -372) rotate(38)"}">{greatsword()}</g>' if blade is None else blade
     # fur collar
     fur = lambda r, h, f, off: poly([p for k in range(19) for p in ((-r + k * r / 9, -528 - 16 * math.sin(k * math.pi / 18) + (h if k % 2 else 0) + off), )] + [(r * .8, -560), (0, -574), (-r * .8, -560)], f)
     o += fur(96, 30, "#6f6a70", 8) + fur(86, 24, "#b9b2b0", 0) + fur(66, 16, "#e3ddd6", -10)
