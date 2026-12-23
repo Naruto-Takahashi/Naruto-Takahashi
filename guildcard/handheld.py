@@ -1,16 +1,15 @@
-"""The opening movie inside an open New Nintendo 3DS LL (metallic black), seen from the front.
-Upper screen plays the movie; the touch screen below follows the scene. Measured in the console's own millimetres
-(body 160 x 93.5 per half, screens 106.2 x 63.72 and 84.96 x 63.72), drawn at 8 units per millimetre."""
+"""The opening movie, first seen on an open New Nintendo 3DS LL (metallic black) lying on a desk at night;
+after a couple of seconds the view closes in until the upper screen fills the frame, and stays there.
+The console is drawn in its own millimetres (body 160 x 93.5 per half, screens 106.2 x 63.72 and 84.96 x 63.72)."""
 import re
-import draw, hunt, items, opening, world
+import draw, opening, world
 from pages import *
 
-U = 8
 UP = (26.9, 13.54, 106.2, 63.72)  # upper screen x y w h, mm
 LO = (37.52, 97.54, 84.96, 63.72)  # touch screen
 LOOP = opening.LOOP
 kf = opening.kf
-AI = {"Claude": "#ff9a5c", "Codex": "#8f8bff", "Agy": "#ffd24a", "Muse": "#3fb2ff"}
+HOLD, ZOOM = 2.5, 1.2  # seconds on the whole console, seconds to close in
 
 
 ARITY = {"M": 2, "L": 2, "H": 1, "V": 1, "Q": 4, "C": 6, "Z": 0}
@@ -40,7 +39,7 @@ def lean(svg):
     return re.sub(r' d="([^"]*)"', one, svg)
 
 
-GLYPHS, FIGS, NEED = {}, {}, set()  # drawn once per file, placed with <use>
+GLYPHS = {}  # drawn once per file, placed with <use>
 EM = 40
 
 
@@ -57,45 +56,13 @@ def T(s, x, y, size=25.5, fill="#231815", a="l", w=640, ls=0, maxw=0, extra=""):
     return f'<g fill="{fill}" transform="translate({x:g} {y:g}) scale({size / EM:.4g})"{" " + extra if extra else ""}>{o}</g>'
 
 
-def fig(n, x, y, s):
-    """a companion, drawn once"""
-    if n not in FIGS: FIGS[n] = (f"n3a{len(FIGS)}", ai(n, 0, 0, 1))
-    return f'<use href="#{FIGS[n][0]}" transform="translate({x:.1f} {y:.1f}) scale({s:.3f})"/>'
-
-
-def icon(n, x, y, u=2.7): return fig(n, x + 6 * u, y + 10 * u, u * .118)
-
-
 def keep():
-    o = "".join(g.replace("<path ", f'<path id="{i}" ', 1) for i, g in GLYPHS.values()) + "".join(f'<g id="{i}">{g}</g>' for i, g in FIGS.values())
-    return o + "".join(items.symbol(k).replace('id="i', 'id="n3i') for k in sorted(NEED))
-
-
-def cues(svg):
-    """scene changes, read back from the movie's own keyframes so both screens stay in step"""
-    def at(name):
-        m = re.search(r"@keyframes %s\{(.*?)\}\.%s\{" % (name, name), svg)
-        if not m: raise RuntimeError(f"handheld: no {name} in the movie")
-        return [float(p) * LOOP / 100 for p in re.findall(r"([\d.]+)%\{", m.group(1))]
-    a, c, d, r = at("actA"), at("actC"), at("actD"), at("actR")
-    if len(a) < 7 or len(c) < 6 or len(d) < 2 or len(r) < 7: raise RuntimeError("handheld: the movie's timing changed shape")
-    q = dict(load=a[2], sheet=c[1], go=c[4], stamp=d[1], rec=r[2], end=r[4])
-    if not 0 < q["load"] < q["sheet"] < q["go"] <= opening.HUNT < q["stamp"] < q["rec"] < q["end"] < LOOP: raise RuntimeError(f"handheld: scenes out of order {q}")
-    return q
+    return "".join(g.replace("<path ", f'<path id="{i}" ', 1) for i, g in GLYPHS.values())
 
 
 def tm(s, x, y, size, fill, a="l", w=700):
     """text placed in millimetres"""
     return T(s, x, y, size, fill, a, w)
-
-
-def show(name, spans, first=False):
-    """visible only inside the given (start, end) seconds; first = the still frame shows it"""
-    on = lambda t: any(a <= t < b for a, b in spans)
-    st = [(0, on(0))]
-    for t in sorted({x for s in spans for x in s if 0 < x < LOOP}): st += [(t - .01, on(t - .02)), (t, on(t))]
-    st = [(t, f"visibility:{'visible' if v else 'hidden'}") for t, v in st + [(LOOP, on(LOOP - .02))]]
-    return kf(name, st) + f".{name}{{visibility:{'visible' if first else 'hidden'}}}"
 
 
 def press(name, times, d=.16, move="translateY(.5px)"):
@@ -117,10 +84,12 @@ def defs():
     o += rg("n3K", ((0, "#4a4e55", 1), (.7, "#2c2f34", 1), (1, "#1d1f23", 1)), 'cx=".4" cy=".35" r=".75"')
     o += rg("n3C", ((0, "#6b7078", 1), (.75, "#45494f", 1), (1, "#2c2e33", 1)), 'cx=".4" cy=".35" r=".75"')
     o += rg("n3W", ((0, "#000", .55), (1, "#000", 0)))
+    o += lg("n3Q", ((0, "#8beeff", 1), (.5, "#34c3ea", 1), (1, "#1393c4", 1)))  # the tab that can be pressed
+    o += lg("n3E", ((0, "#f3e6da", 1), (.55, "#dccbbd", 1), (1, "#c2b0a2", 1)), 'x1="0" y1="0" x2=".6" y2="1"')  # face of the virtual D-pad
     # metallic flake, fine enough to read as texture rather than dots
     rnd = random.Random(4); dots = lambda n: "".join(f"M{rnd.uniform(0, 9):.2f} {rnd.uniform(0, 9):.2f}h{(q := rnd.uniform(.1, .2)):.2f}v{q:.2f}h-{q:.2f}z" for _ in range(n))
     o += f'<pattern id="n3F" width="9" height="9" patternUnits="userSpaceOnUse"><path d="{dots(26)}" fill="#c8d2e6" opacity=".2"/><path d="{dots(18)}" fill="#fff" opacity=".1"/><path d="{dots(22)}" fill="#000" opacity=".3"/></pattern>'
-    return o + '<pattern id="n3T" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16L16 0" stroke="#2a201c" stroke-width="2"/></pattern>'
+    return o
 
 
 def btn(x, y, r, label="", col="#fff", fill="url(#n3K)", cls=""):
@@ -131,11 +100,11 @@ def btn(x, y, r, label="", col="#fff", fill="url(#n3K)", cls=""):
 
 
 def panel(d, edge):
-    """a raised plate in the body's own paint, lit on its upper edge"""
-    return P(d, "url(#n3L)") + P(d, "url(#n3F)") + P(d, "#fff", 'opacity=".035"') + P(d, "none", f'stroke="#000" stroke-width=".45" opacity=".7"') + P(d, "none", f'stroke="{edge}" stroke-width=".2" transform="translate(0 .25)" opacity=".6"')
+    """the raised black plate round a screen, glossy on the black model, lit on its upper edge"""
+    return P(d, "#111215") + P(d, "url(#n3G)", 'opacity=".75"') + P(d, "none", f'stroke="#000" stroke-width=".45" opacity=".8"') + P(d, "none", f'stroke="{edge}" stroke-width=".2" transform="translate(0 .25)" opacity=".6"')
 
 
-def body(cue):
+def body():
     n = world.NIGHT
     rim = "#7c838e" if n else "#45484e"
     up = "M0 16A16 16 0 0 1 16 0H144A16 16 0 0 1 160 16V80.2H0Z"
@@ -166,7 +135,7 @@ def body(cue):
         d = f"M{a + l} 80.2H{b - r_}Q{b} 80.2 {b} {80.2 + r_}V{91.6 - r_}Q{b} 91.6 {b - r_} 91.6H{a + l}Q{a} 91.6 {a} {91.6 - l}V{80.2 + l}Q{a} 80.2 {a + l} 80.2Z"
         o += P(d, "url(#n3H)", f'stroke="{rim if a in (0, 144.8) else "#050506"}" stroke-width=".25"') + R(a + 1, 82.6, b - a - 2, .3, "#fff", 'opacity=".16"')
     o += R(0, 80, 160, .35, "#000", 'opacity=".7"')
-    o += f'<rect x="151.3" y="85.75" width="1.8" height="1.1" rx=".4" fill="#141518" stroke="#3b3f45" stroke-width=".15"/><rect x="151.3" y="85.75" width="1.8" height="1.1" rx=".4" fill="#46b6ff" class="n3N"/>'
+    o += f'<rect x="151.3" y="85.75" width="1.8" height="1.1" rx=".4" fill="#141518" stroke="#3b3f45" stroke-width=".15"/>'
     # raised plate round the touch screen, running out to the front edge
     o += panel("M34.1 92.8H125.9Q127.3 92.8 127.3 94.2V172.6H32.7V94.2Q32.7 92.8 34.1 92.8Z", "#5a5f67")
     o += R(LO[0] - .9, LO[1] - .9, LO[2] + 1.8, LO[3] + 1.8, "#050506", 'rx=".5"') + R(LO[0] - .9, LO[1] - .9, LO[2] + 1.8, LO[3] + 1.8, "url(#n3G)", 'rx=".5"')
@@ -178,196 +147,128 @@ def body(cue):
     # slide pad and D-pad
     o += '<circle cx="16.8" cy="109.2" r="11.1" fill="#0c0d0f"/><circle cx="16.8" cy="108.9" r="11.1" fill="none" stroke="#3d4147" stroke-width=".3"/><circle cx="16.8" cy="108.9" r="9.6" fill="#121316" stroke="#000" stroke-width=".3"/><circle cx="16.8" cy="109.4" r="7.2" fill="#000" opacity=".7"/>'
     cap = '<circle cx="16.8" cy="108.9" r="7" fill="url(#n3K)" stroke="#060607" stroke-width=".25"/><circle cx="16.8" cy="108.9" r="5.6" fill="url(#n3C)" opacity=".25"/>'
-    o += f'<g class="n3P">{cap}{P("M11.4 105.6A6.2 6.2 0 0 1 19.6 103.3", "none", "stroke=\"#fff\" stroke-width=\".35\" opacity=\".25\" stroke-linecap=\"round\"")}</g>'
+    o += f'<g>{cap}{P("M11.4 105.6A6.2 6.2 0 0 1 19.6 103.3", "none", "stroke=\"#fff\" stroke-width=\".35\" opacity=\".25\" stroke-linecap=\"round\"")}</g>'
     dp = "M13.4 124.7H20.2V131.1H26.6V137.9H20.2V144.3H13.4V137.9H7V131.1H13.4Z"
     o += P(dp, "#000", 'transform="translate(0 .45)" opacity=".7"') + P(dp, "url(#n3K)", 'stroke="#060607" stroke-width=".25" stroke-linejoin="round"')
     o += P("M16.8 126.4v2.6M16.8 140v2.6M8.7 134.5h2.6M22.3 134.5h2.6", "none", 'stroke="#8d939b" stroke-width=".35" opacity=".8"')
     # C-stick, ABXY, START / SELECT
     o += '<circle cx="134.9" cy="100.2" r="3.4" fill="#08090a" stroke="#3d4147" stroke-width=".25"/>' + btn(134.9, 100.2, 2.6, fill="url(#n3C)")
     for l, dx, dy, c in (("X", 0, -8.3, "#4e8cff"), ("Y", -8.6, 0, "#35b858"), ("A", 8.6, 0, "#ff4a4a"), ("B", 0, 8.1, "#f2c230")):
-        o += btn(143.5 + dx, 117.9 + dy, 4, l, c, cls=f"n3{l}")
+        o += btn(143.5 + dx, 117.9 + dy, 4, l, c, cls="n3A" if l == "A" else "")
     for y, l in ((144, "START"), (153.9, "SELECT")): o += btn(134.9, y, 2.5) + tm(l, 138, y + 1, 2.2, "#666b73", w=700)
     return o
 
 
-# ---- the touch screen, 640 x 480 -------------------------------------------
-INK, GOLD, BLUE, CREAM = "#fbf6ea", "#a8884e", "#5cb4ff", "#f4e6c8"
+# ---- the touch screen, on the game's own 320 x 240 grid ----------------------
+IVORY, LINE = "#efe9d8", "#6e5c3c"
 
 
-def frame_(x, y, w, h, title=None, tw=150):
-    """panel cut like the game's menus: dark red-brown, a gold rule and a red title tab"""
-    o = R(x, y, w, h, "#2b1f1b", 'rx="5" stroke="#0a0605" stroke-width="3"') + R(x + 4, y + 4, w - 8, h - 8, "none", f'rx="3" stroke="{GOLD}" stroke-width="1.6" opacity=".85"')
-    if title: o += R(x + 4, y + 4, tw, 34, "#7c1e17", 'rx="3"') + R(x + 4, y + 37, w - 8, 1.6, GOLD) + T(title, x + 14, y + 30, 23, CREAM, w=820, maxw=tw - 18)
+def tile(x, y, w, h, fill=IVORY):
+    """one panel: a thin gold-brown edge, an inner rule and small corner marks"""
+    o = R(x, y, w, h, fill, f'stroke="{LINE}" stroke-width="1"') + R(x + 2.5, y + 2.5, w - 5, h - 5, "none", 'stroke="#c9bfa6" stroke-width=".7"')
+    return o + "".join(P(f"M{a} {b + 4 * v}v{-4 * v}h{4 * u}", "none", 'stroke="#b5aa90" stroke-width=".8"') for a, b, u, v in ((x + 5, y + 5, 1, 1), (x + w - 5, y + 5, -1, 1), (x + 5, y + h - 5, 1, -1), (x + w - 5, y + h - 5, -1, -1)))
+
+
+def tab(x, w, label, on):
+    """the three tabs on top; only the one that can be pressed is bright"""
+    if on:
+        o = R(x, 1, w, 21, "url(#n3Q)", 'rx="2.5" stroke="#06364a" stroke-width="1.2"') + R(x + 2, 3, w - 4, 17, "none", 'rx="1.5" stroke="#e6fbff" stroke-width=".9"') + R(x + 3, 3.5, w - 6, 7, "#fff", 'rx="1.5" opacity=".28"')
+        return o + T(label, x + w / 2, 16.5, 12, "#fff", "m", 800, extra='stroke="#06364a" stroke-width="3" paint-order="stroke" stroke-linejoin="round"')
+    o = R(x, 1, w, 21, "#184c5a", 'rx="2.5" stroke="#082a33" stroke-width="1.2"') + R(x + 2, 3, w - 4, 17, "none", 'rx="1.5" stroke="#3f8494" stroke-width=".8"') + P(f"M{x + 4} 9V5H{x + 8}M{x + w - 4} 9V5H{x + w - 8}M{x + 4} 14V18H{x + 8}M{x + w - 4} 14V18H{x + w - 8}", "none", 'stroke="#5fa3b2" stroke-width=".8"')
+    return o + T(label, x + w / 2, 16.5, 12, "#83aab2", "m", 800, extra='stroke="#0a2f38" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round"')
+
+
+def plate(cx, y, label):
+    """black name band with a chain of rings and a stud at each end"""
+    o = R(cx - 66, y, 132, 15, "#0b0a09") + "".join(f'<ellipse cx="{cx - 60 + k * 10}" cy="{y + 7.5}" rx="4.4" ry="3.6" fill="none" stroke="#2c2924" stroke-width="1.4"/>' for k in range(13))
+    o += "".join(R(a, y + b, 2.6, 2.6, "#0b0a09") for a in (cx - 71, cx + 68.4) for b in (1, 6.2, 11.4))
+    return o + T(label, cx, y + 12, 11.5, "#fff", "m", 800, maxw=120)
+
+
+def badge(cx, cy, body, fill="#7a5530", edge="#4c3216"):
+    return R(cx - 22, cy - 20, 44, 40, fill, f'rx="6" stroke="{edge}" stroke-width="1.4"') + R(cx - 20, cy - 18, 40, 6, "#fff", 'rx="4" opacity=".12"') + body
+
+
+def lower():
+    """touch screen during a hunt, laid out as the owner had it: kick on the tab, sign, the target, crafting, the D-pad and a hunter art"""
+    o = R(0, 0, 320, 240, "#2f281d") + tab(1, 89, "ヘルプ", 0) + tab(92, 135, "ハンターサーチ 一人", 0) + f'<g class="n3k">{tab(229, 90, "キック", 1)}<rect x="229" y="1" width="90" height="21" rx="2.5" fill="#fff" class="n3f"/></g>'
+    for y in (24, 96, 168): o += tile(1, y, 157, 71)
+    o += tile(161, 24, 158, 143) + tile(161, 168, 158, 71, "#6b6347")
+    o += "".join(poly([(x, y - 2.4), (x + 2.4, y), (x, y + 2.4), (x - 2.4, y)], "#b8913a") for x, y in ((159.5, 95.5), (159.5, 167.5), (1, 95.5), (1, 167.5), (319, 167.5), (159.5, 23.5)))
+    # sign: a ring with a pointer
+    o += badge(80, 52, '<circle cx="80" cy="52" r="14" fill="none" stroke="#f4efe6" stroke-width="2.2"/><circle cx="80" cy="52" r="8.6" fill="none" stroke="#f4efe6" stroke-width="2.2"/>' + poly([(84, 54), (93, 60), (89, 61), (91.5, 66), (89.5, 67), (87, 62), (84.4, 64.6)], "#fff", 'stroke="#3a2a18" stroke-width=".8"')) + plate(80, 74, "サイン")
+    # the target, not yet found: a mantis head in shadow
+    sil = P("M60 150V122H66V114H76V120H82V110H90V116H98V126H92V132H86V140H94V150H86V146H76V150Z", "#cfccc5", 'stroke="#46433e" stroke-width="1.6" stroke-linejoin="round"') + P("M66 126h8v4M70 138h8v-4M84 120h6", "none", 'stroke="#46433e" stroke-width="2.2"')
+    o += R(55, 103, 50, 56, "#8a8274", 'rx="6" stroke="#5e584c" stroke-width="1.2"') + sil + T("?", 80, 141, 22, "#fff", "m", 800, extra='stroke="#1d1b18" stroke-width="3.4" paint-order="stroke"') + T("未発見", 80, 155, 11, "#fff", "m", 800, extra='stroke="#3a3630" stroke-width="2.6" paint-order="stroke"')
+    # crafting from the list: a pot with its curl of steam
+    pot = P("M71 196Q66 200 66 205Q66 212 80 212Q94 212 94 205Q94 200 89 196Z", "#f4f1ea", 'stroke="#3a2a18" stroke-width="1"') + R(72, 192.5, 16, 4, "#e2ddd2", 'rx="1.5" stroke="#3a2a18" stroke-width=".9"') + "".join(f'<circle cx="{x}" cy="205" r="1.7" fill="#3a2a18"/>' for x in (74, 80, 86)) + P("M80 192Q73 188 78 184Q85 181 82 177Q79 175 77 178", "none", 'stroke="#c8a070" stroke-width="2" stroke-linecap="round"')
+    o += badge(80, 196, pot) + plate(80, 218, "リストから調合")
+    # the virtual D-pad, held in an oval of carved rope
+    cx, cy = 240, 96
+    for s_ in (-1, 1):
+        arc = f"M{cx + s_ * 9} {cy - 60}C{cx + s_ * 34} {cy - 50} {cx + s_ * 34} {cy + 50} {cx + s_ * 9} {cy + 60}"
+        o += P(arc, "none", 'stroke="#b3a68e" stroke-width="7.4" stroke-linecap="round"') + P(arc, "none", 'stroke="#ddd2bf" stroke-width="5"') + P(arc, "none", 'stroke="#b3a68e" stroke-width="1.4" stroke-dasharray="1.6 2.2"')
+    cross = lambda d: f"M{cx - 9 + d} {cy - 49 + d}H{cx + 9 - d}V{cy - 17 + d}H{cx + 22 - d}V{cy + 17 - d}H{cx + 9 - d}V{cy + 49 - d}H{cx - 9 + d}V{cy + 17 - d}H{cx - 22 + d}V{cy - 17 + d}H{cx - 9 + d}Z"
+    o += f'<g class="n3p">{P(cross(0), "#2e2119", "transform=\"translate(1.6 2.2)\"")}{P(cross(0), "#9c8a7b", "stroke=\"#2e2119\" stroke-width=\"2.6\" stroke-linejoin=\"round\"")}{P(cross(3.2), "url(#n3E)")}'
+    o += P(f"M{cx - 5.8} {cy - 45.8}h11.6", "none", 'stroke="#fff" stroke-width="1.2" opacity=".6"') + P(f"M{cx} {cy - 40}v9M{cx} {cy + 31}v9M{cx - 16} {cy - 3}v6M{cx + 16} {cy - 3}v6", "none", 'stroke="#5e4c40" stroke-width="1.8"') + "</g>"
+    # a hunter art: its gauge in a studded black frame, the name on a navy plate, an arrow to the next
+    fr = "M176 178h10l4 4h52l4 -4h10v8h-4v10h4v8h-10l-4 -4h-52l-4 4h-10v-8h4v-10h-4Z"
+    o += P(fr, "#0e0c0a") + R(190, 185, 60, 12, "#77756f") + "".join(R(a, b, 3, 3, "#0e0c0a") for a in (179, 255) for b in (174, 205))
+    o += P("M180 210l4 4l-4 4l4 4l-4 4h80l-4 -4l4 -4l-4 -4l4 -4Z", "#18253a", 'stroke="#5d7a7a" stroke-width="1"') + T("地衝斬", 220, 224, 13, "#fff", "m", 800)
+    o += P("M286 178l14 26l-14 26M296 178l14 26l-14 26", "none", 'stroke="#4b4431" stroke-width="3" stroke-linejoin="round"')
     return o
 
 
-def ground():
-    return R(0, 0, 640, 480, "#120d0c") + R(0, 0, 640, 480, "url(#n3T)")
-
-
-def s_save(D):
-    """touch screen at the save select: the card being chosen, with its party"""
-    o = ground() + frame_(16, 16, 608, 300, "ギルドカード", 170)
-    o += R(36, 68, 568, 232, "#f3dfa0", 'rx="8" stroke="#fba81a" stroke-width="4" class="n3t"') + R(44, 76, 552, 216, "none", 'rx="4" stroke="#c08a1c" stroke-width="1.6"')
-    o += band(56, 88, 250, 40, "#2d8a5f", 2, 6, 7) + T(D["name"], 181, 118, 28, "#f2fbf5", "m", 700, maxw=200) + T(D["title"], 330, 118, 26, "#3b2a14", w=760, maxw=250)
-    o += T("HR", 60, 170, 26, "#1f7a4e", w=800) + T(str(D["hr"]), 300, 170, 30, "#231815", "r", 760) + R(56, 178, 248, 2, "#6d5a2c")
-    o += T("プレイ日数", 330, 170, 24, "#1f7a4e", w=800) + T(f"{D['days']}日", 584, 170, 28, "#231815", "r", 760, maxw=110) + R(326, 178, 262, 2, "#6d5a2c")
-    t = D["team"][:5]; w = 520 / len(t)
-    for k, m in enumerate(t):
-        x = 60 + w * k + w / 2
-        o += f'<ellipse cx="{x:.1f}" cy="284" rx="{min(40, w * .4):.1f}" ry="6" fill="#6d5a2c" opacity=".35"/>' + fig(m["name"], x, 284, min(.82, w / 130))
-    o += f'<circle cx="320" cy="184" r="20" fill="none" stroke="#fff" stroke-width="5" class="n3r"/>'
-    for x, k, l in ((16, "A", "決定"), (328, "B", "もどる")):
-        o += frame_(x, 330, 296, 132) + f'<circle cx="{x + 84}" cy="396" r="25" fill="#f4f4f4"/>' + T(k, x + 84, 407, 32, "#111", "m", 800) + T(l, x + 122, 408, 32, INK, w=800)
-    return o
-
-
-def s_load():
-    return R(0, 0, 640, 480, "#000") + T("Now Loading", 610, 456, 26, "#6c7480", "r", 700, 1)
-
-
-def s_quest(D):
-    """quest check, the page the game keeps on the touch screen before you set out"""
-    op = D["opening"]; o = ground() + frame_(16, 16, 608, 448, "クエスト確認", 196)
-    o += T("1 / 1", 590, 46, 24, CREAM, "r", 700)
-    rows = [("メインターゲット", None), (op["monster"] + "の討伐", "v"), ("依頼主", op["client"]), ("報酬金", f"{D['now']}z"), ("契約金", "0z"), ("制限時間", "50分")]
-    y = 98
-    for a, b in rows:
-        if b is None: o += T(a, 36, y, 24, BLUE, w=800)
-        elif b == "v": o += T(a, 52, y, 26, INK, w=720, maxw=540)
-        else: o += T(a, 36, y, 24, BLUE, w=800) + T(b, 600, y, 26, INK, "r", 720, maxw=360)
-        o += R(28, y + 12, 584, 1.6, "#5a3a2a"); y += 50
-    o += R(196, 410, 248, 46, "#7c1e17", 'rx="6" stroke="#e8c25c" stroke-width="2.4" class="n3g"') + T("出発", 320, 443, 28, CREAM, "m", 820)
-    return o
-
-
-def hmap(D):
-    """area map of the ruined fort: player arrow, companions and the painted target"""
-    o = frame_(8, 8, 384, 316, "マップ", 104)
-    zones = [("M40 268L64 196L128 186L150 252L112 296Z", "1"), ("M128 186L170 120L238 116L258 178L150 252Z", "2"), ("M238 116L300 74L366 92L370 170L258 178Z", "3"),
-             ("M150 252L258 178L370 170L362 262L276 302L176 298Z", "4"), ("M64 196L84 120L170 120L128 186Z", "5")]
-    for d, l in zones: o += P(d, "#c8b48a", 'stroke="#3a2a1a" stroke-width="3" stroke-linejoin="round"')
-    o += P("M44 270L66 200L126 190L146 252L112 292Z", "none", 'stroke="#e8dcc0" stroke-width="1.6" opacity=".6"')
-    for (d, l), (x, y) in zip(zones, ((96, 248), (194, 186), (318, 130), (196, 272), (114, 156))): o += f'<circle cx="{x}" cy="{y}" r="15" fill="#3a2a1a"/>' + T(l, x, y + 9, 24, "#f6ecd6", "m", 800)
-    o += R(46, 286, 46, 26, "#2a6aa0", 'rx="3"') + T("BC", 69, 306, 20, "#fff", "m", 800)
-    # target in area 4, companions around it, the hunter's arrow behind
-    o += '<g class="n3m"><circle cx="300" cy="226" r="19" fill="#d8c43a" stroke="#2a1a08" stroke-width="3"/>' + P("M288 220l-8 -12M312 220l8 -12", "none", 'stroke="#2a1a08" stroke-width="3.4" stroke-linecap="round"') + '<circle cx="293" cy="226" r="3.6" fill="#ff4fc8"/><circle cx="307" cy="226" r="3.6" fill="#ff4fc8"/></g>'
-    for k, m in enumerate(D["team"][:5]):
-        x, y = 228 + k * 22, 272 - (k % 2) * 16
-        o += f'<g class="n3d{k}"><circle cx="{x}" cy="{y}" r="8" fill="{AI.get(m["name"], "#d97757")}" stroke="#111" stroke-width="2.4"/></g>'
-    o += '<g class="n3u">' + poly([(236, 226), (256, 238), (236, 250), (241, 238)], "#ffe24a", 'stroke="#2a1a08" stroke-width="2.4" stroke-linejoin="round"') + "</g>"
-    return o
-
-
-def hteam(D):
-    t = D["team"][:5]; n = len(t); h = (264 - 6 * (n - 1)) / n; o = frame_(400, 8, 232, 316, "オトモ", 100)
-    for k, m in enumerate(t):
-        y = 50 + k * (h + 6)
-        o += R(410, y, 212, h, "#1d1412", 'rx="4"') + icon(m["name"], 418, y + h / 2 - 15, 2.9) + T(m["name"], 462, y + h / 2 - 1, 22, INK, w=760, maxw=108) + T(f"Lv{m['lv']}", 612, y + h / 2 - 1, 22, CREAM, "r", 700)
-        o += R(462, y + h / 2 + 7, 150, 9, "#080605") + R(463.5, y + h / 2 + 8.5, 147, 6, "#4cd236", f'class="n3h{k}"') + R(410, y, 212, h, "none", f'rx="4" stroke="#ffe24a" stroke-width="4" class="n3o{k}"')
-    return o
-
-
-def iuse(k, col, x, y, s):
-    NEED.add(k); return items.use(k, col, x, y, s).replace('href="#i', 'href="#n3i')
-
-
-def hitems(D):
-    """the pouch holds this year's finds: one stack per kind, 99 at most and red when full"""
-    cnt = {}
-    for _, c in D["calendar"]:
-        p = items.pick(c)
-        if p: cnt[p[0]] = cnt.get(p[0], 0) + 1
-    top = sorted(cnt, key=lambda k: (-cnt[k], k))[:4]
-    o = frame_(8, 332, 384, 140, "アイテム", 120)
-    for i, k in enumerate(top):
-        x = 22 + i * 92; o += R(x, 378, 80, 80, "#120d0c", 'rx="4" stroke="#5a3a2a" stroke-width="2"') + iuse(k, items.ITEMS[k][2][-1], x + 10, 382, 60)
-        c = min(99, cnt[k]); o += T(str(c), x + 76, 452, 24, "#ff2a20" if c == 99 else "#fff", "r", 800, extra='stroke="#000" stroke-width="5" paint-order="stroke"')
-    return o
-
-
-def harts():
-    o = frame_(400, 332, 232, 140, "狩技", 82) + T("地衝斬 III", 416, 412, 26, INK, w=800, maxw=200)
-    return o + R(416, 428, 200, 18, "#080605", 'rx="3"') + R(419, 431, 194, 12, "#f4c22a", 'class="n3a"') + R(416, 428, 200, 18, "none", 'rx="3" stroke="#fff6a0" stroke-width="3" class="n3f"')
-
-
-def s_clear(D):
-    op = D["opening"]; o = ground() + frame_(16, 16, 608, 448, "クエストクリア", 220)
-    o += T("メインターゲット", 40, 100, 24, BLUE, w=800) + T(op["monster"] + "の討伐", 56, 146, 28, INK, w=740, maxw=440) + R(500, 112, 40, 40, "#1d1412", 'stroke="#e8c25c" stroke-width="2.4"') + P("M506 132l10 10l20 -24", "none", 'stroke="#4cd236" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"')
-    o += R(28, 166, 584, 1.6, "#5a3a2a") + T("依頼主", 40, 210, 24, BLUE, w=800) + T(op["client"], 600, 210, 26, INK, "r", 720, maxw=360) + R(28, 222, 584, 1.6, "#5a3a2a")
-    o += T("報酬金", 40, 266, 24, BLUE, w=800) + T(f"{D['now']}z", 600, 266, 28, "#ffe14a", "r", 760, maxw=300) + R(28, 278, 584, 1.6, "#5a3a2a")
-    t = D["team"][:5]; w = 560 / len(t)
-    for k, m in enumerate(t):
-        x = 40 + w * k + w / 2; o += f'<ellipse cx="{x:.1f}" cy="420" rx="{min(48, w * .4):.1f}" ry="8" fill="#000" opacity=".5"/><g class="n3b" style="animation-delay:-{k * .13:.2f}s">{fig(m["name"], x, 420, min(1.1, w / 120))}</g>'
-    return o
-
-
-def s_record(D):
-    """the month of the busiest day, each day showing what it brought in"""
-    import datetime as dt
-    r = D["record"]; day = dt.date.fromisoformat(r["day"]); cal = dict(D["calendar"])
-    o = ground() + frame_(16, 16, 608, 448, f"{day.month}月の狩猟記録", 230)
-    first = day.replace(day=1); lead = (first.weekday() + 1) % 7; last = ((first.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - first).days
-    rows = (lead + last + 6) // 7; ch = min(72, 364 / rows)
-    for i, l in enumerate("日月火水木金土"): o += T(l, 66 + i * 84, 84, 22, "#ff8a7a" if i == 0 else BLUE if i == 6 else CREAM, "m", 800)
-    for d in range(last):
-        q = first + dt.timedelta(days=d); c = cal.get(q.isoformat(), 0); i = lead + d; x, y = 28 + i % 7 * 84, 96 + i // 7 * ch
-        o += R(x, y, 80, ch - 4, "#1d1412", 'rx="3"') + T(str(d + 1), x + 5, y + 23, 22, "#b8a88e", w=700)
-        p = items.pick(c)
-        if p: o += iuse(*p, x + 76 - min(44, ch - 18), y + (ch - 4 - min(44, ch - 18)) / 2, min(44, ch - 18))
-        if q == day: o += R(x - 2, y - 2, 84, ch, "none", 'rx="4" stroke="#ffe14a" stroke-width="4" class="n3g"')
-    return o
-
-
-def screen_lo(D, c):
-    H = opening.HUNT
-    css = show("n3s0", [(0, c["load"]), (c["end"] + .41, LOOP)], True) + show("n3s1", [(c["load"], c["sheet"])]) + show("n3s2", [(c["sheet"], H)])
-    css += show("n3s3", [(H, c["stamp"] + .4)]) + show("n3s4", [(c["stamp"] + .4, c["rec"])]) + show("n3s5", [(c["rec"], c["end"] + .41)])
-    t = lambda s: H + s
-    # the save card is tapped as the choice blinks
-    css += press("n3t", [2.95], .2, "translateY(3px)") + kf("n3r", [(0, "opacity:0;transform:scale(.4)"), (2.95, "opacity:0;transform:scale(.4)"), (3, "opacity:1;transform:scale(.4)"), (3.45, "opacity:0;transform:scale(3)")]) + ".n3r{opacity:0;transform-box:fill-box;transform-origin:50% 50%}"
-    css += "@keyframes n3g{50%{opacity:.35}}.n3g{animation:n3g 1.2s ease-in-out infinite}@keyframes n3b{50%{transform:translateY(-6px)}}.n3b{animation:n3b .36s ease-in-out infinite}"
-    # hunt: each companion's row lights while it strikes, its marker jumps onto the target
-    for i, (n, at, _) in enumerate(hunt.BEATS):
-        k = next((j for j, m in enumerate(D["team"][:5]) if m["name"] == n), None)
-        if k is None: continue
-        css += kf(f"n3o{k}", [(0, "opacity:0"), (t(at - .02), "opacity:0"), (t(at + .06), "opacity:1"), (t(at + 1.12), "opacity:1"), (t(at + 1.2), "opacity:0")]) + f".n3o{k}{{opacity:0}}"
-        css += kf(f"n3d{k}", [(0, "transform:none"), (t(at + .1), "transform:none"), (t(at + .42), f"transform:translate({300 - 228 - k * 22}px,{226 - 272 + (k % 2) * 16 + 14}px)"), (t(at + .7), f"transform:translate({300 - 228 - k * 22}px,{226 - 272 + (k % 2) * 16 + 14}px)"), (t(at + .95), "transform:none")])
-    F = hunt.FINISH
-    css += "".join(kf(f"n3h{k}", [(0, "transform:none"), (t(1.1), "transform:none"), (t(1.3), f"transform:scaleX({.78 + k * .05:.2f})"), (t(hunt.LENGTH), f"transform:scaleX({.78 + k * .05:.2f})"), (t(hunt.LENGTH + .1), "transform:none")]) for k in range(len(D["team"][:5])))
-    css += "[class^=n3h]{transform-box:fill-box;transform-origin:0 0}"
-    css += kf("n3u", [(0, "transform:none"), (t(F + .05), "transform:none"), (t(F + .3), "transform:translate(46px,-2px)"), (t(F + 1.2), "transform:translate(46px,-2px)"), (t(F + 1.6), "transform:none")])
-    css += kf("n3m", [(0, "opacity:1"), (t(F + 1.1), "opacity:1"), (t(F + 1.6), "opacity:0"), (c["stamp"] + .4, "opacity:0"), (c["stamp"] + .41, "opacity:1")])
-    css += kf("n3a", [(0, "transform:scaleX(.08)"), (t(.2), "transform:scaleX(.08)"), (t(F - .3), "transform:none"), (t(F + .1), "transform:none"), (t(F + .4), "transform:scaleX(0)"), (t(hunt.LENGTH), "transform:scaleX(.12)")]) + ".n3a{transform-box:fill-box;transform-origin:0 0}"
-    css += kf("n3f", [(0, "opacity:0"), (t(F - .4), "opacity:0"), (t(F - .3), "opacity:1"), (t(F + .1), "opacity:1"), (t(F + .3), "opacity:0")]) + ".n3f{opacity:0}"
-    o = f'<g class="n3s0">{s_save(D)}</g><g class="n3s1">{s_load()}</g><g class="n3s2">{s_quest(D)}</g>'
-    o += f'<g class="n3s3">{ground()}{hmap(D)}{hteam(D)}{hitems(D)}{harts()}</g><g class="n3s4">{s_clear(D)}</g><g class="n3s5">{s_record(D)}</g>'
-    return css, o
-
-
-def body_css(c):
-    H = opening.HUNT; F = H + hunt.FINISH
-    # A on the menus, X+A for the hunter art, the slide pad as the hunter steps in and leaps
-    css = press("n3A", [2.95, c["go"] - .25, F - .12, c["end"] - .2]) + press("n3X", [F - .12])
-    css += kf("n3P", [(0, "transform:none"), (H + .2, "transform:none"), (H + .3, "transform:translate(.7px,-.8px)"), (H + .9, "transform:translate(.7px,-.8px)"), (H + 1, "transform:none"), (F - .15, "transform:none"), (F - .05, "transform:translate(.9px,-1.1px)"), (F + .35, "transform:translate(.9px,-1.1px)"), (F + .5, "transform:none")])
-    blink = [(0, "opacity:0"), (c["rec"] + 2.1, "opacity:0")] + [(c["rec"] + 2.2 + k * .8 + e, f"opacity:{v}") for k in range(4) for e, v in ((0, 0), (.2, 1), (.5, 1), (.7, 0))]
-    return css + kf("n3N", blink) + ".n3N{opacity:0}"
+def desk():
+    """a desk late at night: dark wood, the pool of a lamp, a cooling coffee; the console stays the star"""
+    n = world.NIGHT
+    wood, line = (("#2b1f18", "#3a2a20"), "#1a120d") if n else (("#5e4430", "#7a5c40"), "#4a3624")
+    o = f'<linearGradient id="n3D" x2="1" y2=".25"><stop offset="0" stop-color="{wood[0]}"/><stop offset=".5" stop-color="{wood[1]}"/><stop offset="1" stop-color="{wood[0]}"/></linearGradient>'
+    o += f'<radialGradient id="n3J" cx=".35" cy=".25" r=".6"><stop offset="0" stop-color="#ffd9a0" stop-opacity="{.22 if n else .3}"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>'
+    o += R(-260, -80, 680, 340, "url(#n3D)")
+    rnd = random.Random(9)
+    o += "".join(P(f"M-260 {y:.1f}C-80 {y + rnd.uniform(-6, 6):.1f} 120 {y + rnd.uniform(-6, 6):.1f} 420 {y + rnd.uniform(-4, 4):.1f}", "none", f'stroke="{line}" stroke-width="{rnd.uniform(.3, .9):.2f}" opacity=".6"') for y in (rnd.uniform(-80, 260) for _ in range(26)))
+    o += R(-260, -80, 680, 340, "url(#n3J)") + f'<ellipse cx="80" cy="96" rx="96" ry="98" fill="url(#n3W)" opacity="{.9 if n else .6}"/>'
+    # the mug, seen from above
+    return o + '<circle cx="214" cy="44" r="25" fill="#000" opacity=".3"/><circle cx="212" cy="41" r="24" fill="#e9e3d8"/><circle cx="212" cy="41" r="19.5" fill="#d4ccbe"/><circle cx="212" cy="41" r="18" fill="#3b2418"/><ellipse cx="206" cy="35" rx="7" ry="4" fill="#fff" opacity=".12"/>' + R(232, 36, 14, 10, "none", 'rx="5" stroke="#e9e3d8" stroke-width="4"')
 
 
 # ---- putting it together ---------------------------------------------------
-FRAMES = {False: (-24, -12, 1328, 1405), True: (166, 16, 948, 1292)}  # whole console on PCs, the two screens on phones
+def view(s, cx, cy):
+    """transform that shows the mm point (cx, cy) at the frame centre, s px per mm"""
+    return f"translate({640 - cx * s:.2f}px,{360 - cy * s:.2f}px) scale({s:.4f})"
+
+
+def flat_wall(mv):
+    """WebKit redraws the lit stone wall of the save screen on every frame of the zoom and drops to ~20fps,
+    so the zoom runs over the bare stones and the lit wall fades in once the frame holds still"""
+    i = mv.find('<g filter="url(#wall)">')
+    if i < 0: return mv
+    j, depth = i, 0
+    for m in re.finditer(r"<g[ >]|</g>", mv[i:]):
+        depth += 1 if m.group() != "</g>" else -1
+        if not depth: j = i + m.end(); break
+    inner = mv[i + 23:j - 4]
+    return mv[:i] + f'<g id="n3s">{inner}</g><g class="n3w"><use href="#n3s"/></g>' + mv[j:]
 
 
 def handheld(D, phone=False):
-    GLYPHS.clear(); FIGS.clear(); NEED.clear()
-    mv = opening.opening(D, 1.38 if phone else 1.15); c = cues(mv)  # the quest sheet enlarged to suit the smaller screen
-    head = mv[:mv.index(">") + 1]; label = re.search(r'aria-label=("[^"]*")', head).group(1)
-    X, Y, W, Hh = UP[0] * U, UP[1] * U, UP[2] * U, UP[3] * U; mh = W * 9 / 16
-    movie = f'<svg x="{X:g}" y="{Y + (Hh - mh) / 2:.2f}" width="{W:g}" height="{mh:.2f}" viewBox="0 0 1280 720">' + mv[len(head):]
-    lcss, lo = screen_lo(D, c)
-    lx, ly, lw, lh = (v * U for v in LO)
-    vb = " ".join(f"{v:g}" for v in FRAMES[phone])
-    con = f'<g transform="scale({U})">{body(c)}</g>'
-    o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label={label}><defs>{defs()}{keep()}</defs><style>{lcss}{body_css(c)}</style>'
-    o += con + movie + f'<svg x="{lx:g}" y="{ly:g}" width="{lw:g}" height="{lh:g}" viewBox="0 0 640 480">{lo}</svg>'
-    return o + "</svg>"
+    GLYPHS.clear()
+    mv = opening.opening(D, 1.38 if phone else 1)
+    head = mv[:mv.index(">") + 1]
+    mx, mw = UP[0], UP[2]; mh = mw * 9 / 16; my = UP[1] + (UP[3] - mh) / 2
+    movie = f'<svg x="{mx:g}" y="{my:.3f}" width="{mw:g}" height="{mh:.3f}" viewBox="0 0 1280 720">' + flat_wall(mv[len(head):])
+    far = view(6.4, 80, 56) if phone else view(4, 80, 86.3)  # phones start closer: the upper half, hinge and pads
+    near = view(1280 / mw * 1.002, mx + mw / 2, my + mh / 2)  # a hair over, so no edge of the bezel shows
+    a, b = HOLD / LOOP * 100, (HOLD + ZOOM) / LOOP * 100
+    css = f"@keyframes n3z{{0%,{a:.2f}%{{transform:{far};animation-timing-function:cubic-bezier(.6,0,.3,1)}}{b:.2f}%,100%{{transform:{near}}}}}.n3z{{transform:{near};animation:n3z {LOOP}s infinite}}"
+    css += kf("n3o", [(0, "visibility:visible"), (HOLD + ZOOM + .05, "visibility:visible"), (HOLD + ZOOM + .06, "visibility:hidden")]) + ".n3o{visibility:hidden}"
+    t = HOLD + ZOOM
+    css += kf("n3w", [(0, "filter:none;opacity:0"), (t, "filter:none;opacity:0"), (t + .01, "filter:url(#wall);opacity:0"), (t + .35, "filter:url(#wall);opacity:1")]) + ".n3w{filter:url(#wall)}"
+    # a short dip to black where the loop starts over on the whole console
+    css += kf("n3b", [(0, "opacity:1"), (.3, "opacity:0"), (LOOP - .4, "opacity:0"), (LOOP, "opacity:1")]) + ".n3b{opacity:0}"
+    # the kick tab is tapped once while the console is in view, and A confirms the save
+    css += kf("n3f", [(0, "opacity:0"), (1.2, "opacity:0"), (1.25, "opacity:.55"), (1.6, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [1.2], .2, "translateY(1px)") + press("n3A", [2.95])
+    con = desk() + body() + f'<svg x="{LO[0]:g}" y="{LO[1]:g}" width="{LO[2]:g}" height="{LO[3]:g}" viewBox="0 0 320 240">{lower()}</svg>'
+    o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"{head[head.index(" role"):]}<defs>{defs()}{keep()}</defs><style>{css}</style>'
+    return o + R(0, 0, 1280, 720, "#000") + f'<g class="n3z"><g class="n3o">{con}</g>{movie}</g>' + R(0, 0, 1280, 720, "#000", 'class="n3b"') + "</svg>"
