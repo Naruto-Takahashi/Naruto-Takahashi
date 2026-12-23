@@ -188,6 +188,15 @@ def window(x, y, w, h, fill, c1, c2):
     return o
 
 
+def held(c):
+    """a stack stops at 99 and turns red there; the little chest shows the full number"""
+    if c < 99: return T(str(c), 416, 152, 27, "#fff", w=760)
+    o = T("99", 416, 152, 27, "#ff2a20", w=800)
+    if c == 99: return o
+    g = ["..11111111..", ".1222222221.", "122222222221", "111113311111", "122213312221", "122211112221", "122222222221", "111111111111"]
+    return o + grid(g, 462, 132, 2.4, lambda v, i, j: {"1": "#7a1712", "2": "#d8402f", "3": "#ffd9a0"}[v]) + T(str(c), 498, 152, 27, "#fff", w=760)
+
+
 def box(D):
     days = D["calendar"]; per = 92; pages_ = [days[max(0, e - per):e] for e in range(len(days), 0, -per)][:4]; n = len(pages_); sec = 5
     css = f"@keyframes pg{{0%{{visibility:visible}}{100 / n:.3f}%,100%{{visibility:hidden}}}}.pg{{visibility:hidden;animation:pg {n * sec}s step-end infinite}}" + "".join(f".d{i}{{animation-delay:{(i - n) * sec if i else 0}s}}" for i in range(n)) + "@keyframes cur{50%{opacity:.45}}.cur{animation:cur .9s infinite}@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-5px)}}.hop{animation:hop .8s infinite}@media(prefers-reduced-motion:reduce){*{animation:none!important}.d0{visibility:visible}}"
@@ -212,7 +221,7 @@ def box(D):
         g += T(f"{fmt(pg[0][0])}〜{fmt(pg[-1][0])}", X + 16, Y + 562, 24, "#f6f0e4", w=720) + T("この期間の貢献", X + 254, Y + 561, 21, "#1f8cff", w=840) + T(f"{tot}回", X + W - 14, Y + 562, 25, "#f6f0e4", "r", 740)
         d, c = pg[best]; r, col = items.pick(c) or (0, items.ITEMS[0][2][0])
         p = window(28, 62, 552, 226, "#1d3c42", "#3f8fa8", "#173a48")
-        p += R(48, 84, 76, 76, "#050505", 'stroke="#6d6558" stroke-width="2.4"') + items.use(r, col, 54, 90, 64) + T(items.ITEMS[r][1], 140, 114, 30, "#fff", w=780) + T(f"RARE {r + 1}", 140, 152, 26, "#ecdf3a" if r > 1 else "#fff", w=760) + T("所持数", 284, 152, 24, "#1f8cff", w=840) + T("×", 392, 152, 26, "#fff", w=700) + T(f"{c}", 416, 152, 27, "#ff3b30", w=800)
+        p += R(48, 84, 76, 76, "#050505", 'stroke="#6d6558" stroke-width="2.4"') + items.use(r, col, 54, 90, 64) + T(items.ITEMS[r][1], 140, 114, 30, "#fff", w=780) + T(f"RARE {r + 1}", 140, 152, 26, "#ecdf3a" if r > 1 else "#fff", w=760) + T("所持数", 284, 152, 24, "#1f8cff", w=840) + T("×", 392, 152, 26, "#fff", w=700) + held(c)
         for q, t in enumerate((f"{int(d[:4])}年{int(d[5:7])}月{int(d[8:])}日に手に入れた、" if c else "この3か月は、まだ空っぽ。", "この3か月でいちばんの大物。" if c else "次の狩りを待っている。", "働いた日ほど、珍しいアイテムになる。")): p += T(t, 48, 200 + q * 34, 24.4, "#f6f6f2", w=720, maxw=510)
         o += f'<g class="pg d{k}">{g}{p}</g>'
     # legend: few to many
