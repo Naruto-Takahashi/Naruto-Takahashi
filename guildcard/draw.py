@@ -2,7 +2,7 @@ from pathlib import Path
 from xml.sax.saxutils import quoteattr
 HERE=Path(__file__).resolve().parent
 # Guild-card style profile page. Every shape here is drawn from scratch; reference screenshots are only for comparison.
-import math,random,json,sys
+import math,random,json,sys,world
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -133,7 +133,7 @@ def scene():
     for k in range(46):o+=f'<ellipse cx="{rnd.randint(0,1280)}" cy="{rnd.randint(270,710)}" rx="{rnd.randint(24,96)}" ry="{rnd.randint(9,30)}" fill="{rnd.choice(("#1f8a24","#48b53a","#2a9a2a"))}" opacity="{rnd.choice((.28,.4,.5))}"/>'
     for a in((18,474,28,8),(84,694,27,-14),(1238,476,28,12),(1046,590,24,0),(1210,722,22,0),(206,560,20,20),(1120,640,22,30)):o+=flower(*a)
     for a in((94,494,21,0),(1164,452,21,10),(1180,606,21,-8),(40,600,18,5),(206,420,18,0),(150,640,20,14),(1098,540,16,0),(1252,592,17,0)):o+=daisy(*a)
-    return f'<g>{o}</g>'+R(0,0,1280,720,'#000','filter="url(#felt)" opacity=".34"')
+    return f'<g>{world.recolour(o)}</g>'+R(0,0,1280,720,'#000','filter="url(#felt)" opacity=".34"')+world.night_sky(560,52,34)
 def tag(x,y,w,h,body):return band(x,y,w,h,'#000',2,3.2,6)+R(x+7,y+4,1.4,h-8,'#4c4c4c')+R(x+w-8.4,y+4,1.4,h-8,'#4c4c4c')+body
 def key(x,y,c):return R(x,y,22,19,'#f2f2f2','rx="4"')+R(x+2.2,y+2.2,17.6,14.6,'#000','rx="2.6"')+T(c,x+11,y+15.6,13.5,'#f2f2f2','m',700,ak=.9)
 def head(alt,title,page,keys=(('+','紹介文表示'),)):

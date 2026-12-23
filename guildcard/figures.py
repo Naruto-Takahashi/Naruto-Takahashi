@@ -42,7 +42,7 @@ def otomo(n, x, y, u, step_=None):
 
 
 # ---- the hunter: seen from behind, face never shown -------------------------
-def hunter(x, y, s=1, rim="#7d93c8"):
+def hunter(x, y, s=1, rim="#7d93c8", drawn=False):
     """armoured hunter, origin between the feet, about 700 tall with the horns"""
     K, A, L, G, CR, CD = "#12141d", "#212839", "#36425e", "#d3a044", "#7a1a26", "#4a0d18"
     both = lambda f: f(1) + f(-1)
@@ -60,7 +60,7 @@ def hunter(x, y, s=1, rim="#7d93c8"):
     o += both(lambda d: "".join(pl(d, [(44, -556 + k * 26), (98 + k * 8, -578 + k * 30), (190 - k * 22, -616 + k * 52), (160 - k * 12, -540 + k * 34), (112, -494 + k * 20), (60, -508 + k * 20)], f) + ed(d, [(98 + k * 8, -578 + k * 30), (190 - k * 22, -616 + k * 52), (160 - k * 12, -540 + k * 34), (112, -494 + k * 20)], rim if k == 2 else "#55648c", 2.6) for k, f in ((2, K), (1, A), (0, L))) + ed(d, [(62, -540), (104, -556), (160, -580)], G))
     # great blade across the back, over its harness
     o += ed(1, [(-84, -500), (104, -286)], "#0c0e16", 13) + ed(1, [(-84, -500), (104, -286)], G, 2.4)
-    o += '<g transform="translate(-6 -372) rotate(38)">' + poly([(-26, -214), (26, -214), (38, -150), (30, 40), (40, 90), (28, 260), (-6, 372), (-30, 300), (-26, 120), (-38, 70), (-28, -100)], "#0c0e16") + poly([(4, -206), (22, -206), (32, -150), (24, 40), (34, 92), (22, 256), (-4, 352), (2, 200)], "#a9b8d6") + poly([(14, -206), (22, -206), (32, -150), (24, 40), (34, 92), (22, 256), (-4, 352), (18, 232)], "#e8eefb") + poly([(-20, -200), (0, -200), (-2, 200), (-10, 330), (-24, 290), (-20, 118), (-32, 68), (-22, -100)], A)
+    o += f'<g transform="{"translate(321 -435) rotate(-140)" if drawn else "translate(-6 -372) rotate(38)"}">' + poly([(-26, -214), (26, -214), (38, -150), (30, 40), (40, 90), (28, 260), (-6, 372), (-30, 300), (-26, 120), (-38, 70), (-28, -100)], "#0c0e16") + poly([(4, -206), (22, -206), (32, -150), (24, 40), (34, 92), (22, 256), (-4, 352), (2, 200)], "#a9b8d6") + poly([(14, -206), (22, -206), (32, -150), (24, 40), (34, 92), (22, 256), (-4, 352), (18, 232)], "#e8eefb") + poly([(-20, -200), (0, -200), (-2, 200), (-10, 330), (-24, 290), (-20, 118), (-32, 68), (-22, -100)], A)
     o += "".join(poly([(-14, -170 + k * 62), (-4, -156 + k * 62), (-14, -130 + k * 62), (-20, -148 + k * 62)], "#ff5a3c") for k in range(7)) + poly([(-62, -226), (-20, -240), (20, -240), (62, -226), (44, -206), (-44, -206)], G) + R(-9, -334, 18, 96, "#2a1a16") + "".join(P(f"M-9 {-326 + k * 18}l18 10", "none", f'stroke="{G}" stroke-width="4"') for k in range(5)) + poly([(-15, -334), (0, -364), (15, -334), (0, -322)], G) + "</g>"
     # fur collar
     fur = lambda r, h, f, off: poly([p for k in range(19) for p in ((-r + k * r / 9, -528 - 16 * math.sin(k * math.pi / 18) + (h if k % 2 else 0) + off), )] + [(r * .8, -560), (0, -574), (-r * .8, -560)], f)
@@ -73,8 +73,13 @@ def hunter(x, y, s=1, rim="#7d93c8"):
 
 
 def backdrop(cover=False):
+    return _backdrop(cover).replace("#0c3a10", "#3d5a70" if world.SEASON == "winter" else "#0c3a10")
+
+
+def _backdrop(cover):
     """companions around the card; the cover shows everyone in full"""
     o = "<style>@keyframes dn{0%,49%{transform:rotate(-5deg)}50%,100%{transform:rotate(6deg)}}.dn{animation:dn .9s infinite}.dm{animation-delay:-.45s}@media(prefers-reduced-motion:reduce){.dn{animation:none}}</style>"
     at = (("Codex", 356, 330, 1.5), ("Muse", 940, 330, 1.6), ("Claude", 216, 560, 2.1), ("Agy", 1066, 566, 2.1)) if cover else (("Codex", 182, 226, 1.15), ("Muse", 1106, 236, 1.2), ("Claude", 112, 400, 1.6), ("Agy", 1162, 402, 1.6))
     for i, (n, x, y, s) in enumerate(at): o += f'<ellipse cx="{x}" cy="{y}" rx="{52 * s:.0f}" ry="{7 * s:.0f}" fill="#0c3a10" opacity=".4"/><g transform="translate({x} {y})"><g class="dn{" dm" if i % 2 else ""}"><g filter="url(#sh)">{ai(n, 0, 0, s, flip=-1 if x > 640 else 1)}</g></g></g>'
-    return o + '<ellipse cx="640" cy="702" rx="230" ry="17" fill="#0c3a10" opacity=".55"/><g filter="url(#sh)">' + hunter(640, 704, .87 if cover else .9) + "</g>"
+    if cover: o += world.campfire(868, 664, 1.1)
+    return o + world.falling() + '<ellipse cx="640" cy="702" rx="230" ry="17" fill="#0c3a10" opacity=".55"/><g filter="url(#sh)">' + hunter(640, 704, .87 if cover else .9) + "</g>"

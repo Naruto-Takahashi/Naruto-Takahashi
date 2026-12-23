@@ -20,10 +20,10 @@ def p3(D):
     def lab(q,y):return T(q,291,y,25,'#efe6cc',w=700)+T('LV',554,y,25,'#efe6cc','r',640)
     o+=lab('筆頭オトモ',226)+lab('オトモ',345)
     for k,m in enumerate(t[:5]):
-        y=pos(k);o+=R(288.5,y,277,50,'#fdf7dc','rx="6" stroke="#1c1710" stroke-width="2.4"')+R(292.5,y+4,269,42,'none','rx="4" stroke="#a99c74" stroke-width="1.6"')+face(m['name'],307,y+10.5)+T(m['name'],350,y+35,25,INK,w=700)+T('99',549,y+35,26,INK,'r',680,.8)
+        y=pos(k);o+=R(288.5,y,277,50,'#fdf7dc','rx="6" stroke="#1c1710" stroke-width="2.4"')+R(292.5,y+4,269,42,'none','rx="4" stroke="#a99c74" stroke-width="1.6"')+face(m['name'],307,y+10.5)+T(m['name'],350,y+35,25,INK,w=700)+T(m['lv'],549,y+35,26,INK,'r',680,.8)
     o+=R(596,140,411,486,CREAM,'rx="6" filter="url(#in)"');L=lambda y:R(598,y,407,1.8,'#6d4a35','opacity=".9"')
     for i,m in enumerate(t):
-        g=pager(805,156,f'{i+1} / {n}')+face(m['name'],604,193.5)+T(m['name'],643,219,25.5,INK,w=700)+T('LV',915,219,25,BLUE,w=640)+T('99',1001,219,26,INK,'r',680,.8)+L(225.4)
+        g=pager(805,156,f'{i+1} / {n}')+face(m['name'],604,193.5)+T(m['name'],643,219,25.5,INK,w=700)+T('LV',915,219,25,BLUE,w=640)+T(m['lv'],1001,219,26,INK,'r',680,.8)+L(225.4)
         if i<5:g+=R(288.5,pos(i),277,50,'none','rx="6" stroke="#ffee4a" stroke-width="5"')
         for k,(a,b) in enumerate(m['rows'][:9]):
             y=257+k*33.6;g+=T(a,600,y,23.4,BLUE,w=760)+L(y+6)

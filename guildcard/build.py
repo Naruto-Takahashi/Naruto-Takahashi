@@ -8,8 +8,9 @@ Nothing is written unless every page was drawn and parsed successfully,
 so a failed fetch leaves yesterday's card in place.
 """
 from __future__ import annotations
-import datetime as dt, hashlib, html, json, os, sys, tomllib, urllib.parse, urllib.request
+import datetime as dt, hashlib, html, json, os, re, sys, tomllib, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -37,6 +38,30 @@ def get(url: str, body: dict | None = None, token: str | None = None) -> dict:
         return json.load(r)
 
 
+COMMITS = """query($u:String!,$n:String!,$c:String){repository(owner:$u,name:$n){defaultBranchRef{target{... on Commit{
+ history(first:100,after:$c){pageInfo{hasNextPage endCursor} nodes{message}}}}}}}"""
+
+
+def together(cfg: dict, name: str, token: str) -> dict[str, int]:
+    """how many commits in a public repository credit each companion as co-author"""
+    n, cur = {m["name"]: 0 for m in cfg["team"]}, None
+    while True:
+        res = get("https://api.github.com/graphql", {"query": COMMITS, "variables": {"u": cfg["user"], "n": name, "c": cur}}, token)
+        if res.get("errors"):
+            raise RuntimeError(f"GitHub API: {res['errors']}")
+        ref = res["data"]["repository"]["defaultBranchRef"]
+        if not ref:
+            return n
+        for c in ref["target"]["history"]["nodes"]:
+            who = " ".join(re.findall(r"(?im)^co-authored-by:(.*)$", c["message"]))
+            for m in cfg["team"]:
+                n[m["name"]] += bool(m.get("match") and re.search(rf"\b({m['match']})\b", who, re.I))
+        page = ref["target"]["history"]["pageInfo"]
+        if not page["hasNextPage"]:
+            return n
+        cur = page["endCursor"]
+
+
 def fetch(cfg: dict) -> dict:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if not token:
@@ -62,7 +87,10 @@ def fetch(cfg: dict) -> dict:
         arts += [{"title": a["title"], "date": a["published_at"][:10]} for a in z["articles"]]
         page = z.get("next_page")
     y = u["year"]
+    with ThreadPoolExecutor(6) as pool:
+        per = list(pool.map(lambda r: together(cfg, r["name"], token), (r for r in u["repositories"]["nodes"] if not r["isPrivate"])))
     return {
+        "together": {m["name"]: sum(p[m["name"]] for p in per) for m in cfg["team"]},
         "commits": y["totalCommitContributions"], "prs": y["totalPullRequestContributions"],
         "issues": y["totalIssueContributions"], "total": y["contributionCalendar"]["totalContributions"],
         "days": [[d["date"], d["contributionCount"]] for w in y["contributionCalendar"]["weeks"] for d in w["contributionDays"]],
@@ -127,6 +155,12 @@ def view(cfg: dict, raw: dict) -> dict:
     nice = lambda b: next(x for x in (100, 200, 300, 500, 1000, 2000, 5000, 10**4, 10**5, 10**9) if not b or b[0][1] <= x * 1.1)
     whole, fresh = bars(raw["repos"]), bars([r for r in raw["repos"] if age(r["pushed"]) <= 30])
     charts = [("総合", whole, nice(whole)), ("総合・拡大", whole, 100), ("最近の作品", fresh, nice(fresh))]
+    team = []
+    for m in cfg["team"]:
+        n = raw.get("together", {}).get(m["name"], 0)
+        # level 99 at about 1000 shared commits; no record means nobody knows
+        team.append({**m, "lv": str(min(99, max(1, round(n ** .5 * 3.13)))) if n else "??",
+                     "rows": [[a, (f"{n}コミット" if n else "記録を残さない主義") if b == "auto" else b] for a, b in m["rows"]]})
     quests = []
     for r in sorted((r for r in works if r["desc"]), key=lambda r: (r["pushed"], r["commits"], r["name"]), reverse=True)[:12]:
         q = cfg.get("quests", {}).get(r["name"], {})
@@ -141,7 +175,7 @@ def view(cfg: dict, raw: dict) -> dict:
               ("Zenn記事", len(raw["articles"]), "本"), ("活動した日", active, "日"), ("最長連続", best, "日"), ("最多の1日", max(counts), "回")],
         equip=[(n, "n" if i in (0, 6) else "r") for i, n in enumerate(cfg["equip"])],
         quests=quests, calendar=raw["days"],
-        gauge="貢献度", now=raw["total"], goal=cfg["goal"], days=active, nworks=len(works), team=cfg["team"], opening=cfg["opening"],
+        gauge="貢献度", now=raw["total"], goal=cfg["goal"], days=active, nworks=len(works), team=team, opening=cfg["opening"],
         greet=cfg["greet"], charts=charts,
         works=[(r["name"], md(r["created"]), md(r["pushed"]), r["commits"]) for r in sorted(works, key=lambda r: (-r["commits"], r["name"]))],
         diary=diary(raw), medals=medals, mcount=got, mrate=got * 100 // sum(len(t) for t in cfg["medals"].values()))
@@ -158,23 +192,28 @@ ZOOM = dict.fromkeys(("card", "team", "weapon", "diary", "medal", "works"), "236
 
 
 def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
-    import draw, opening, pages, quest
+    import draw, opening, pages, quest, world
     def clean(x):
         if isinstance(x, str): return draw.clean(x)
         if isinstance(x, dict): return {k: clean(v) for k, v in x.items()}
         if isinstance(x, (list, tuple)): return type(x)(clean(v) for v in x)
         return x
     d = clean(view(cfg, raw))
-    svg = {"opening": opening.opening(d), "cover": pages.cover(d), "card": draw.build(d), "team": pages.p3(d), "weapon": pages.p4(d), "diary": pages.p5(d), "medal": pages.p6(d), "works": pages.p7(d)}
-    svg["box"] = quest.box(d)
+    world.SEASON = world.season_of(int(raw["days"][-1][0][5:7])) if cfg["season"] == "auto" else cfg["season"]
+    scenery = {"cover": pages.cover, "card": draw.build, "team": pages.p3, "weapon": pages.p4, "diary": pages.p5, "medal": pages.p6, "works": pages.p7, "box": quest.box}
+    svg = {}
+    for night in (False, True):
+        world.NIGHT = night
+        n = "-night" if night else ""
+        svg |= {k + n: f(d) for k, f in scenery.items()} | {"opening" + n: opening.opening(d), "opening-m" + n: opening.opening(d, 1.38)}
+    world.NIGHT = False
     for i, q in enumerate(d["quests"]):
         svg |= {f"quest-{i + 1}": quest.quest(d, i), f"quest-{i + 1}-row": quest.qrow(q)}
     svg |= {f"menu-{f}": pages.row(t, s, c, k) for t, s, c, k, f in MENU + [COUNTER]}
     for n in list(svg):
         z = ZOOM.get(n.rstrip("0123456789-"))
-        if z and not n.endswith("-row"):
+        if z:
             svg[f"{n}-m"] = svg[n].replace('viewBox="0 0 1280 720"', f'viewBox="{z}"', 1)
-    svg["opening-m"] = opening.opening(d, 1.38)
     for name, s in svg.items():
         ET.fromstring(s)
         if "nan" in s or len(s) < 1000:
@@ -187,7 +226,10 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
     # the query string changes with the content, so GitHub's image cache never serves a stale page
     src = lambda n: f"./assets/guildcard/{n}.svg?v={hashlib.sha256(svg[n].encode()).hexdigest()[:8]}"
     def img(n, w, alt):
-        s = f'<source media="(max-width: 600px)" srcset="{src(n + "-m")}">' if n + "-m" in svg else ""
+        s = ""
+        for v, q in (("-m-night", "(max-width: 600px) and (prefers-color-scheme: dark)"), ("-m", "(max-width: 600px)"), ("-night", "(prefers-color-scheme: dark)")):
+            if n + v in svg:
+                s += f'<source media="{q}" srcset="{src(n + v)}">'
         return f'<picture>{s}<img src="{src(n)}" width="{w}%" alt="{html.escape(alt)}"{" align=absmiddle" if w < 100 else ""}></picture>'
     o = [img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), ""]
     inner = []
@@ -205,10 +247,9 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
 
 
 def works_block(cfg: dict, raw: dict) -> str:
-    esc = lambda t: html.escape(t, quote=False).replace("|", "\\|").replace("@", "&#64;").replace("\n", " ")
-    rows = sorted((r for r in raw["repos"] if r["name"] not in cfg["hide"] and r["desc"]), key=lambda r: r["pushed"], reverse=True)[:cfg["recent"]]
-    return "\n".join(["| Repository | Overview |", "| :--- | :--- |"] + [
-        f"| [{r['name']}](https://github.com/{cfg['user']}/{r['name']}) | {esc(r['desc'])} |" for r in rows])
+    """plain links, for readers who skip the pictures"""
+    rows = sorted((r for r in raw["repos"] if r["name"] not in cfg["hide"] and r["desc"]), key=lambda r: (r["pushed"], r["commits"]), reverse=True)
+    return " · ".join(f"[{r['name']}](https://github.com/{cfg['user']}/{r['name']})" for r in rows)
 
 
 def put(text: str, key: str, body: str) -> str:

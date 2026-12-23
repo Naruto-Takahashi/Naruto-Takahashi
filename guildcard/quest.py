@@ -1,5 +1,6 @@
 """Quest counter (one sheet per public repository) and item box (one item per day)."""
 from opening import *
+from crest import framed
 
 STAR = lambda c: 1 + sum(c >= t for t in (30, 60, 120, 250, 500, 1000))
 TAGS = {"NEW": ("#e2572c", "#ffd9a0"), "狩猟中": ("#c23fae", "#ffe0f8"), "CLEAR": ("#1690c4", "#e2f7ff")}
@@ -17,7 +18,7 @@ def flag(x, y, w, h, t):
 def wrap(s, size, w, n, wt=720):
     out, cur = [], ""
     for part in re.findall(r"[\x21-\x7e]+\s?|.", s):
-        if cur and width(cur + part.rstrip(), size, wt) > w: out.append(cur.rstrip()); cur = ""
+        if cur and part not in "、。！？」）…ー" and width(cur + part.rstrip(), size, wt) > w: out.append(cur.rstrip()); cur = ""
         cur += part.lstrip() if not cur else part
     out.append(cur.rstrip())
     if len(out) > n: out = out[:n]; out[-1] = out[-1][:-1].rstrip("、。, ") + "…"
@@ -64,8 +65,8 @@ def tavern():
 
 def tile(x, y, name, abbr, c, s=84):
     o = R(x, y, s, s, "#3d352c", 'rx="7"') + R(x + 3, y + 3, s - 6, s - 6, "#6b5e4c", 'rx="5"')
-    o += "".join(R(x + 9 + i * 11, y + 9 + j * 11, 11, 11, mix(c, "#2a2018", .74 if (i + j) % 2 else .66)) for i in range(6) for j in range(6))
-    return o + P(f"M{x + s / 2} {y + 12}L{x + s - 12} {y + s / 2}L{x + s / 2} {y + s - 12}L{x + 12} {y + s / 2}Z", mix(c, "#000000", .12), 'stroke="#1a130c" stroke-width="3"') + T(abbr, x + s / 2, y + s / 2 + 11, 31, "#fffaf0", "m", 900, extra='stroke="#1a130c" stroke-width="5" stroke-linejoin="round" paint-order="stroke"', maxw=54) + T(name, x + s / 2, y + s + 19, 17, "#3b2a1a", "m", 780, maxw=s + 22)
+    o += "".join(R(x + 9 + i * 11, y + 9 + j * 11, 11, 11, mix(c, "#2a2018", .74 if (i + j) % 2 else .66)) for i in range(int((s - 18) / 11)) for j in range(int((s - 18) / 11)))
+    return o + P(f"M{x + s / 2} {y + 12}L{x + s - 12} {y + s / 2}L{x + s / 2} {y + s - 12}L{x + 12} {y + s / 2}Z", mix(c, "#000000", .12), 'stroke="#1a130c" stroke-width="3"') + T(abbr, x + s / 2, y + s / 2 + s * .13, s * .37, "#fffaf0", "m", 900, extra='stroke="#1a130c" stroke-width="5" stroke-linejoin="round" paint-order="stroke"', maxw=s * .64) + T(name, x + s / 2, y + s + 19, 17, "#3b2a1a", "m", 780, maxw=s + 22)
 
 
 def quest(D, i):
@@ -75,12 +76,12 @@ def quest(D, i):
     x0, y0, w, h = 24, 104, 716, 474
     o += '<g filter="url(#shd)">' + R(x0, y0, w, h, "#e9dfc0", 'rx="7"') + "</g>" + "".join(R(x0 + 6 + (k * 83) % 700, y0 + 6 + (k * 57) % 460, 3 + k % 3, 2, "#cdbf98") for k in range(120))
     for k in range(15):
-        if not 3 < k < 11: X = x0 + 26 + k * 46; o += (P(f"M{X} {y0 + 80}l12 -26l12 26h-8l-4 -10l-4 10z", "#eeb6bf") if k % 2 else P(f"M{X} {y0 + 56}h7v12h10v-12h7v24h-24z", "#eeb6bf"))
+        if not 2 < k < 12: X = x0 + 26 + k * 46; o += (P(f"M{X} {y0 + 80}l12 -26l12 26h-8l-4 -10l-4 10z", "#eeb6bf") if k % 2 else P(f"M{X} {y0 + 56}h7v12h10v-12h7v24h-24z", "#eeb6bf"))
     o += T(q["kind"], x0 + w / 2, y0 + 53, 25, "#d23f9c", "m", 840, maxw=300) + T(q["title"], x0 + w / 2, y0 + 97, 31, "#2c1c0e", "m", 860, .6, maxw=620)
     o += R(x0 + 24, y0 + 109, w - 48, 3, "#6d5840") + hook(x0 + 22, y0 + 95, "#6d5840", 1) + hook(x0 + w - 22, y0 + 95, "#6d5840", -1)
-    n = len(q["langs"]); X = x0 + w / 2 - (n * 118 - 24) / 2
-    for k, (nm, ab, c) in enumerate(q["langs"]): o += tile(X + k * 118, y0 + 124, nm, ab, c)
-    if not n: o += tile(x0 + w / 2 - 42, y0 + 124, "文章", "文", "#c9a23c")
+    ls = q["langs"] or [("文章", "文", "#c9a23c")]; n = len(ls); X = x0 + w / 2 - (124 + n * 96) / 2
+    o += framed(q["name"], [c for _, _, c in ls], X, y0 + 120, 112)
+    for k, (nm, ab, c) in enumerate(ls): o += tile(X + 134 + k * 96, y0 + 132, nm, ab, c, 72)
     o += R(x0 + 28, y0 + 246, 196, 206, "#f7efe6", 'rx="4" stroke="#8a7752" stroke-width="1.6"')
     for k, (a, b) in enumerate((("受注日", q["created"]), ("最終更新", q["pushed"]), ("記録", f"{q['commits']}コミット"))): o += T(a, x0 + 38, y0 + 270 + k * 66, 20, "#2b4a63", w=840) + R(x0 + 36, y0 + 276 + k * 66, 180, 1.6, "#3c2415") + T(b, x0 + 38, y0 + 301 + k * 66, 23, "#5a3a14", w=780, maxw=178)
     o += T("メインターゲット", x0 + 242, y0 + 270, 23.5, "#2c1c0e", w=840) + "".join(star(x0 + w - 36 - k * 25, y0 + 262, 12) for k in range(STAR(q["commits"]))) + R(x0 + 240, y0 + 279, w - 266, 2, "#6d5840")
@@ -99,7 +100,7 @@ def quest(D, i):
 
 def qrow(q):
     o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 48" role="img" aria-label={quoteattr(q["title"])}>' + band(10, 3, 836, 42, "#d3d0cb", 2, 6, 8) + R(30, 3, 6, 42, "#0a37a8")
-    return o + T(q["title"], 54, 33.4, 26, "#17254f", w=820, maxw=400) + T(q["name"], 716, 32.4, 20, "#5b5a60", "r", 720, maxw=235) + flag(728, 7, 104, 34, q["state"]) + "</svg>"
+    return o + framed(q["name"], [c for _, _, c in q["langs"]] or ["#c9a23c"], 46, 4, 40) + T(q["title"], 98, 33.4, 26, "#17254f", w=820, maxw=366) + T(q["name"], 716, 32.4, 20, "#5b5a60", "r", 720, maxw=235) + flag(728, 7, 104, 34, q["state"]) + "</svg>"
 
 
 # ---- item box ---------------------------------------------------------------
@@ -123,7 +124,7 @@ def deck():
     o += R(150, 0, 22, 430, "#6d4a30") + R(560, 0, 18, 430, "#6d4a30") + P("M172 40Q400 120 560 40V200Q380 280 172 210Z", "#efe4c6") + P("M172 90Q400 170 560 90V120Q400 200 172 122Z", "#c4483c") + "".join(P(f"M161 0L{x} 430", "none", 'stroke="#8a6a44" stroke-width="4"') for x in (20, 330)) + P("M569 0L740 430", "none", 'stroke="#8a6a44" stroke-width="4"')
     o += R(0, 424, 1280, 296, "#7d5636") + "".join(R(0, 430 + k * 38, 1280, 34, ("#8d6340", "#96704a", "#865c3a")[k % 3]) + "".join(R((k * 173 + j * 260) % 1280, 430 + k * 38, 3, 34, "#4f331d") for j in range(5)) for k in range(8))
     o += R(0, 396, 1280, 34, "#5c3b23") + "".join(R(30 + k * 118, 366, 24, 64, "#6d4a30") + R(26 + k * 118, 358, 32, 12, "#c9a23c") for k in range(11))
-    return o + R(0, 0, 1280, 720, "url(#weave)")
+    return o + world.night_sky(672, 96, 40, 50, 260) + R(0, 0, 1280, 720, "url(#weave)") + world.falling(18)
 
 
 CHEST = ["...111111111111...", "..12222222222221..", ".1222222222222221.", ".1333333333333331.", ".1222222442222221.", "111111114411111111", "122222214412222221", "122222211112222221", "133333333333333331", "122222222222222221", "122222222222222221", "111111111111111111"]

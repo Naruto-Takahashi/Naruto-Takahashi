@@ -1,12 +1,15 @@
 """Opening movie: pick a save -> loading screen -> quest sheet -> clear stamp. Pure SVG + CSS, no script."""
 import re
+import hunt
 from pages import *
 
-LOOP = 26  # seconds
+LOOP = hunt.LOOP  # seconds
+HUNT = 17.5  # when the hunt begins
 
 
 def kf(name, steps):
     """steps: (second, css) -> one looping keyframes rule"""
+    if steps[-1][0] < LOOP: steps = [*steps, (LOOP, steps[-1][1])]  # hold the last pose to the end
     return f"@keyframes {name}{{" + "".join(f"{t / LOOP * 100:.2f}%{{{c}}}" for t, c in steps) + f"}}.{name}{{animation:{name} {LOOP}s linear infinite}}"
 
 
@@ -105,16 +108,21 @@ def ship():
 
 
 def loading():
-    lay = lambda f, sec: f'<g class="sc" style="animation-duration:{sec}s"><g id="t{sec}">{f}</g><use href="#t{sec}" x="1280"/></g>'
-    o = R(0, 0, 1280, 720, "url(#sky2)") + lay(far(), 90) + lay(clouds(), 64) + lay(snow(), 46) + f'<g class="fl">{ship()}</g>'
-    o += lay(forest(), 26) + lay(cliff(), 15) + lay(ground(), 8)
+    lay = lambda f, sec: f'<g class="sc" style="animation-duration:{int(sec)}s"><g id="t{sec}">{f}</g><use href="#t{sec}" x="1280"/></g>'
+    w = world.recolour
+    o = R(0, 0, 1280, 720, "url(#sky2)") + lay(far(), 90) + lay(clouds(), 64) + lay(w(snow()), 46) + f'<g class="fl">{ship()}</g>'
+    o += lay(w(forest()), 26) + lay(w(cliff()), 15) + lay(w(ground()), 8) + world.night_sky(1010, 100, 50, 70, 190) + world.falling(20)
+    if world.NIGHT:  # things that keep glowing after dark
+        glow = lambda x, y, q, c: f'<circle cx="{x}" cy="{y}" r="{q}" fill="{c}" opacity=".25"/><circle cx="{x}" cy="{y}" r="{q * .4:.0f}" fill="{c}" opacity=".9"/>'
+        o += lay(glow(476, 66, 46, "#ffe07a") + poly([(490, 60), (900, 6), (900, 110), (490, 72)], "#ffe9a0", 'opacity=".16"'), 90.5) + '<g class="fl">' + glow(184, 146, 26, "#ffc04a") + "</g>"
+        o += lay("".join(glow(x, y, 20, "#ff9adf") for x, y in ((390, 436), (430, 420), (468, 440), (1040, 484), (1078, 474))) + "".join(glow(x, y, 16, "#7fe6ff") for x, y in ((603, 518), (629, 494), (655, 526), (681, 500))), 26.5) + lay("".join(glow(x, 662, 12, "#ffd24a") for x in (182, 540, 880, 1226)), 8.5)
     o += '<ellipse cx="322" cy="706" rx="290" ry="9" fill="#2c1c0a" opacity=".45"/>'
     for k, n in enumerate(NAMES): o += f'<g class="bo" style="animation-delay:-{k * .13:.2f}s">{otomo(n, 70 + k * 142, 606 + (k % 2) * 6, 6.2, 1)}</g>'
     # hand-made lettering, bobbing one letter at a time
-    x = 818; o += '<g class="actG">'
+    x = 818; o += '<g>'
     for k, c in enumerate("Now Loading"):
         if c != " ":
-            col = "#0d1c5c" if k in (0, 4) else "#0f4a78"
+            col = ("#ffe9a0" if k in (0, 4) else "#cfe6ff") if world.NIGHT else "#0d1c5c" if k in (0, 4) else "#0f4a78"
             o += f'<g class="lt" style="animation-delay:{k * .09:.2f}s">' + T(c, x, 704, 58, col, w=900, extra=f'stroke="{col}" stroke-width="3" stroke-linejoin="round"') + f'<path d="M{x + 9} 708h14a7 7 0 0 1-14 0Z" fill="#49bdf0"/></g>'
         x += width(c, 58, 900) + 9 if c != " " else 24
     return o + "</g>" + R(0, 0, 1280, 720, "url(#weave)")
@@ -178,17 +186,23 @@ def border():
 def opening(D, zoom=1):
     s = save(D); a = s.index("<defs>") + 6; b = s.index("</defs>"); defs, body = s[a:b], s[b + 7:-6]
     op = D["opening"]
-    css = kf("actA", [(0, "opacity:1"), (4.2, "opacity:1"), (4.6, "opacity:0;visibility:visible"), (4.61, "opacity:0;visibility:hidden"), (23.3, "opacity:0;visibility:hidden"), (23.31, "opacity:0;visibility:visible"), (23.9, "opacity:1"), (LOOP, "opacity:1")])
-    css += kf("actB", [(0, "visibility:hidden;opacity:0"), (4.6, "visibility:hidden;opacity:0"), (4.61, "visibility:visible;opacity:0"), (5.1, "visibility:visible;opacity:1"), (22.8, "visibility:visible;opacity:1"), (23.3, "visibility:visible;opacity:0"), (23.31, "visibility:hidden;opacity:0"), (LOOP, "visibility:hidden;opacity:0")])
-    css += kf("actC", [(0, "opacity:0;transform:scaleY(.1)"), (7.4, "opacity:0;transform:scaleY(.1)"), (7.65, "opacity:1;transform:scaleY(1.03)"), (7.75, "opacity:1;transform:none"), (17.4, "opacity:1;transform:none"), (17.7, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
-    css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (18.0, "opacity:0;transform:scale(2.1)"), (18.18, "opacity:.94;transform:scale(.95)"), (18.28, "opacity:.94;transform:scale(1.025)"), (18.4, "opacity:.94;transform:none"), (22.9, "opacity:.94;transform:none"), (23.3, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
-    css += kf("actE", [(0, "opacity:0"), (18.5, "opacity:0"), (18.7, "opacity:1"), (22.9, "opacity:1"), (23.3, "opacity:0"), (LOOP, "opacity:0")])
+    vis = lambda on: f"visibility:{'visible' if on else 'hidden'}"
+    E = 33.0  # fade back to the save screen
+    S = HUNT + hunt.LENGTH + .2  # the stamp lands
+    css = kf("actA", [(0, "opacity:1;" + vis(1)), (4.2, "opacity:1;" + vis(1)), (4.6, "opacity:0;" + vis(1)), (4.61, "opacity:0;" + vis(0)), (E + .4, "opacity:0;" + vis(0)), (E + .41, "opacity:0;" + vis(1)), (E + 1, "opacity:1;" + vis(1)), (LOOP, "opacity:1;" + vis(1))])
+    css += kf("actB", [(0, "opacity:0;" + vis(0)), (4.6, "opacity:0;" + vis(0)), (4.61, "opacity:0;" + vis(1)), (5.1, "opacity:1;" + vis(1)), (E - .1, "opacity:1;" + vis(1)), (E + .4, "opacity:0;" + vis(1)), (E + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
+    css += kf("actC", [(0, "opacity:0;transform:scaleY(.1)"), (7.4, "opacity:0;transform:scaleY(.1)"), (7.65, "opacity:1;transform:scaleY(1.03)"), (7.75, "opacity:1;transform:none"), (16.9, "opacity:1;transform:none"), (17.2, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
+    css += kf("actL", [(0, vis(1)), (HUNT + .3, vis(1)), (HUNT + .31, vis(0)), (E + .42, vis(0)), (E + .43, vis(1)), (LOOP, vis(1))])
+    css += kf("actH", [(0, "opacity:0;" + vis(0)), (HUNT - .01, "opacity:0;" + vis(0)), (HUNT, "opacity:0;" + vis(1)), (HUNT + .3, "opacity:1;" + vis(1)), (E + .4, "opacity:1;" + vis(1)), (E + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
+    css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (S, "opacity:0;transform:scale(2.1)"), (S + .18, "opacity:.94;transform:scale(.95)"), (S + .28, "opacity:.94;transform:scale(1.025)"), (S + .4, "opacity:.94;transform:none"), (E, "opacity:.94;transform:none"), (E + .4, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
+    css += kf("actE", [(0, "opacity:0"), (S + .5, "opacity:0"), (S + .7, "opacity:1"), (E, "opacity:1"), (E + .4, "opacity:0"), (LOOP, "opacity:0")])
     css += kf("actF", [(0, "opacity:0")] + [(3 + k * .14 + e, f"opacity:{v}") for k in range(8) for e, v in ((0, .75 * (k % 2)), (.13, .75 * (k % 2)))] + [(4.25, "opacity:0"), (LOOP, "opacity:0")])
-    css += kf("actG", [(0, "opacity:1"), (17.4, "opacity:1"), (17.8, "opacity:0"), (23.31, "opacity:0"), (23.4, "opacity:1"), (LOOP, "opacity:1")])
+    hcss, battle = hunt.scene_hunt(D, kf, HUNT)
+    css += hcss + ".actH{visibility:hidden}"
     css += ".actC{transform-origin:640px 381px}.actB{visibility:hidden}.actD,.actC,.actE,.actF{opacity:0}@keyframes sc{to{transform:translateX(-1280px)}}.sc{animation:sc linear infinite}@keyframes fa{0%,49.9%{visibility:inherit}50%,100%{visibility:hidden}}.fa,.fb{animation:fa .36s infinite}.fb{animation-delay:-.18s}@keyframes bo{0%,100%{transform:none}50%{transform:translateY(-6px)}}.bo{animation:bo .36s infinite ease-in-out}@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}.fl{animation:fl 4s infinite ease-in-out}@keyframes lt{0%,30%,100%{transform:none}15%{transform:translateY(-12px)}}.lt{animation:lt 1.8s infinite ease-in-out}@keyframes pr{0%,49.9%{opacity:1}50%,100%{opacity:.25}}.pr{animation:pr .16s infinite}"
     css += "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
     defs += '<linearGradient id="sky2" x2="0" y2="1"><stop offset="0" stop-color="#23224f"/><stop offset=".05" stop-color="#46699c"/><stop offset=".16" stop-color="#8fb8cb"/><stop offset=".3" stop-color="#cfe5d6"/><stop offset=".5" stop-color="#eef1da"/></linearGradient><pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .6h5M0 3.1h5" stroke="#1c2a20" stroke-width=".9" opacity=".13"/><path d="M.6 0v5M3.1 0v5" stroke="#fff" stroke-width=".8" opacity=".12"/></pattern>'
     win = R(300, 634, 680, 62, "#0b1512", 'opacity=".9"') + R(300, 634, 680, 62, "none", 'stroke="#2f7a52" stroke-width="2.6"') + "".join(curl(x, y, "#58b884", p, q, 2) for x, p in ((302, 1), (978, -1)) for y, q in ((636, 1), (694, -1))) + T(op["clear"], 640, 674, 25, "#f6f6f2", "m", 740, maxw=640)
     o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label=' + quoteattr(op["title"] + "。" + "".join(op["text"])) + f"><defs>{defs}</defs><style>{css}</style>" + R(0, 0, 1280, 720, "#000")
     o += f'<g class="actA">{body}' + R(54, 146, 564, 98, "#fffbe0", 'rx="10" class="actF"') + "</g>"
-    return o + f'<g class="actB">{loading()}<g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD">{stamp()}</g></g><g class="actE">{win}</g></g></svg>'
+    return o + f'<g class="actB"><g class="actL">{loading()}</g><g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actH">{battle}{R(0, 0, 1280, 720, "url(#weave)")}</g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD">{stamp()}</g></g><g class="actE">{win}</g></g></svg>'
