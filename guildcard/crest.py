@@ -1,59 +1,95 @@
-"""Monster crests. Every repository gets its own, built from its name and languages."""
+"""Original carved monster faces, selected by repository name and tinted by language."""
 import hashlib
-from draw import *
+from draw import P, R, grid, mix
+
+# Each row is the left half, from the outer edge to the ridge of the nose.
+MASKS = (
+    # Curled ram
+    (
+        "....44....", "..44444...", ".443334...", ".432234.11",
+        "443..22113", "43..221113", "4322211551", ".432215661",
+        "..22211111", "...2111315", "...2113313", "...2443555",
+        "....241211", ".....22211", "......2222",
+    ),
+    # Sawfin
+    (
+        ".........3", "......3.33", ".....33.31", "....331111",
+        "3..3311111", "33.2111133", "3332113551", ".332255661",
+        "..32221111", "...3221113", "..33221555", ".332..4411",
+        "332....411", "3.......21", ".........2",
+    ),
+    # Split-jawed drake
+    (
+        ".4........", ".44....4..", "..44...43.", "..244.2331",
+        "...2332113", "..22311113", ".223111551", "2221155661",
+        ".221111113", "..21113315", "..21133133", "..24555555",
+        "...4425544", "....242222", ".....22121", ".......222",
+    ),
+    # Burrowing boar
+    (
+        "....3.....", "...331....", "...3311...", "...2311111",
+        "....211133", "...2211131", "..22115511", "..21156611",
+        "..21111133", ".442113315", "4442111111", "4422555555",
+        ".442211411", "..42212222", "...2222211", ".....22222",
+    ),
+    # Hook-beaked hunter
+    (
+        "........44", ".......443", ".....33331", "...3332111",
+        ".333221113", "3322111333", "3221135511", ".221156611",
+        "..22211113", "...2221134", "....221344", ".....21443",
+        "......2443", ".......243", "........24", ".........2",
+    ),
+    # Long-tusked shellback
+    (
+        "......3333", "....333111", "...3321111", "..33212331",
+        ".332213111", "3321135551", "3222356661", "3221111133",
+        "3221133115", ".324233133", ".224453555", "..24445521",
+        "..24422211", "...44.2222", "...4......",
+    ),
+    # Crowned moth
+    (
+        "4.........", "44........", "344.......", ".344....33",
+        "..344.3331", "3..2233111", "3322311133", ".333135551",
+        "3333256611", ".333221111", "..33322333", ".332221513",
+        "...3221555", ".....22211", "......3222", ".......33.",
+    ),
+    # Wide-eyed cavern dweller
+    (
+        "...44.....", "..444.....", ".44333....", ".433331111",
+        "3333321133", "3322311111", ".322355511", "..22166611",
+        "..22166613", "..22115515", "...2113133", "...2255555",
+        "....244144", ".....22211", ".......222",
+    ),
+)
 
 
 def crest(name, colours, x, y, u):
-    """20x20 mirrored pixel beast; the same name always gives the same beast"""
-    h = list(hashlib.sha256(name.encode()).digest()); pick = lambda i, n: h[i] % n
-    cs = (list(colours) + ["#c9a23c", "#8a5a34", "#5b4a86"])[:3]
-    c = {}
-    def put(i, j, v):  # i counts outward from the centre line
-        if 0 <= i < 10 and 0 <= j < 20: c[9 - i, j] = c[10 + i, j] = v
-    # wings, fins, legs or a spiny frill
-    k = pick(0, 4)
-    for j in range(5, 18):
-        for i in range(4, 10):
-            if (k == 0 and i - 4 <= (17 - j) * .55 and j > 4 + (9 - i) * .5 and (i * 2 + j) % 7 < 5) or (k == 1 and abs(j - 11) <= (i - 3) * .75 and i % 3) or (k == 2 and (j - 6) % 4 == (i // 3) % 2 and i < 10) or (k == 3 and i - 4 < 3 + (j % 3 == 0) * 2.5 and 6 < j < 17): put(i, j, "3" if (i + j) % 4 == 0 else "2")
-    # horns
-    k = pick(1, 5)
-    for t in range(6):
-        if k == 0: put(3 + t - (t > 3), 6 - t, "4"); put(4 + t - (t > 3), 6 - t, "4")
-        if k == 1: put(2 + (t > 2), 6 - t, "4"); put(3 + (t > 3), 6 - t, "5")
-        if k == 2 and t < 5: put(0, 6 - t, "4"); put(1 if t < 3 else 0, 6 - t, "5")
-        if k == 3: put(5 + min(t, 3), 7 - t, "4"); put(5 + min(t, 3), 6 - t, "4")
-        if k == 4: put(1 + t // 2, 5 - t, "5"); put(4 + t // 3, 7 - t, "4")
-    # head
-    k = pick(2, 4)
-    for j in range(5, 18):
-        t = (j - 5) / 12; w = (5.6 * (1 - (2 * t - 1) ** 2) ** .5 + .6, 6 - 4.6 * t, 5.8 if t < .55 else 3.4, 3 + 3.4 * t if t < .6 else 5.4 - (t - .6) * 8)[k]
-        for i in range(10):
-            if i < w: put(i, j, "2" if i > w - 1.6 else "1")
-    # markings
-    k = pick(3, 4)
-    for j in range(6, 17):
-        for i in range(6):
-            if (9 - i, j) in c and c[9 - i, j] == "1" and ((k == 0 and i == 0) or (k == 1 and (i + j) % 4 == 0) or (k == 2 and j in (7, 14)) or (k == 3 and i == 3 and j % 2)): put(i, j, "3")
-    # eyes
-    k = pick(4, 4); y0 = 9
-    if k == 0: put(2, y0, "6"); put(3, y0 - 1, "6"); put(2, y0 + 1, "0"); put(3, y0, "0")
-    elif k == 1: [put(a, y0 + b, "6") for a in (2, 3) for b in (0, 1)]; put(2, y0 + 1, "0")
-    elif k == 2: [put(a, y0 + b, "6") for a in (0, 1) for b in (-1, 0, 1)]; put(0, y0, "0"); put(2, y0, "0")
-    else: put(2, y0 - 1, "6"); put(3, y0 + 1, "6"); put(4, y0 - 1, "6"); put(2, y0, "0")
-    # jaw
-    k = pick(5, 4)
-    for i in range(4): put(i, 14, "0")
-    if k == 0: put(1, 15, "5"); put(3, 15, "5"); put(3, 16, "5")
-    elif k == 1: put(0, 13, "4"); put(0, 14, "4"); put(1, 14, "4"); put(0, 15, "5")
-    elif k == 2: [put(3 + a, 15 + b, "5") for a, b in ((0, 0), (1, 1), (0, 2), (-1, 3))]
-    else: [put(i, 14, "5") for i in (0, 2)]; [put(i, 15, "0") for i in range(3)]
-    pal = {"0": "#120c0a", "1": cs[0], "2": mix(cs[0], "#1a100c", .42), "3": cs[1], "4": "#e8d9b0", "5": "#fff8e4", "6": "#ffdf3a"}
-    return grid(["".join(c.get((i, j), ".") for i in range(20)) for j in range(20)], x, y, u, lambda v, i, j: pal[v], outline="#120c0a")
+    """Mirror a carved mask, with a name-dependent ridge inlay."""
+    seed = hashlib.sha256(name.encode()).digest()
+    mask = list(MASKS[int.from_bytes(seed[:2], "big") % len(MASKS)])
+    row = next(i for i in range(3, 7) if mask[i].endswith("1"))
+    for j in range(seed[2] % 3):
+        if mask[row + j].endswith("1"):
+            mask[row + j] = mask[row + j][:-1] + "3"
+
+    primary, accent = (list(colours) + ["#c49b49", "#bb8552"])[:2]
+    pal = {
+        "1": mix(primary, "#ffe4a9", .12),
+        "2": mix(primary, "#231917", .48),
+        "3": mix(accent, "#ffe4a9", .14),
+        "4": "#ffdf97",
+        "5": "#211a16",
+        "6": "#ffdf97",
+    }
+    return grid(mask, x, y + (20 - len(mask)) / 2 * u, u, lambda v, i, j: pal[v], mirror=True, outline="#211a16")
 
 
 def framed(name, colours, x, y, s):
-    """crest on the brown tile used for monster icons"""
-    o = R(x, y, s, s, "#3d352c", f'rx="{s * .07:.1f}"') + R(x + s * .035, y + s * .035, s * .93, s * .93, "#6b5e4c", f'rx="{s * .05:.1f}"')
-    q = s * .11
-    o += "".join(R(x + s * .06 + i * q, y + s * .06 + j * q, q, q, "#5c503f") for i in range(8) for j in range(8) if (i + j) % 2)
-    return o + crest(name, colours, x + s * .1, y + s * .1, round(s * .04, 2))
+    """A small die-cut tile with a weathered inset."""
+    o = P("M5 0h90l5 5v90l-5 5H5l-5-5V5z", "#332b25")
+    o += P("M5 5h90v90H5z", "#82715c") + R(8, 9, 84, 82, "#66594a")
+    o += P("M8 91V9h83M9 83h5m-5-8h5m77-57h-5m5 8h-5", "none", 'stroke="#ac956e" stroke-width="1.4" opacity=".68"')
+    o += P("M92 9v83H9", "none", 'stroke="#44382e" stroke-width="2"')
+    o += P("M9 28l15-6m-12 44l19-8m31 23l29-12M32 13l12-4", "none", 'stroke="#b39e83" stroke-width="1.1" opacity=".42"')
+    o += '<g transform="translate(7 0) scale(4.3 5)">' + crest(name, colours, 0, 0, 1) + "</g>"
+    return f'<g transform="translate({x:g} {y:g}) scale({s / 100:g})">{o}</g>'
