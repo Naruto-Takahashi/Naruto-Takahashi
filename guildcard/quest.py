@@ -31,6 +31,19 @@ def wrap(s, size, w, n, wt=720):
     return out
 
 
+def fit_label(s, size, w, wt, spacing=0):
+    if width(s, size, wt, spacing) <= w:
+        return s
+    lo, hi = 0, len(s)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if width(s[:mid] + "…", size, wt, spacing) <= w:
+            lo = mid
+        else:
+            hi = mid
+    return s[:lo].rstrip() + "…"
+
+
 def frame(o, x, y, w, h):
     """green-edged message window"""
     return o + R(x, y, w, h, "#0b1512", 'opacity=".88"') + R(x, y, w, h, "none", 'stroke="#2f7a52" stroke-width="2.6"') + "".join(curl(a, b, "#58b884", p, q, 2) for a, p in ((x + 2, 1), (x + w - 2, -1)) for b, q in ((y + 2, 1), (y + h - 2, -1)))
@@ -88,7 +101,8 @@ def parchment(x, y, w, h):
 <stop stop-color="#c9a777"/><stop offset=".12" stop-color="#e6d5ad"/><stop offset=".44" stop-color="#f2e7c9"/>
 <stop offset=".81" stop-color="#efdfb7"/><stop offset="1" stop-color="#c7a476"/>
 </linearGradient></defs>"""
-    o += P(d, "#251509", 'filter="url(#shd)" transform="translate(0 2)"') + P(d, "url(#paper)")
+    shadow = P(d, "#251509", 'filter="url(#shd)" transform="translate(0 2)"')
+    o += P(d, "url(#paper)")
     for c in ("#8d663b", "#fff7dd"):
         fibres = "".join(f"M{rnd.randrange(x + 6, x + w - 14)} {rnd.randrange(y + 7, y + h - 8)}"
                          f"l{rnd.randint(2, 9)} {rnd.randint(-2, 2)}" for _ in range(510))
@@ -97,15 +111,68 @@ def parchment(x, y, w, h):
         for b, v in ((y + 10, 1), (y + h - 10, -1)):
             o += P(f"M{a} {b + v * 25}v{-v * 19}l{s * 6} {-v * 6}h{s * 19}", "none",
                    'stroke="#946846" stroke-width="2" opacity=".57"')
-    return o
+    return shadow, o
 
 
 def seal(x, y):
-    return (f'<g transform="translate({x} {y}) rotate(-12)" opacity=".79" stroke="#a3382d">'
-            '<circle r="42" fill="none" stroke-width="3.7" stroke-dasharray="61 2 139 3 41 2"/>'
-            '<circle r="36" fill="none" stroke-width="1.3"/>'
-            + P("M-20 -12h40M-20 16h40M0 -31l4 4-4 4-4 -4zM0 24l4 4-4 4-4 -4z", "none", 'stroke-width="1.8"')
-            + T("受注", 0, 8, 21, "#a3382d", "m", 900, 2, extra='stroke="none"') + "</g>")
+    ink = "#e8231e"
+    o = f'<g transform="translate({x:g} {y:g})"><g class="quest-stamp" opacity="0">'
+    # Broken double ring with three directional points.
+    o += P("M-70 -91A124 124 0 1 0 70 -91", "none",
+           f'stroke="{ink}" stroke-width="13" stroke-dasharray="148 1.1 183 1.5 84 .9 232"')
+    o += P("M-86 -61A105 105 0 1 0 86 -61", "none",
+           f'stroke="{ink}" stroke-width="5" stroke-dasharray="194 1.2 174 1 118 1.2"')
+    point = P("M-120 -6h-27l-32 24 32 24h27l-10-12h-12l-16-12 16-12h12z", ink)
+    o += point + f'<g transform="scale(-1 1)">{point}</g>'
+    o += P("M-20 132v35L0 195l20-28v-35H9v31l-9 12-9-12v-31z", ink)
+    # Cutouts evoke code brackets and the five medal tiles.
+    panel = P("M-118 -125l26-28 26 28v63l-26 24-26-24zm9 4v55l17 16 17-16v-55l-17-19z"
+              "M-85 -119l-16 15 16 15 6-6-12-9 12-9zM-100 -78h16v8h-16z", ink, 'fill-rule="evenodd"')
+    o += panel + f'<g transform="scale(-1 1)">{panel}</g>'
+    o += P("M-41 -158L0 -200l41 42v58L0 -76l-41-24zm11 5v47l30 18 30-18v-47L0 -183z"
+           "m10-5 2-2 1 1-2 2zM-38-132h2v5h-2zM34-112h2v4h-2z", ink, 'fill-rule="evenodd"')
+    brace = P("M-5 -156h-9q-7 0-7 8v7q0 5-6 6v7q6 1 6 6v7q0 8 7 8h9v-7h-6q-3 0-3-4v-8q-1-5-4-6 3-1 4-6v-8q0-4 3-4h6z", ink)
+    o += brace + f'<g transform="scale(-1 1)">{brace}</g>'
+    o += P("M-64 -103h23v15h-23zm105 0h23v15H41zM-9 -82H9v17H-9z", ink)
+    for cx, cy, r in ((0, 23, 36), (-62, 23, 26), (62, 23, 26), (0, -39, 26), (0, 85, 26)):
+        o += P(f"M{cx} {cy-r}l{r} {r}-{r} {r}-{r}-{r}z"
+               f"M{cx} {cy-10}l10 10-10 10-10-10z", ink, 'fill-rule="evenodd"')
+    return o + "</g></g>"
+
+
+QUEST_CSS = """@keyframes quest-imprint {
+  0%,58.33% {opacity:0;transform:scale(1.33)}
+  59.2% {opacity:.64;transform:scale(1.13)}
+  60% {opacity:.86;transform:scale(.98)}
+  62%,86% {opacity:.82;transform:scale(1)}
+  88.5%,100% {opacity:0;transform:scale(1)}
+}
+@keyframes quest-impact {
+  0%,59.2%,64%,100% {transform:none}
+  60% {transform:translate(2px,5px)}
+  61% {transform:translate(-2px,2px)}
+  62% {transform:translate(1px,1px)}
+}
+@keyframes quest-confirm {
+  0%,88.5%,100% {visibility:hidden}
+  60% {visibility:visible}
+}
+@keyframes quest-instruct {
+  0%,88.5%,100% {visibility:visible}
+  60% {visibility:hidden}
+}
+@keyframes hop {
+  0%,49% {transform:none}
+  50%,100% {transform:translateY(-5px)}
+}
+.quest-stamp {animation:quest-imprint 12s linear infinite}
+.quest-paper {animation:quest-impact 12s ease-out infinite}
+.quest-accepted,.quest-dim {animation:quest-confirm 12s step-end infinite}
+.quest-instructions {animation:quest-instruct 12s step-end infinite}
+.hop {animation:hop .8s infinite}
+@media (prefers-reduced-motion:reduce) {
+  .quest-stamp,.quest-paper,.quest-accepted,.quest-dim,.quest-instructions,.hop {animation:none}
+}"""
 
 
 def chart(x, y):
@@ -218,19 +285,20 @@ def quest(D, i):
     o = f"<defs>{ROW_DEFS}</defs>" + tavern() + plate("クエストカウンター") + gold(1094, 18, f"{q['commits']}回")
     # sheet
     x0, y0, w, h = 24, 104, 716, 474
-    o += parchment(x0, y0, w, h)
+    o += f'<defs><clipPath id="quest-paper-edge">{R(x0 + 4, y0 + 4, w - 8, h - 8, "#fff")}</clipPath></defs>'
+    shadow, paper = parchment(x0, y0, w, h)
+    o += shadow + '<g class="quest-paper">' + paper
     for k, x in enumerate((45, 89, 133, 177, 561, 605, 649, 693)):
         d = ("M1 1h5v15l3 3h6l3-3V1h5v17l-5 6H6l-5-6z" if k % 2 == 0
              else "M0 24L8 0h7l9 24h-5l-2-6H7l-2 6zm9-10h6l-3-9z")
         o += P(d, "#d57c9c", f'transform="translate({x} {y0 + 54})" opacity=".46" fill-rule="evenodd"')
-    o += T(q["kind"], x0 + w / 2, y0 + 53, 26, "#e7439c", "m", 840, maxw=350) + T(q["title"], x0 + w / 2, y0 + 98, 34, "#2c1c0e", "m", 860, .6, maxw=620)
+    title = fit_label(q["title"], 34, 620, 860, .6)
+    o += T(q["kind"], x0 + w / 2, y0 + 53, 26, "#e7439c", "m", 840, maxw=350) + T(title, x0 + w / 2, y0 + 98, 34, "#2c1c0e", "m", 860, .6)
     o += R(x0 + 24, y0 + 109, w - 48, 2.6, "#6d5840") + R(x0 + 26, y0 + 114, w - 52, 1, "#a98d64")
     o += hook(x0 + 22, y0 + 95, "#6d5840", 1) + hook(x0 + w - 22, y0 + 95, "#6d5840", -1)
     ls = q["langs"] or [("文章", "文", "#c9a23c")]; n = len(ls); X = x0 + w / 2 - (124 + n * 96) / 2
     o += framed(q["name"], [c for _, _, c in ls], X, y0 + 120, 112)
     for k, (nm, ab, c) in enumerate(ls): o += tile(X + 134 + k * 96, y0 + 132, nm, ab, c, 72)
-    if q["state"] == "狩猟中":
-        o += seal(x0 + w - 79, y0 + 175)
     o += chart(x0 + w - 241, y0 + 330)
     o += R(x0 + 28, y0 + 246, 196, 206, "#f7efe6", 'rx="2" stroke="#9d825c" stroke-width="1.6" opacity=".86"')
     for k, (a, b) in enumerate((("受注日", q["created"]), ("最終更新", q["pushed"]), ("記録", f"{q['commits']}コミット"))):
@@ -242,18 +310,28 @@ def quest(D, i):
     o += "".join(star(x0 + w - 36 - k * 25, y0 + 262, 12) for k in range(STAR(q["commits"]))) + R(x0 + 234, y0 + 279, w - 260, 2, "#6d5840")
     for k, t in enumerate(wrap(q["text"], 25, w - 269, 3, 780)):
         o += T(t, x0 + 242, y0 + 311 + k * 33, 25, "#881e22", w=780, maxw=w - 267)
-    o += T("リポジトリ", x0 + 242, y0 + 414, 22, "#284450", w=840) + R(x0 + 240, y0 + 421, w - 266, 1.6, "#6d5840") + T(q["name"], x0 + 242, y0 + 448, 26, "#2c1c0e", w=780, maxw=w - 270)
+    repo_label = fit_label(q["name"], 26, w - 270, 780)
+    o += T("リポジトリ", x0 + 242, y0 + 414, 22, "#284450", w=840) + R(x0 + 240, y0 + 421, w - 266, 1.6, "#6d5840") + T(repo_label, x0 + 242, y0 + 448, 26, "#2c1c0e", w=780)
     o += flag(x0 + 6, y0 - 8, 140, 40, q["state"]) + tag(x0 + w - 152, y0 + 4, 146, 32, T(f"{i + 1} / {len(Q)}", x0 + w - 79, y0 + 28, 23, "#f4f4f4", "m", 660, 2))
+    o += '<g clip-path="url(#quest-paper-edge)">' + seal(x0 + w / 2, y0 + h / 2) + "</g></g>"
     # list
     o += band(770, 104, 510, 44, "#0b3cc0", 3, 6, 7) + R(790, 104, 5, 44, "#8aaaff") + T("公開中のクエスト", 812, 136, 27, "#edf4fc", w=780)
     a = max(0, min(i - 4, len(Q) - 9))
     for k, r in enumerate(Q[a:a + 9]):
         y = 162 + k * 46; on = a + k == i; x = 776 if on else 806
         o += slip(x, y, 1280 - x, 38, on)
-        o += T(r["title"], x + 32, y + 29, 25, "#0b3cc0" if on else "#202744", w=820, maxw=1156 - x - 32)
+        row_title = fit_label(r["title"], 25, 1156 - x - 32, 820)
+        o += T(row_title, x + 32, y + 29, 25, "#0b3cc0" if on else "#202744", w=820)
         o += flag(1172, y + 2, 98, 33, r["state"])
-    return svg(f"{q['title']}（{q['name']}）: {q['text']}", frame(o, 24, 604, 716, 92) + T(f"「{q['title']}」", 42, 640, 24, "#f6f6f2", w=720, maxw=670) + T("この依頼書を押すと、リポジトリが開きます。", 42, 676, 24, "#f6f6f2", w=720) + f'<g class="hop">{otomo(D["team"][i % len(D["team"])]["name"], 1150, 610, 6)}</g>',
-               "@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-5px)}}.hop{animation:hop .8s infinite}@media(prefers-reduced-motion:reduce){.hop{animation:none}}")
+        if not on:
+            o += R(x, y, 1280 - x, 38, "#100b17", 'class="quest-dim" visibility="hidden" opacity=".54"')
+    o = frame(o, 24, 604, 716, 92)
+    caption = fit_label(q["title"], 24, 670 - width("「」", 24, 720), 720)
+    o += '<g class="quest-instructions">' + T(f"「{caption}」", 42, 640, 24, "#f6f6f2", w=720)
+    o += T("依頼書を選択すると、リポジトリを開きます。", 42, 676, 24, "#f6f6f2", w=720, maxw=670) + "</g>"
+    o += '<g class="quest-accepted" visibility="hidden">' + T("クエストを受注しました。", 42, 640, 24, "#f6f6f2", w=720) + "</g>"
+    o += f'<g class="hop">{otomo(D["team"][i % len(D["team"])]["name"], 1150, 610, 6)}</g>'
+    return svg(f"{q['title']}（{q['name']}）: {q['text']}", o, QUEST_CSS)
 
 
 def qrow(q):
