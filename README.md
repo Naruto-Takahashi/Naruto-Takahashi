@@ -1,15 +1,15 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=a62ce2ad"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=050ac24e"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=e5f05916"><img src="./assets/guildcard/opening.svg?v=7f4753f4" width="100%" alt="ようこそ、深夜の開発ツアー。はじめまして、naltです。大学でAIの限界を調べつつ、ほしい道具を自分で作り、学んだことを記事にしています。旅の仲間は、いつも隣にいる4体のAIたち。どうぞ、ゆっくり見ていって！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=d6685a58"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=d3833ed0"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=f38a014a"><img src="./assets/guildcard/opening.svg?v=6d366461" width="100%" alt="ようこそ、深夜の開発ツアー。はじめまして、naltです。大学でAIの限界を調べつつ、ほしい道具を自分で作り、学んだことを記事にしています。旅の仲間は、いつも隣にいる4体のAIたち。どうぞ、ゆっくり見ていって！"></picture>
 
 <picture><img src="./assets/guildcard/menu-card.svg?v=e58c3e27" width="100%" alt="ギルドカード: 自己紹介と記録"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=07f248a0"><img src="./assets/guildcard/cover.svg?v=a36dfed4" width="100%" alt="ギルドカードの表紙"></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=69780614" width="418" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=736a5495" width="418" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=89261731" width="418" alt="オトモの画面"></picture>
 <picture><img src="./assets/guildcard/weapon.svg?v=72fce3dd" width="418" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=fd3b7d41" width="418" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=2972c2f6" width="418" alt="狩人生活日記の画面"></picture>
 <picture><img src="./assets/guildcard/medal.svg?v=cd4537c2" width="418" alt="勲章の画面"></picture>
 <picture><img src="./assets/guildcard/works.svg?v=2717205c" width="418" alt="作品狩猟記録の画面"></picture>
 </p>
@@ -55,7 +55,7 @@
 
 <picture><img src="./assets/guildcard/menu-box.svg?v=858f1d02" width="100%" alt="アイテムボックス: 1年分の活動"></picture>
 
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=3ad0ad45"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=6bb2f0f2"><img src="./assets/guildcard/box.svg?v=9ca50c01" width="100%" alt="アイテムボックスの画面"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=88e7e45e"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=10c1a258"><img src="./assets/guildcard/box.svg?v=ec7860e3" width="100%" alt="アイテムボックスの画面"></picture>
 
 <sub>本作品はカプコンの知的財産を利用した二次創作です。非公式であり、画像はすべて自作です。オトモの元になった各AIの名称と意匠は、それぞれの提供元に帰属します。</sub>
 <!-- GUILDCARD:END -->
