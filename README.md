@@ -6,12 +6,12 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=07f248a0"><img src="./assets/guildcard/cover.svg?v=a36dfed4" width="100%" alt="ギルドカードの表紙"></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=736a5495" width="418" alt="クエスト回数と装備の画面"></picture>
-<picture><img src="./assets/guildcard/team.svg?v=89261731" width="418" alt="オトモの画面"></picture>
-<picture><img src="./assets/guildcard/weapon.svg?v=72fce3dd" width="418" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=2972c2f6" width="418" alt="狩人生活日記の画面"></picture>
-<picture><img src="./assets/guildcard/medal.svg?v=cd4537c2" width="418" alt="勲章の画面"></picture>
-<picture><img src="./assets/guildcard/works.svg?v=2717205c" width="418" alt="作品狩猟記録の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=736a5495" width="410" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/team.svg?v=89261731" width="410" alt="オトモの画面"></picture>
+<picture><img src="./assets/guildcard/weapon.svg?v=72fce3dd" width="410" alt="武器使用頻度の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=2972c2f6" width="410" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/medal.svg?v=cd4537c2" width="410" alt="勲章の画面"></picture>
+<picture><img src="./assets/guildcard/works.svg?v=2717205c" width="410" alt="作品狩猟記録の画面"></picture>
 </p>
 
 <picture><img src="./assets/guildcard/menu-counter.svg?v=b86646ea" width="100%" alt="クエストカウンター: 選ぶと依頼書が開きます"></picture>

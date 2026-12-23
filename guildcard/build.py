@@ -239,8 +239,8 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
         inner += ['<details name="quest">', f'<summary>{img(f"quest-{i + 1}-row", 91, q["title"])}</summary>',
                   f'<a href="https://github.com/{cfg["user"]}/{q["name"]}">{img(f"quest-{i + 1}", 100, q["title"] + "の依頼書")}</a>', "</details>"]
     bar = {f: img("menu-" + f, 100, f"{t}: {sub}") for t, sub, _, _, f in MENU}
-    # 418px twice fits the 846px column; narrower screens stack them
-    o += [bar["card"], "", img("cover", 100, "ギルドカードの表紙"), "", '<p align="center">', *(img(k, "418", f"{t}の画面") for k, t in SHEETS.items()), "</p>", "",
+    # 410px twice fits GitHub's column (846px on the profile, 838px on a branch) with a scrollbar; phones stack them
+    o += [bar["card"], "", img("cover", 100, "ギルドカードの表紙"), "", '<p align="center">', *(img(k, "410", f"{t}の画面") for k, t in SHEETS.items()), "</p>", "",
           bar["counter"], "", *inner, "", bar["box"], "", img("box", 100, "アイテムボックスの画面")]
     return "\n".join(o + ["", "<sub>本作品はカプコンの知的財産を利用した二次創作です。非公式であり、画像はすべて自作です。オトモの元になった各AIの名称と意匠は、それぞれの提供元に帰属します。</sub>"])
 
