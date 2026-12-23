@@ -1,10 +1,10 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=cd276ea1"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=29bdcefa"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=4be27edf"><img src="./assets/guildcard/opening.svg?v=58e85f39" width="100%" alt="ようこそ、深夜の開発ツアー。はじめまして、naltです。大学でAIの限界を調べつつ、ほしい道具を自分で作り、学んだことを記事にしています。旅の仲間は、いつも隣にいる4体のAIたち。どうぞ、ゆっくり見ていって！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=1b2c1814"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=5993b34f"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=ae5b87a6"><img src="./assets/guildcard/opening.svg?v=cc13e4b4" width="100%" alt="ようこそ、深夜の開発ツアー。はじめまして、naltです。大学でAIの限界を調べつつ、ほしい道具を自分で作り、学んだことを記事にしています。旅の仲間は、いつも隣にいる4体のAIたち。どうぞ、ゆっくり見ていって！"></picture>
 
 <details name="guildcard" open>
 <summary><picture><img src="./assets/guildcard/menu-card.svg?v=e58c3e27" width="91%" alt="ギルドカード: 自己紹介と記録" align=absmiddle></picture></summary>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=07f248a0"><img src="./assets/guildcard/cover.svg?v=a36dfed4" width="100%" alt="ギルドカードの表紙"></picture>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/card-m.svg?v=a70d5f96"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/card-night.svg?v=d117bc9d"><img src="./assets/guildcard/card.svg?v=14dbe1b6" width="100%" alt="ギルドカードの画面"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/card-m.svg?v=6621c77b"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/card-night.svg?v=4aef64e6"><img src="./assets/guildcard/card.svg?v=2b3b9106" width="100%" alt="ギルドカードの画面"></picture>
 </details>
 <details name="guildcard">
 <summary><picture><img src="./assets/guildcard/menu-counter.svg?v=6d418b93" width="91%" alt="クエストカウンター: 作品の依頼書" align=absmiddle></picture></summary>
@@ -57,7 +57,7 @@
 </details>
 <details name="guildcard">
 <summary><picture><img src="./assets/guildcard/menu-diary.svg?v=103ad52f" width="91%" alt="狩人生活日記: 最近の活動" align=absmiddle></picture></summary>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/diary-m.svg?v=a5cf5d0d"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/diary-night.svg?v=f933b516"><img src="./assets/guildcard/diary.svg?v=862443f2" width="100%" alt="狩人生活日記の画面"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/diary-m.svg?v=65eb793a"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/diary-night.svg?v=c47e86f3"><img src="./assets/guildcard/diary.svg?v=4acfbc4b" width="100%" alt="狩人生活日記の画面"></picture>
 </details>
 <details name="guildcard">
 <summary><picture><img src="./assets/guildcard/menu-medal.svg?v=4eb7aa01" width="91%" alt="勲章: 続けてきた証" align=absmiddle></picture></summary>
@@ -65,7 +65,7 @@
 </details>
 <details name="guildcard">
 <summary><picture><img src="./assets/guildcard/menu-box.svg?v=858f1d02" width="91%" alt="アイテムボックス: 1年分の活動" align=absmiddle></picture></summary>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=3ad0ad45"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=6bb2f0f2"><img src="./assets/guildcard/box.svg?v=9ca50c01" width="100%" alt="アイテムボックスの画面"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=88e7e45e"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=10c1a258"><img src="./assets/guildcard/box.svg?v=ec7860e3" width="100%" alt="アイテムボックスの画面"></picture>
 </details>
 <details name="guildcard">
 <summary><picture><img src="./assets/guildcard/menu-works.svg?v=0f0942fe" width="91%" alt="作品狩猟記録: つくったものの記録" align=absmiddle></picture></summary>
