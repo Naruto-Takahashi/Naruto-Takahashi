@@ -205,7 +205,7 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
     scenery = {"cover": pages.cover, "box": quest.box}
     svg = {}
     # the movie plays full frame, or inside the console it was played on
-    movie = (lambda z, m: handheld.handheld(d, 1.38, m)) if cfg["opening"].get("frame") == "handheld" else (lambda z, m: opening.opening(d, z))
+    movie = (lambda z, m: handheld.handheld(d, m)) if cfg["opening"].get("frame") == "handheld" else (lambda z, m: opening.opening(d, z))
     for night in (False, True):
         world.NIGHT = night
         n = "-night" if night else ""

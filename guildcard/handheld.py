@@ -79,7 +79,9 @@ def cues(svg):
         return [float(p) * LOOP / 100 for p in re.findall(r"([\d.]+)%\{", m.group(1))]
     a, c, d, r = at("actA"), at("actC"), at("actD"), at("actR")
     if len(a) < 7 or len(c) < 6 or len(d) < 2 or len(r) < 7: raise RuntimeError("handheld: the movie's timing changed shape")
-    return dict(load=a[2], sheet=c[1], go=c[4], stamp=d[1], rec=r[2], end=r[4])
+    q = dict(load=a[2], sheet=c[1], go=c[4], stamp=d[1], rec=r[2], end=r[4])
+    if not 0 < q["load"] < q["sheet"] < q["go"] <= opening.HUNT < q["stamp"] < q["rec"] < q["end"] < LOOP: raise RuntimeError(f"handheld: scenes out of order {q}")
+    return q
 
 
 def tm(s, x, y, size, fill, a="l", w=700):
@@ -118,23 +120,28 @@ def defs():
     # metallic flake, fine enough to read as texture rather than dots
     rnd = random.Random(4); dots = lambda n: "".join(f"M{rnd.uniform(0, 9):.2f} {rnd.uniform(0, 9):.2f}h{(q := rnd.uniform(.1, .2)):.2f}v{q:.2f}h-{q:.2f}z" for _ in range(n))
     o += f'<pattern id="n3F" width="9" height="9" patternUnits="userSpaceOnUse"><path d="{dots(26)}" fill="#c8d2e6" opacity=".2"/><path d="{dots(18)}" fill="#fff" opacity=".1"/><path d="{dots(22)}" fill="#000" opacity=".3"/></pattern>'
-    return o
+    return o + '<pattern id="n3T" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16L16 0" stroke="#2a201c" stroke-width="2"/></pattern>'
 
 
-def btn(x, y, r, label="", col="#fff", fill="url(#n3K)"):
-    """round button with its letter, raised from the face"""
-    o = f'<circle cx="{x}" cy="{y + .35}" r="{r + .25}" fill="#000" opacity=".6"/><circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="#08090a" stroke-width=".22"/>'
+def btn(x, y, r, label="", col="#fff", fill="url(#n3K)", cls=""):
+    """round button with its letter, raised from the face; only the cap moves when pressed"""
+    o = f'<circle cx="{x}" cy="{y + .35}" r="{r + .25}" fill="#000" opacity=".6"/><g{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}><circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="#08090a" stroke-width=".22"/>'
     o += P(f"M{x - r * .72:.2f} {y - r * .45:.2f}A{r * .85:.2f} {r * .85:.2f} 0 0 1 {x + r * .5:.2f} {y - r * .74:.2f}", "none", 'stroke="#fff" stroke-width=".22" opacity=".22" stroke-linecap="round"')
-    return o + (tm(label, x, y + r * .42, r * 1.05, col, "m", 600) if label else "")
+    return o + (tm(label, x, y + r * .42, r * 1.05, col, "m", 600) if label else "") + "</g>"
+
+
+def panel(d, edge):
+    """a raised plate in the body's own paint, lit on its upper edge"""
+    return P(d, "url(#n3L)") + P(d, "url(#n3F)") + P(d, "#fff", 'opacity=".035"') + P(d, "none", f'stroke="#000" stroke-width=".45" opacity=".7"') + P(d, "none", f'stroke="{edge}" stroke-width=".2" transform="translate(0 .25)" opacity=".6"')
 
 
 def body(cue):
     n = world.NIGHT
     rim = "#7c838e" if n else "#45484e"
-    up = "M0 16A16 16 0 0 1 16 0H144A16 16 0 0 1 160 16V90.4Q160 91.8 158.6 91.8H1.4Q0 91.8 0 90.4Z"
-    lo = "M0 91.8H160V157A15.6 15.6 0 0 1 144.4 172.6H15.6A15.6 15.6 0 0 1 0 157Z"
-    o = "" if n else P(lo, "#000", 'transform="translate(0 1.1)" opacity=".22"') + f'<ellipse cx="80" cy="173" rx="74" ry="2.4" fill="url(#n3W)"/>'
-    # upper half: paint, flake, sheen and a lit rim
+    up = "M0 16A16 16 0 0 1 16 0H144A16 16 0 0 1 160 16V80.2H0Z"
+    lo = "M0 91.6H160V157A15.6 15.6 0 0 1 144.4 172.6H15.6A15.6 15.6 0 0 1 0 157Z"
+    o = "" if n else P("M0 16A16 16 0 0 1 16 0H144A16 16 0 0 1 160 16V157A15.6 15.6 0 0 1 144.4 172.6H15.6A15.6 15.6 0 0 1 0 157Z", "#000", 'transform="translate(0 1.1)" opacity=".22"') + f'<ellipse cx="80" cy="173" rx="74" ry="2.4" fill="url(#n3W)"/>'
+    # lid: paint, flake, sheen and a lit rim
     o += P(up, "url(#n3B)") + P(up, "url(#n3F)") + P(up, "url(#n3S)") + P(up, "none", f'stroke="{rim}" stroke-width=".32"')
     o += P("M.6 16A15.4 15.4 0 0 1 16 .6H144A15.4 15.4 0 0 1 159.4 16", "none", 'stroke="#fff" stroke-width=".3" opacity=".22"')
     # rubber feet, camera, infrared lamp
@@ -149,33 +156,36 @@ def body(cue):
     o += R(159.4, 52, 1.1, 16, "#060607", 'rx=".4"') + R(159.35, 64.6, 1.4, 2.8, "#8d9299", 'rx=".3"')
     for x, s in ((5.1, 1), (154.9, -1)): o += poly([(x, 54), (x + s * 1.5, 54), (x, 65)], "#4a4e55")
     o += tm("VOL.", 7, 61.6, 2.2, "#5d626a", w=700) + tm("OFF", 5.4, 67.6, 1.8, "#5d626a", w=700) + tm("3D", 153, 61.6, 2.2, "#5d626a", "r", 700) + tm("OFF", 154.6, 67.6, 1.8, "#5d626a", "r", 700)
-    # glossy black bezel around the upper screen
-    o += R(23.5, 9.7, 113, 70.9, "#0a0b0d", 'rx="1.8" stroke="#000" stroke-width=".35"') + R(23.5, 9.7, 113, 70.9, "url(#n3G)", 'rx="1.8"') + R(23.9, 10.1, 112.2, 70.1, "none", 'rx="1.5" stroke="#fff" stroke-width=".16" opacity=".12"')
-    o += R(UP[0] - .3, UP[1] - .3, UP[2] + .6, UP[3] + .6, "#000")
-    # lower half, hinge barrel between the two ears
+    # plate round the upper screen, then the glass with its black border
+    o += panel("M25.3 9.7H134.7Q136.5 9.7 136.5 11.5V80.2H23.5V11.5Q23.5 9.7 25.3 9.7Z", "#5a5f67")
+    o += R(UP[0] - .9, UP[1] - .9, UP[2] + 1.8, UP[3] + 1.8, "#050506", 'rx=".5"') + R(UP[0] - .9, UP[1] - .9, UP[2] + 1.8, UP[3] + 1.8, "url(#n3G)", 'rx=".5"')
+    # lower half, then the hinge barrel across the whole width: two knuckles of the lid, the long one of the base
     o += P(lo, "url(#n3L)") + P(lo, "url(#n3F)") + P(lo, "url(#n3S)", 'opacity=".7"') + P(lo, "none", f'stroke="{rim}" stroke-width=".32"')
-    o += R(15.8, 81.2, 128.6, 10.8, "url(#n3H)") + R(15.8, 81.2, 128.6, 10.8, "none", 'stroke="#050506" stroke-width=".25"') + R(16.5, 83.5, 127.2, .3, "#fff", 'opacity=".16"') + R(15.8, 81.2, 128.6, .5, "#000", 'opacity=".6"')
-    o += R(0, 91.6, 160, .45, "#060607") + R(15.5, 81, .5, 11, "#060607") + R(144.2, 81, .5, 11, "#060607")
-    o += f'<rect x="151.7" y="83.75" width="1.8" height="1.1" rx=".4" fill="#141518" stroke="#3b3f45" stroke-width=".15"/><rect x="151.7" y="83.75" width="1.8" height="1.1" rx=".4" fill="#46b6ff" class="n3N"/>'
-    # raised glossy frame round the touch screen, running out to the front edge
-    o += P("M32.7 94.2Q32.7 92.8 34.1 92.8H125.9Q127.3 92.8 127.3 94.2V172.6H32.7Z", "#0b0c0e", 'stroke="#3a3e44" stroke-width=".3"') + P("M32.7 94.2Q32.7 92.8 34.1 92.8H125.9Q127.3 92.8 127.3 94.2V172.6H32.7Z", "url(#n3G)", 'opacity=".8"')
-    o += R(LO[0] - .3, LO[1] - .3, LO[2] + .6, LO[3] + .6, "#000")
+    for a, b, rr in ((0, 15.6, 3), (15.9, 144.5, .6), (144.8, 160, 3)):
+        l = rr if a == 0 else .6; r_ = rr if b == 160 else .6
+        d = f"M{a + l} 80.2H{b - r_}Q{b} 80.2 {b} {80.2 + r_}V{91.6 - r_}Q{b} 91.6 {b - r_} 91.6H{a + l}Q{a} 91.6 {a} {91.6 - l}V{80.2 + l}Q{a} 80.2 {a + l} 80.2Z"
+        o += P(d, "url(#n3H)", f'stroke="{rim if a in (0, 144.8) else "#050506"}" stroke-width=".25"') + R(a + 1, 82.6, b - a - 2, .3, "#fff", 'opacity=".16"')
+    o += R(0, 80, 160, .35, "#000", 'opacity=".7"')
+    o += f'<rect x="151.3" y="85.75" width="1.8" height="1.1" rx=".4" fill="#141518" stroke="#3b3f45" stroke-width=".15"/><rect x="151.3" y="85.75" width="1.8" height="1.1" rx=".4" fill="#46b6ff" class="n3N"/>'
+    # raised plate round the touch screen, running out to the front edge
+    o += panel("M34.1 92.8H125.9Q127.3 92.8 127.3 94.2V172.6H32.7V94.2Q32.7 92.8 34.1 92.8Z", "#5a5f67")
+    o += R(LO[0] - .9, LO[1] - .9, LO[2] + 1.8, LO[3] + 1.8, "#050506", 'rx=".5"') + R(LO[0] - .9, LO[1] - .9, LO[2] + 1.8, LO[3] + 1.8, "url(#n3G)", 'rx=".5"')
     o += R(74.65, 165.05, 10.7, 5.1, "#17181b", 'rx="2.5" stroke="#3d4147" stroke-width=".25"') + P("M78.6 168.6V167.2L80 166L81.4 167.2V168.6H80.5V167.8H79.5V168.6Z", "#9aa0a8")
     o += '<circle cx="118.1" cy="167.6" r=".45" fill="#000"/>' + tm("MIC", 118.1, 166.4, 1.4, "#5d626a", "m", 700)
     # power, charge and wireless lamps along the front edge
-    for x, c in ((130, "#46b6ff"), (136, "#2a1d17"), (142, "#ffbf3a")):
-        o += R(x, 171.5, 2.4, .7, c, 'rx=".3"') + (R(x - .8, 171.1, 4, 1.5, c, 'rx=".7" opacity=".25"') if c != "#2a1d17" else "")
+    for x, c in ((126.5, "#46b6ff"), (134.5, "#2a1d17"), (142.3, "#ffbf3a")):
+        o += R(x - 1.2, 171.5, 2.4, .7, c, 'rx=".3"') + (R(x - 2, 171.1, 4, 1.5, c, 'rx=".7" opacity=".25"') if c != "#2a1d17" else "")
     # slide pad and D-pad
-    o += '<circle cx="16.8" cy="109.2" r="11.1" fill="#0c0d0f"/><circle cx="16.8" cy="108.9" r="11.1" fill="none" stroke="#3d4147" stroke-width=".3"/><circle cx="16.8" cy="108.9" r="9.6" fill="#121316" stroke="#000" stroke-width=".3"/>'
-    cap = '<circle cx="16.8" cy="109.4" r="7.2" fill="#000" opacity=".7"/><circle cx="16.8" cy="108.9" r="7" fill="url(#n3K)" stroke="#060607" stroke-width=".25"/>' + "".join(f'<circle cx="16.8" cy="108.9" r="{r}" fill="none" stroke="#000" stroke-width=".2" opacity=".35"/>' for r in (2.4, 4.2, 5.8))
+    o += '<circle cx="16.8" cy="109.2" r="11.1" fill="#0c0d0f"/><circle cx="16.8" cy="108.9" r="11.1" fill="none" stroke="#3d4147" stroke-width=".3"/><circle cx="16.8" cy="108.9" r="9.6" fill="#121316" stroke="#000" stroke-width=".3"/><circle cx="16.8" cy="109.4" r="7.2" fill="#000" opacity=".7"/>'
+    cap = '<circle cx="16.8" cy="108.9" r="7" fill="url(#n3K)" stroke="#060607" stroke-width=".25"/><circle cx="16.8" cy="108.9" r="5.6" fill="url(#n3C)" opacity=".25"/>'
     o += f'<g class="n3P">{cap}{P("M11.4 105.6A6.2 6.2 0 0 1 19.6 103.3", "none", "stroke=\"#fff\" stroke-width=\".35\" opacity=\".25\" stroke-linecap=\"round\"")}</g>'
     dp = "M13.4 124.7H20.2V131.1H26.6V137.9H20.2V144.3H13.4V137.9H7V131.1H13.4Z"
-    o += P(dp, "#000", 'transform="translate(0 .45)" opacity=".7"') + P(dp, "url(#n3K)", 'stroke="#060607" stroke-width=".25" stroke-linejoin="round"') + f'<circle cx="16.8" cy="134.5" r="1.6" fill="#000" opacity=".3"/>'
+    o += P(dp, "#000", 'transform="translate(0 .45)" opacity=".7"') + P(dp, "url(#n3K)", 'stroke="#060607" stroke-width=".25" stroke-linejoin="round"')
     o += P("M16.8 126.4v2.6M16.8 140v2.6M8.7 134.5h2.6M22.3 134.5h2.6", "none", 'stroke="#8d939b" stroke-width=".35" opacity=".8"')
     # C-stick, ABXY, START / SELECT
     o += '<circle cx="134.9" cy="100.2" r="3.4" fill="#08090a" stroke="#3d4147" stroke-width=".25"/>' + btn(134.9, 100.2, 2.6, fill="url(#n3C)")
-    for k, (l, dx, dy, c) in enumerate((("X", 0, -8.3, "#4e8cff"), ("Y", -8.6, 0, "#35b858"), ("A", 8.6, 0, "#ff4a4a"), ("B", 0, 8.1, "#f2c230"))):
-        o += f'<g class="n3{l}">{btn(143.5 + dx, 117.9 + dy, 4, l, c)}</g>'
+    for l, dx, dy, c in (("X", 0, -8.3, "#4e8cff"), ("Y", -8.6, 0, "#35b858"), ("A", 8.6, 0, "#ff4a4a"), ("B", 0, 8.1, "#f2c230")):
+        o += btn(143.5 + dx, 117.9 + dy, 4, l, c, cls=f"n3{l}")
     for y, l in ((144, "START"), (153.9, "SELECT")): o += btn(134.9, y, 2.5) + tm(l, 138, y + 1, 2.2, "#666b73", w=700)
     return o
 
@@ -192,7 +202,7 @@ def frame_(x, y, w, h, title=None, tw=150):
 
 
 def ground():
-    return R(0, 0, 640, 480, "#120d0c") + '<pattern id="n3T" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16L16 0" stroke="#2a201c" stroke-width="2"/></pattern>' + R(0, 0, 640, 480, "url(#n3T)")
+    return R(0, 0, 640, 480, "#120d0c") + R(0, 0, 640, 480, "url(#n3T)")
 
 
 def s_save(D):
@@ -220,7 +230,7 @@ def s_quest(D):
     """quest check, the page the game keeps on the touch screen before you set out"""
     op = D["opening"]; o = ground() + frame_(16, 16, 608, 448, "クエスト確認", 196)
     o += T("1 / 1", 590, 46, 24, CREAM, "r", 700)
-    rows = [("メインターゲット", None), (op["monster"] + "の狩猟", "v"), ("依頼主", op["client"]), ("報酬金", f"{D['now']}z"), ("契約金", "0z"), ("制限時間", "50分")]
+    rows = [("メインターゲット", None), (op["monster"] + "の討伐", "v"), ("依頼主", op["client"]), ("報酬金", f"{D['now']}z"), ("契約金", "0z"), ("制限時間", "50分")]
     y = 98
     for a, b in rows:
         if b is None: o += T(a, 36, y, 24, BLUE, w=800)
@@ -250,10 +260,10 @@ def hmap(D):
 
 
 def hteam(D):
-    t = D["team"][:5]; n = len(t); h = (276 - 6 * (n - 1)) / n; o = frame_(400, 8, 232, 316, "オトモ", 100)
+    t = D["team"][:5]; n = len(t); h = (264 - 6 * (n - 1)) / n; o = frame_(400, 8, 232, 316, "オトモ", 100)
     for k, m in enumerate(t):
         y = 50 + k * (h + 6)
-        o += R(410, y, 212, h, "#1d1412", 'rx="4"') + icon(m["name"], 418, y + h / 2 - 15, 2.9) + T(m["name"], 462, y + h / 2 - 1, 22, INK, w=760, maxw=108) + T(f"Lv{m['lv']}", 612, y + h / 2 - 1, 18, CREAM, "r", 700)
+        o += R(410, y, 212, h, "#1d1412", 'rx="4"') + icon(m["name"], 418, y + h / 2 - 15, 2.9) + T(m["name"], 462, y + h / 2 - 1, 22, INK, w=760, maxw=108) + T(f"Lv{m['lv']}", 612, y + h / 2 - 1, 22, CREAM, "r", 700)
         o += R(462, y + h / 2 + 7, 150, 9, "#080605") + R(463.5, y + h / 2 + 8.5, 147, 6, "#4cd236", f'class="n3h{k}"') + R(410, y, 212, h, "none", f'rx="4" stroke="#ffe24a" stroke-width="4" class="n3o{k}"')
     return o
 
@@ -283,7 +293,7 @@ def harts():
 
 def s_clear(D):
     op = D["opening"]; o = ground() + frame_(16, 16, 608, 448, "クエストクリア", 220)
-    o += T("メインターゲット", 40, 100, 24, BLUE, w=800) + T(op["monster"] + "の狩猟", 56, 146, 28, INK, w=740, maxw=440) + R(500, 112, 40, 40, "#1d1412", 'stroke="#e8c25c" stroke-width="2.4"') + P("M506 132l10 10l20 -24", "none", 'stroke="#4cd236" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"')
+    o += T("メインターゲット", 40, 100, 24, BLUE, w=800) + T(op["monster"] + "の討伐", 56, 146, 28, INK, w=740, maxw=440) + R(500, 112, 40, 40, "#1d1412", 'stroke="#e8c25c" stroke-width="2.4"') + P("M506 132l10 10l20 -24", "none", 'stroke="#4cd236" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"')
     o += R(28, 166, 584, 1.6, "#5a3a2a") + T("依頼主", 40, 210, 24, BLUE, w=800) + T(op["client"], 600, 210, 26, INK, "r", 720, maxw=360) + R(28, 222, 584, 1.6, "#5a3a2a")
     o += T("報酬金", 40, 266, 24, BLUE, w=800) + T(f"{D['now']}z", 600, 266, 28, "#ffe14a", "r", 760, maxw=300) + R(28, 278, 584, 1.6, "#5a3a2a")
     t = D["team"][:5]; w = 560 / len(t)
@@ -302,7 +312,7 @@ def s_record(D):
     for i, l in enumerate("日月火水木金土"): o += T(l, 66 + i * 84, 84, 22, "#ff8a7a" if i == 0 else BLUE if i == 6 else CREAM, "m", 800)
     for d in range(last):
         q = first + dt.timedelta(days=d); c = cal.get(q.isoformat(), 0); i = lead + d; x, y = 28 + i % 7 * 84, 96 + i // 7 * ch
-        o += R(x, y, 80, ch - 4, "#1d1412", 'rx="3"') + T(str(d + 1), x + 6, y + 20, 17, "#a89880", w=700)
+        o += R(x, y, 80, ch - 4, "#1d1412", 'rx="3"') + T(str(d + 1), x + 5, y + 23, 22, "#b8a88e", w=700)
         p = items.pick(c)
         if p: o += iuse(*p, x + 76 - min(44, ch - 18), y + (ch - 4 - min(44, ch - 18)) / 2, min(44, ch - 18))
         if q == day: o += R(x - 2, y - 2, 84, ch, "none", 'rx="4" stroke="#ffe14a" stroke-width="4" class="n3g"')
@@ -324,6 +334,8 @@ def screen_lo(D, c):
         css += kf(f"n3o{k}", [(0, "opacity:0"), (t(at - .02), "opacity:0"), (t(at + .06), "opacity:1"), (t(at + 1.12), "opacity:1"), (t(at + 1.2), "opacity:0")]) + f".n3o{k}{{opacity:0}}"
         css += kf(f"n3d{k}", [(0, "transform:none"), (t(at + .1), "transform:none"), (t(at + .42), f"transform:translate({300 - 228 - k * 22}px,{226 - 272 + (k % 2) * 16 + 14}px)"), (t(at + .7), f"transform:translate({300 - 228 - k * 22}px,{226 - 272 + (k % 2) * 16 + 14}px)"), (t(at + .95), "transform:none")])
     F = hunt.FINISH
+    css += "".join(kf(f"n3h{k}", [(0, "transform:none"), (t(1.1), "transform:none"), (t(1.3), f"transform:scaleX({.78 + k * .05:.2f})"), (t(hunt.LENGTH), f"transform:scaleX({.78 + k * .05:.2f})"), (t(hunt.LENGTH + .1), "transform:none")]) for k in range(len(D["team"][:5])))
+    css += "[class^=n3h]{transform-box:fill-box;transform-origin:0 0}"
     css += kf("n3u", [(0, "transform:none"), (t(F + .05), "transform:none"), (t(F + .3), "transform:translate(46px,-2px)"), (t(F + 1.2), "transform:translate(46px,-2px)"), (t(F + 1.6), "transform:none")])
     css += kf("n3m", [(0, "opacity:1"), (t(F + 1.1), "opacity:1"), (t(F + 1.6), "opacity:0"), (c["stamp"] + .4, "opacity:0"), (c["stamp"] + .41, "opacity:1")])
     css += kf("n3a", [(0, "transform:scaleX(.08)"), (t(.2), "transform:scaleX(.08)"), (t(F - .3), "transform:none"), (t(F + .1), "transform:none"), (t(F + .4), "transform:scaleX(0)"), (t(hunt.LENGTH), "transform:scaleX(.12)")]) + ".n3a{transform-box:fill-box;transform-origin:0 0}"
@@ -335,19 +347,20 @@ def screen_lo(D, c):
 
 def body_css(c):
     H = opening.HUNT; F = H + hunt.FINISH
-    css = press("n3A", [2.95, c["go"] - .25, F - .12, c["end"] - .2])
-    css += kf("n3P", [(0, "transform:none"), (F - .15, "transform:none"), (F - .05, "transform:translate(.9px,-1.1px)"), (F + .35, "transform:translate(.9px,-1.1px)"), (F + .5, "transform:none")])
+    # A on the menus, X+A for the hunter art, the slide pad as the hunter steps in and leaps
+    css = press("n3A", [2.95, c["go"] - .25, F - .12, c["end"] - .2]) + press("n3X", [F - .12])
+    css += kf("n3P", [(0, "transform:none"), (H + .2, "transform:none"), (H + .3, "transform:translate(.7px,-.8px)"), (H + .9, "transform:translate(.7px,-.8px)"), (H + 1, "transform:none"), (F - .15, "transform:none"), (F - .05, "transform:translate(.9px,-1.1px)"), (F + .35, "transform:translate(.9px,-1.1px)"), (F + .5, "transform:none")])
     blink = [(0, "opacity:0"), (c["rec"] + 2.1, "opacity:0")] + [(c["rec"] + 2.2 + k * .8 + e, f"opacity:{v}") for k in range(4) for e, v in ((0, 0), (.2, 1), (.5, 1), (.7, 0))]
     return css + kf("n3N", blink) + ".n3N{opacity:0}"
 
 
 # ---- putting it together ---------------------------------------------------
-FRAMES = {False: (-24, -12, 1328, 1405), True: (176, 16, 928, 1292)}  # whole console on PCs, the two screens on phones
+FRAMES = {False: (-24, -12, 1328, 1405), True: (166, 16, 948, 1292)}  # whole console on PCs, the two screens on phones
 
 
-def handheld(D, zoom=1.38, phone=False):
+def handheld(D, phone=False):
     GLYPHS.clear(); FIGS.clear(); NEED.clear()
-    mv = opening.opening(D, zoom); c = cues(mv)
+    mv = opening.opening(D, 1.38 if phone else 1.15); c = cues(mv)  # the quest sheet enlarged to suit the smaller screen
     head = mv[:mv.index(">") + 1]; label = re.search(r'aria-label=("[^"]*")', head).group(1)
     X, Y, W, Hh = UP[0] * U, UP[1] * U, UP[2] * U, UP[3] * U; mh = W * 9 / 16
     movie = f'<svg x="{X:g}" y="{Y + (Hh - mh) / 2:.2f}" width="{W:g}" height="{mh:.2f}" viewBox="0 0 1280 720">' + mv[len(head):]
