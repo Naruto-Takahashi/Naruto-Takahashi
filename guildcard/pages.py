@@ -70,25 +70,32 @@ def p5(D):
     return o+P('M627 614l11 7l11-7M627 619l11 7l11-7','none','stroke="#f8ee4a" stroke-width="2.6"')+'</svg>'
 EM={'貢献':['....11....','...1111...','..11..11..','.11.11.11.','11.1111.11','11.1111.11','.11.11.11.','..11..11..','...1111...','....11....'],'連続':['....1.....','...11.....','...111....','..1111.1..','.11111.11.','.1111.1111','11111.1111','111.11.111','.11.11.11.','..11..11..'],'執筆':['........11','.......111','......111.','.....111..','....111...','...111....','..111.....','.111......','.11.......','1..1111111'],'作品':['.11111111.','11......11','1.1111.1.1','1.1....1.1','1.1111.1.1','1......1.1','1.1111.1.1','1......1.1','11......11','.11111111.'],'言語':['..1....1..','.11....11.','11..11..11','1...11...1','1..11....1','1...11...1','1...11...1','11..11..11','.11....11.','..1....1..'],'提案':['.11....11.','.11...1111','.11....11.','.11....11.','.11...11..','.11111....','.111......','.11.......','.11.......','.11.......']}
 MC=[('#fcae22','#a9b40a','#e9e24a','#231a08'),('#1cc9b4','#1fcfb0','#8df5dc','#f4fffc'),('#6b7072','#aaa39d','#ddd6d0','#f4f4f4'),('#1486b8','#3fb4e6','#a9e6ff','#f0fbff'),('#0a0a55','#1e25b8','#5b66e8','#eef0ff'),('#cf0a12','#b3160f','#ee5a3a','#fff0ee')]
-def medal(x,y,b,c,pc):
-    # five pieces: the ring cut at its four corners, clockwise from the top, then the centre; one for every 20%
-    a,i,g=66,41,1.8;q=[(0,-1),(1,0),(0,1),(-1,0)];on=pc//20;o=''
-    ps=[[(x+u[0]*a,y+u[1]*a),(x+v[0]*a,y+v[1]*a),(x+v[0]*i,y+v[1]*i),(x+u[0]*i,y+u[1]*i)] for u,v in zip(q,q[1:]+q[:1])]+[[(x+u[0]*(i-3),y+u[1]*(i-3)) for u in q]]
-    for k,p in enumerate(ps):
-        lit=k<on;o+=poly(p,(mix(b,c,.34) if k in(0,3,4) else b) if lit else '#464239' if k in(0,3) else '#3a362f',f'stroke="{mix(b,"#000000",.66) if lit else "#1f1c18"}" stroke-width="{g*1.5}" stroke-linejoin="round"')
-        if k==on:o+=poly(p,b,'class="next"')
-    if on==5:o+=P(f'M{x} {y-60}L{x+60} {y}L{x} {y+60}L{x-60} {y}Z','none',f'stroke="{mix(c,"#ffffff",.5)}" stroke-width="2"')
-    return o
+def medal(x,y,b,c,pc,art):
+    # one engraved picture under five covers: four sides of the ring clockwise from the upper left, then the centre. 20% lifts one
+    a,i,u=66,33,2;on=min(5,pc//20);n=a//u;d=''
+    def piece(p,q):return 4 if abs(p)+abs(q)<=i else 0 if p<0 and q<0 else 1 if q<0 else 2 if p>=0 else 3
+    for r in range(-n,n):
+        run=None
+        for t in range(-n,n+1):
+            p,q=(t+.5)*u,(r+.5)*u;hit=t<n and abs(p)+abs(q)<=a and piece(p,q)<on
+            if hit and run is None:run=t
+            if not hit and run is not None:d+=f'M{x+run*u:g} {y+r*u}h{(t-run)*u}v{u}h{-(t-run)*u}z';run=None
+    dia=lambda r_:f'M{x} {y-r_}L{x+r_} {y}L{x} {y+r_}L{x-r_} {y}Z';k=f'md{int(x)}{int(y)}'
+    o=P(dia(a),'#2f2925')+P(f'M{x-a} {y}L{x} {y-a}L{x+a} {y}','none','stroke="#15110f" stroke-width="3"')
+    if not on:return o
+    ink=mix(b,'#000000',.62)
+    o+=f'<clipPath id="{k}"><path d="{d}"/></clipPath><g clip-path="url(#{k})">'+P(dia(a+2),b)+P(f'M{x} {y-a}L{x+a} {y}L{x-a} {y}Z',c,'opacity=".3"')+P(dia(a-1.5),'none',f'stroke="{mix(c,"#ffffff",.35)}" stroke-width="3" stroke-dasharray="2.8 2.8"')+P(dia(56),'none',f'stroke="{ink}" stroke-width="2.4"')
+    for s_ in(-1,1):o+=P(f'M{x-6} {y+s_*44}h12M{x} {y+s_*38}v12','none',f'stroke="{ink}" stroke-width="3"')
+    return o+art(ink)+'</g>'
 
 def p6(D):
-    o=brown(head('勲章','勲章',6))+'<style>.next{opacity:.08;animation:nx 2.4s ease-in-out infinite}@keyframes nx{50%{opacity:.5}}@media(prefers-reduced-motion:reduce){.next{animation:none}}</style>'
+    o=brown(head('勲章','勲章',6))
     for k,(n,pc) in enumerate(D['medals'][:6]):
         x=427+(k%3)*250.5;y=231+(k//3)*177;a,b,c,f=MC[k];l=x-161
         o+=band(l,y-35,130,66,a,4,2.6,6)+R(l+6,y-35,1.6,66,'#fff','opacity=".8"')+T('達成度',l+13,y-11,22.6,f,w=740)+T(f'{pc}%',l+13,y+22,24.6,f,w=700)
         dm=lambda r_:f'M{x} {y-r_}L{x+r_} {y}L{x} {y+r_}L{x-r_} {y}Z'
         if k==0:o+=P(dm(88),'#fcae22')
-        o+=f'<g filter="url(#sh)">'+P(dm(80),'#3a3733')+'</g>'+P(dm(73),'none','stroke="#6a645c" stroke-width="2"')+medal(x,y,b,c,pc)
-        o+=grid(EM[n],x-18,y-18,3.6,lambda v,i,j:mix(b,'#000000',.68) if pc>99 else mix(b,'#3a362f',.45),outline=None)
+        o+=f'<g filter="url(#sh)">'+P(dm(80),'#3a3733')+'</g>'+P(dm(73),'none','stroke="#6a645c" stroke-width="2"')+medal(x,y,b,c,pc,lambda ink:grid(EM[n],x-30,y-30,6,lambda v,i,j:ink,outline=None))
         o+=T(n,x,y-62,25,'#2a1d10','m',820,1,extra='stroke="#2a1d10" stroke-width="5" stroke-linejoin="round"')+T(n,x,y-62,25,'#fbf3dc','m',820,1)
     o+=R(311,498,652,124,CREAM,'rx="3" stroke="#3d3222" stroke-width="2.2" filter="url(#in)"')
     for x in(319,955):

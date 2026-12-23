@@ -1,7 +1,7 @@
 """The hunt: four companions and the hunter bring down a giant bug. Times are seconds after the scene starts."""
 from figures import *
 
-LOOP = 36  # the whole movie
+LOOP = 43  # the whole movie
 LENGTH = 10.2
 BEATS = (("Claude", 2.3, "Claudeの 設計斬り！"), ("Codex", 3.6, "Codexの レビュー砲！"), ("Agy", 4.9, "Agyの 反重力！"), ("Muse", 6.2, "Museの 段取り波！"))
 FINISH = 7.5

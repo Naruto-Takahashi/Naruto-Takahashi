@@ -183,19 +183,61 @@ def border():
     return o + f'<g transform="translate(0 720) scale(1 -1)">{o}</g>'
 
 
+def back():
+    """dark stone behind the record sheet, with the clear stamp worn into it"""
+    rnd = random.Random(8); o = R(0, 0, 1280, 720, "#0b1013"); y = 0
+    while y < 720:
+        h = rnd.choice((62, 76, 90)); x = -rnd.randint(0, 120)
+        while x < 1280:
+            w = rnd.choice((130, 170, 220)); o += R(x + 2, y + 2, w - 4, h - 4, rnd.choice(("#1b2429", "#202a2f", "#182024", "#232d30")), 'rx="4"') + R(x + 5, y + 3, w - 12, 2, "#36444a", 'opacity=".5"'); x += w
+        y += h
+    o += '<g transform="translate(640 366) rotate(-7) scale(.86)" opacity=".5"><use href="#stp"/></g>' + R(0, 0, 1280, 720, "#070b0d", 'opacity=".28"')
+    return o + band(-10, 0, 590, 56, "#c40d0a", 4, 6, 8) + R(0, 49, 566, 2.6, "#f0a020") + R(0, 4, 566, 2.6, "#f0a020") + T("更新情報", 22, 40, 31, "#fff", w=720, ls=1)
+
+
+def foot(N, E):
+    o = R(56, 654, 1168, 2.6, "#c9cfcf") + curl(22, 640, "#e8ecec", 1, 1, 4) + curl(1258, 640, "#e8ecec", -1, 1, 4) + T("残り時間", 60, 697, 29, "#f4f6f6", w=700)
+    n = int(E - N)
+    o += "".join(f'<g class="ck{k}">{T(str(n - k), 316, 697, 30, "#f4f6f6", "m", 700)}</g>' for k in range(n))
+    return o + '<circle cx="1112" cy="687" r="15" fill="none" stroke="#e8ecec" stroke-width="3"/>' + T("A", 1112, 695, 21, "#f4f6f6", "m", 800) + T("終了", 1142, 697, 29, "#f4f6f6", w=700)
+
+
+def result(D, N, E):
+    """the busiest day of the year, set against the record it broke"""
+    import items
+    r = D["record"]; n = int(E - N); vis = lambda on: f"visibility:{'visible' if on else 'hidden'}"
+    css = kf("actR", [(0, "opacity:0;" + vis(0)), (N - .01, "opacity:0;" + vis(0)), (N, "opacity:0;" + vis(1)), (N + .35, "opacity:1;" + vis(1)), (E, "opacity:1;" + vis(1)), (E + .4, "opacity:0;" + vis(1)), (E + .41, "opacity:0;" + vis(0))]) + ".actR{opacity:0;visibility:hidden}"
+    for k in range(n): css += kf(f"ck{k}", [(0, "opacity:0")] + ([(N + k - .01, "opacity:0")]) + [(N + k, "opacity:1"), (N + k + .99, "opacity:1"), (N + k + 1, "opacity:0" if k < n - 1 else "opacity:1")]) + f".ck{k}{{opacity:0}}"
+    slide = lambda c, at, frm: kf(c, [(0, f"opacity:0;transform:{frm}"), (N + at, f"opacity:0;transform:{frm}"), (N + at + .25, "opacity:1;transform:none")])
+    css += slide("rA", .5, "translateX(-40px)") + slide("rB", 1.3, "translateY(-26px)") + slide("rC", 1.7, "scale(1.5)") + slide("rD", 2.2, "scale(2.4)") + ".rA,.rB,.rC,.rD{transform-box:fill-box;transform-origin:50% 50%}@keyframes dn{50%{transform:translateY(7px)}}.dn{animation:dn .8s ease-in-out infinite}"
+    kind, col = items.pick(r["count"]) or (0, items.ITEMS[0][2][0])
+    sh = lambda t, x, y, s, a="l", w=720, f="#fff": T(t, x + 2, y + 3, s, "#000", a, w, 1) + T(t, x, y, s, f, a, w, 1)
+    o = "<defs>" + items.symbol(kind) + "</defs>" + sh("狩人生活記録", 640, 166, 33, "m") + sh("1日の最多貢献", 640, 276, 44, "m", 820)
+    o += R(574, 316, 132, 132, "#4c4842", 'rx="8" stroke="#2a2724" stroke-width="4"') + items.use(kind, col, 588, 330, 104)
+    o += f'<g class="rA">{sh("これまで", 424, 506, 33)}{sh(str(r["prev"]) + "回", 880, 506, 34, "r")}</g>'
+    o += '<g class="rB"><g class="dn">' + poly([(598, 532), (682, 532), (640, 580)], "#f0561c") + poly([(616, 541), (664, 541), (640, 568)], "none", 'stroke="#2a0d04" stroke-width="4"') + "</g></g>"
+    crown = grid([".....11.....", ".1...11...1.", "11..1111..11", ".1.114411.1.", ".1111331111.", ".1141331411.", ".1111111111.", "..22222222..", "..23222232.."], 372, 598, 3.2, lambda v, i, j: {"1": "#f9cf1c", "2": "#c98a06", "3": "#e0301e", "4": "#fff3a0"}[v])
+    o += f'<g class="rC">{crown}{sh(f"{int(r['day'][5:7])}月{int(r['day'][8:])}日", 424, 626, 33)}{sh(str(r["count"]) + "回", 880, 626, 37, "r", 820, "#ffe14a")}</g>'
+    rib = band(-142, -30, 284, 60, "#e02312", 4, 7, 12) + R(-126, -25, 252, 2.4, "#ff8a5a") + R(-126, 23, 252, 2.4, "#ff8a5a") + T("記録更新", 0, 15, 41, "#5a0a04", "m", 900, 4, extra='stroke="#5a0a04" stroke-width="7" stroke-linejoin="round"') + T("記録更新", 0, 15, 41, "#ffe32e", "m", 900, 4)
+    return css, o + f'<g transform="translate(932 136) rotate(20)"><g class="rD">{rib}</g></g>'
+
+
 def opening(D, zoom=1):
     s = save(D); a = s.index("<defs>") + 6; b = s.index("</defs>"); defs, body = s[a:b], s[b + 7:-6]
     op = D["opening"]
     vis = lambda on: f"visibility:{'visible' if on else 'hidden'}"
-    E = 33.0  # fade back to the save screen
+    E = 40.0  # fade back to the save screen
+    N = 32.6  # the record sheet takes over from the stamp
     S = HUNT + hunt.LENGTH + .2  # the stamp lands
     css = kf("actA", [(0, "opacity:1;" + vis(1)), (4.2, "opacity:1;" + vis(1)), (4.6, "opacity:0;" + vis(1)), (4.61, "opacity:0;" + vis(0)), (E + .4, "opacity:0;" + vis(0)), (E + .41, "opacity:0;" + vis(1)), (E + 1, "opacity:1;" + vis(1)), (LOOP, "opacity:1;" + vis(1))])
     css += kf("actB", [(0, "opacity:0;" + vis(0)), (4.6, "opacity:0;" + vis(0)), (4.61, "opacity:0;" + vis(1)), (5.1, "opacity:1;" + vis(1)), (E - .1, "opacity:1;" + vis(1)), (E + .4, "opacity:0;" + vis(1)), (E + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
     css += kf("actC", [(0, "opacity:0;transform:scaleY(.1)"), (7.4, "opacity:0;transform:scaleY(.1)"), (7.65, "opacity:1;transform:scaleY(1.03)"), (7.75, "opacity:1;transform:none"), (16.9, "opacity:1;transform:none"), (17.2, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
     css += kf("actL", [(0, vis(1)), (HUNT + .3, vis(1)), (HUNT + .31, vis(0)), (E + .42, vis(0)), (E + .43, vis(1)), (LOOP, vis(1))])
     css += kf("actH", [(0, "opacity:0;" + vis(0)), (HUNT - .01, "opacity:0;" + vis(0)), (HUNT, "opacity:0;" + vis(1)), (HUNT + .3, "opacity:1;" + vis(1)), (E + .4, "opacity:1;" + vis(1)), (E + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
-    css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (S, "opacity:0;transform:scale(2.1)"), (S + .18, "opacity:.94;transform:scale(.95)"), (S + .28, "opacity:.94;transform:scale(1.025)"), (S + .4, "opacity:.94;transform:none"), (E, "opacity:.94;transform:none"), (E + .4, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
-    css += kf("actE", [(0, "opacity:0"), (S + .5, "opacity:0"), (S + .7, "opacity:1"), (E, "opacity:1"), (E + .4, "opacity:0"), (LOOP, "opacity:0")])
+    css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (S, "opacity:0;transform:scale(2.1)"), (S + .18, "opacity:.94;transform:scale(.95)"), (S + .28, "opacity:.94;transform:scale(1.025)"), (S + .4, "opacity:.94;transform:none"), (N, "opacity:.94;transform:none"), (N + .3, "opacity:0;transform:none")])
+    css += kf("actE", [(0, "opacity:0"), (S + .5, "opacity:0"), (S + .7, "opacity:1"), (N, "opacity:1"), (N + .3, "opacity:0")])
+    rcss, sheet2 = result(D, N, E)
+    css += rcss
     css += kf("actF", [(0, "opacity:0")] + [(3 + k * .14 + e, f"opacity:{v}") for k in range(8) for e, v in ((0, .75 * (k % 2)), (.13, .75 * (k % 2)))] + [(4.25, "opacity:0"), (LOOP, "opacity:0")])
     hcss, battle = hunt.scene_hunt(D, kf, HUNT)
     css += hcss + ".actH{visibility:hidden}"
@@ -205,4 +247,4 @@ def opening(D, zoom=1):
     win = R(300, 634, 680, 62, "#0b1512", 'opacity=".9"') + R(300, 634, 680, 62, "none", 'stroke="#2f7a52" stroke-width="2.6"') + "".join(curl(x, y, "#58b884", p, q, 2) for x, p in ((302, 1), (978, -1)) for y, q in ((636, 1), (694, -1))) + T(op["clear"], 640, 674, 25, "#f6f6f2", "m", 740, maxw=640)
     o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label=' + quoteattr(op["title"] + "。" + "".join(op["text"])) + f"><defs>{defs}</defs><style>{css}</style>" + R(0, 0, 1280, 720, "#000")
     o += f'<g class="actA">{body}' + R(54, 146, 564, 98, "#fffbe0", 'rx="10" class="actF"') + "</g>"
-    return o + f'<g class="actB"><g class="actL">{loading()}</g><g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actH">{battle}{R(0, 0, 1280, 720, "url(#weave)")}</g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD">{stamp()}</g></g><g class="actE">{win}</g></g></svg>'
+    return o + f'<g class="actB"><g class="actL">{loading()}</g><g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actH">{battle}{R(0, 0, 1280, 720, "url(#weave)")}</g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD"><g id="stp">{stamp()}</g></g></g><g class="actE">{win}</g><g class="actR">{back()}<g transform="{"translate(640 74) scale(1.12) translate(-640 -140)" if zoom > 1 else "translate(0 0)"}">{sheet2}</g>{foot(N, E)}</g></g></svg>'

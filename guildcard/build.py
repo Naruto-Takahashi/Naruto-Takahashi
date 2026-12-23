@@ -130,6 +130,8 @@ def diary(raw: dict) -> list[dict]:
 
 def view(cfg: dict, raw: dict) -> dict:
     counts = [c for _, c in raw["days"]]
+    top = max(counts); at = counts.index(top)
+    record = dict(day=raw["days"][at][0], count=top, prev=max(counts[:at], default=0))
     best = run = 0
     for c in counts:
         run = run + 1 if c else 0
@@ -178,7 +180,7 @@ def view(cfg: dict, raw: dict) -> dict:
         gauge="貢献度", now=raw["total"], goal=cfg["goal"], days=active, nworks=len(works), team=team, opening=cfg["opening"],
         greet=cfg["greet"], charts=charts,
         works=[(r["name"], md(r["created"]), md(r["pushed"]), r["commits"]) for r in sorted(works, key=lambda r: (-r["commits"], r["name"]))],
-        diary=diary(raw), medals=medals, mcount=got, mrate=got * 100 // sum(len(t) for t in cfg["medals"].values()))
+        diary=diary(raw), medals=medals, record=record, mcount=got, mrate=got * 100 // sum(len(t) for t in cfg["medals"].values()))
 
 
 MENU = [("ギルドカード", "自己紹介と記録", ("#8fd3dc", "#3d8fa0"), 0, "card"), ("クエストカウンター", "選ぶと依頼書が開きます", ("#2f9a6c", "#175a3e"), 1, "counter"),
