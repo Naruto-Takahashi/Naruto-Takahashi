@@ -32,8 +32,8 @@ def lean(svg):
                 if c == "M" and not i: sx, sy = cx, cy
         d, last = "", ""
         for seg in out:  # a repeated command letter can go
-            if seg[0] == last and seg[0] != "z": seg = ("" if seg[1] == "-" else " ") + seg[1:]
-            elif seg[0] != "z": last = seg[0]
+            if seg[0] == last and seg[0] not in "zm": seg = ("" if seg[1] == "-" else " ") + seg[1:]
+            else: last = seg[0]
             d += seg
         return ' d="' + d + '"'
     return re.sub(r' d="([^"]*)"', one, svg)
@@ -210,7 +210,7 @@ def lower():
         arc = f"M{pt(mid - half)}A{rx} {ry} 0 0 1 {pt(mid + half)}"
         o += P(arc, "none", 'stroke="#b3a68e" stroke-width="7.4" stroke-linecap="round"') + P(arc, "none", 'stroke="#ddd2bf" stroke-width="5"') + P(arc, "none", 'stroke="#b3a68e" stroke-width="1.4" stroke-dasharray="1.6 2.2"')
     cross = lambda d: f"M{cx - 9 + d} {cy - 49 + d}H{cx + 9 - d}V{cy - 17 + d}H{cx + 22 - d}V{cy + 17 - d}H{cx + 9 - d}V{cy + 49 - d}H{cx - 9 + d}V{cy + 17 - d}H{cx - 22 + d}V{cy - 17 + d}H{cx - 9 + d}Z"
-    o += f'<g class="n3p">{P(cross(0), "#2e2119", "transform=\"translate(1.6 2.2)\"")}{P(cross(0), "#9c8a7b", "stroke=\"#2e2119\" stroke-width=\"2.6\" stroke-linejoin=\"round\"")}{P(cross(3.2), "url(#n3E)")}'
+    o += f'<g>{P(cross(0), "#2e2119", "transform=\"translate(1.6 2.2)\"")}{P(cross(0), "#9c8a7b", "stroke=\"#2e2119\" stroke-width=\"2.6\" stroke-linejoin=\"round\"")}{P(cross(3.2), "url(#n3E)")}'
     o += P(f"M{cx - 5.8} {cy - 45.8}h11.6", "none", 'stroke="#fff" stroke-width="1.2" opacity=".6"') + P(f"M{cx} {cy - 40}v9M{cx} {cy + 31}v9M{cx - 16} {cy - 3}v6M{cx + 16} {cy - 3}v6", "none", 'stroke="#5e4c40" stroke-width="1.8"') + "</g>"
     # a hunter art: its gauge in a studded black frame, the name on a navy plate, an arrow to the next
     fr = "M176 178h10l4 4h52l4 -4h10v8h-4v10h4v8h-10l-4 -4h-52l-4 4h-10v-8h4v-10h-4Z"
@@ -246,9 +246,10 @@ def flat_wall(mv):
     i = mv.find('<g filter="url(#wall)">')
     if i < 0: return mv
     j, depth = i, 0
-    for m in re.finditer(r"<g[ >]|</g>", mv[i:]):
-        depth += 1 if m.group() != "</g>" else -1
+    for m in re.finditer(r"<g(?:\s[^>]*)?>|</g>", mv[i:]):
+        depth += -1 if m.group() == "</g>" else 0 if m.group().endswith("/>") else 1
         if not depth: j = i + m.end(); break
+    else: return mv
     inner = mv[i + 23:j - 4]
     return mv[:i] + f'<g id="n3s">{inner}</g><g class="n3w"><use href="#n3s"/></g>' + mv[j:]
 
@@ -269,7 +270,7 @@ def handheld(D, phone=False):
     # a short dip to black where the loop starts over on the whole console
     css += kf("n3b", [(0, "opacity:1"), (.3, "opacity:0"), (LOOP - .4, "opacity:0"), (LOOP, "opacity:1")]) + ".n3b{opacity:0}"
     # the kick tab is tapped once while the console is in view
-    css += kf("n3f", [(0, "opacity:0"), (1.2, "opacity:0"), (1.25, "opacity:.55"), (1.6, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [1.2], .2, "translateY(1px)")
+    css += kf("n3f", [(0, "opacity:0"), (1.2, "opacity:0"), (1.25, "opacity:.55"), (1.6, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [1.2], .2, "translateY(1px)") + "@media(prefers-reduced-motion:reduce){.n3z,.n3o,.n3w,.n3b,.n3f,.n3k{animation:none}}"
     con = desk() + body() + f'<svg x="{LO[0]:g}" y="{LO[1]:g}" width="{LO[2]:g}" height="{LO[3]:g}" viewBox="0 0 320 240">{lower()}</svg>'
     o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"{head[head.index(" role"):]}<defs>{defs()}{keep()}</defs><style>{css}</style>'
     return o + R(0, 0, 1280, 720, "#000") + f'<g class="n3z"><g class="n3o">{con}</g>{movie}</g>' + R(0, 0, 1280, 720, "#000", 'class="n3b"') + "</svg>"

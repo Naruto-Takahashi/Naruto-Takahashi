@@ -193,7 +193,13 @@ SHEET = "242 72 796 574"
 SHEETS = {"card": "クエスト回数と装備", "team": "オトモ", "weapon": "武器使用頻度", "diary": "狩人生活日記", "medal": "勲章", "works": "作品狩猟記録"}
 
 
-NUMERIC = set("d points transform viewBox x y x1 y1 x2 y2 cx cy r rx ry width height offset opacity".split())
+WORDS = {"aria-label", "id", "class", "role", "href", "{http://www.w3.org/1999/xlink}href"}
+BROKEN = re.compile(r"nan(?!t)|(?<![a-z])inf(?!inite|[a-z])", re.I)  # numbers that went wrong
+
+
+def broken(svg: str) -> bool:
+    """words such as "Maintenance" hold "nan" too, so attributes made of words are left out"""
+    return any(BROKEN.search(v) for e in ET.fromstring(svg).iter() for k, v in [*e.attrib.items(), ("style", (e.text or "") if e.tag.endswith("style") else "")] if k not in WORDS)
 
 
 def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
@@ -225,9 +231,7 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
         if z:
             svg[f"{base}-m{n[len(base):]}"] = svg[n].replace('viewBox="0 0 1280 720"', f'viewBox="{z}"', 1)
     for name, s in svg.items():
-        # words such as "Maintenance" hold "nan" too, so only the attributes that carry numbers are searched
-        bad = any(re.search(r"nan|inf", v) for e in ET.fromstring(s).iter() for k, v in e.attrib.items() if k in NUMERIC)
-        if bad or len(s) < 1000:
+        if broken(s) or len(s) < 1000:
             raise RuntimeError(f"{name}: broken drawing")
     return svg
 

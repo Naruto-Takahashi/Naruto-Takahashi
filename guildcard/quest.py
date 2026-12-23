@@ -24,7 +24,7 @@ def flag(x, y, w, h, t):
 def wrap(s, size, w, n, wt=720):
     out, cur = [], ""
     # a word wider than the column, such as a URL, is broken anywhere
-    for part in (c for t in re.findall(r"[\x21-\x7e]+\s?|.", s) for c in (t if width(t, size, wt) > w else [t])):
+    for part in (c for t in re.findall(r"[\x21-\x7e]+\s?|.", s) for c in (t if width(t.rstrip(), size, wt) > w else [t])):
         if cur and part not in "、。！？」）…ー" and width(cur + part.rstrip(), size, wt) > w: out.append(cur.rstrip()); cur = ""
         cur += part.lstrip() if not cur else part
     out.append(cur.rstrip())
