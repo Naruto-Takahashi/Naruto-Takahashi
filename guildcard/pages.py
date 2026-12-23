@@ -69,21 +69,31 @@ def p5(D):
             o+=T(t,x,y,24.4,C[c],w=720,maxw=965-x);y+=38
     return o+P('M627 614l11 7l11-7M627 619l11 7l11-7','none','stroke="#f8ee4a" stroke-width="2.6"')+'</svg>'
 EM={'貢献':['....11....','...1111...','..11..11..','.11.11.11.','11.1111.11','11.1111.11','.11.11.11.','..11..11..','...1111...','....11....'],'連続':['....1.....','...11.....','...111....','..1111.1..','.11111.11.','.1111.1111','11111.1111','111.11.111','.11.11.11.','..11..11..'],'執筆':['........11','.......111','......111.','.....111..','....111...','...111....','..111.....','.111......','.11.......','1..1111111'],'作品':['.11111111.','11......11','1.1111.1.1','1.1....1.1','1.1111.1.1','1......1.1','1.1111.1.1','1......1.1','11......11','.11111111.'],'言語':['..1....1..','.11....11.','11..11..11','1...11...1','1..11....1','1...11...1','1...11...1','11..11..11','.11....11.','..1....1..'],'提案':['.11....11.','.11...1111','.11....11.','.11....11.','.11...11..','.11111....','.111......','.11.......','.11.......','.11.......']}
-MC=[('#fcae22','#a9b40a','#e9e24a','#231a08'),('#1cc9b4','#1fcfb0','#8df5dc','#f4fffc'),('#6b7072','#7d7672','#b5aeaa','#f4f4f4'),('#1486b8','#3fb4e6','#a9e6ff','#f0fbff'),('#0a0a55','#1e25b8','#5b66e8','#eef0ff'),('#cf0a12','#b3160f','#ee5a3a','#fff0ee')]
+MC=[('#fcae22','#a9b40a','#e9e24a','#231a08'),('#1cc9b4','#1fcfb0','#8df5dc','#f4fffc'),('#6b7072','#aaa39d','#ddd6d0','#f4f4f4'),('#1486b8','#3fb4e6','#a9e6ff','#f0fbff'),('#0a0a55','#1e25b8','#5b66e8','#eef0ff'),('#cf0a12','#b3160f','#ee5a3a','#fff0ee')]
+def medal(x,y,b,c,pc):
+    # five pieces: the ring cut at its four corners, clockwise from the top, then the centre; one for every 20%
+    a,i,g=66,41,1.8;q=[(0,-1),(1,0),(0,1),(-1,0)];on=pc//20;o=''
+    ps=[[(x+u[0]*a,y+u[1]*a),(x+v[0]*a,y+v[1]*a),(x+v[0]*i,y+v[1]*i),(x+u[0]*i,y+u[1]*i)] for u,v in zip(q,q[1:]+q[:1])]+[[(x+u[0]*(i-3),y+u[1]*(i-3)) for u in q]]
+    for k,p in enumerate(ps):
+        lit=k<on;o+=poly(p,(mix(b,c,.34) if k in(0,3,4) else b) if lit else '#464239' if k in(0,3) else '#3a362f',f'stroke="{mix(b,"#000000",.66) if lit else "#1f1c18"}" stroke-width="{g*1.5}" stroke-linejoin="round"')
+        if k==on:o+=poly(p,b,'class="next"')
+    if on==5:o+=P(f'M{x} {y-60}L{x+60} {y}L{x} {y+60}L{x-60} {y}Z','none',f'stroke="{mix(c,"#ffffff",.5)}" stroke-width="2"')
+    return o
+
 def p6(D):
-    o=brown(head('勲章','勲章',6))
+    o=brown(head('勲章','勲章',6))+'<style>.next{opacity:.08;animation:nx 2.4s ease-in-out infinite}@keyframes nx{50%{opacity:.5}}@media(prefers-reduced-motion:reduce){.next{animation:none}}</style>'
     for k,(n,pc) in enumerate(D['medals'][:6]):
         x=427+(k%3)*250.5;y=231+(k//3)*177;a,b,c,f=MC[k];l=x-161
         o+=band(l,y-35,130,66,a,4,2.6,6)+R(l+6,y-35,1.6,66,'#fff','opacity=".8"')+T('達成度',l+13,y-11,22.6,f,w=740)+T(f'{pc}%',l+13,y+22,24.6,f,w=700)
         dm=lambda r_:f'M{x} {y-r_}L{x+r_} {y}L{x} {y+r_}L{x-r_} {y}Z'
         if k==0:o+=P(dm(88),'#fcae22')
-        o+=f'<g filter="url(#sh)">'+P(dm(80),'#3a3733')+'</g>'+P(dm(73),'none','stroke="#6a645c" stroke-width="2"')+P(dm(66),b)+P(f'M{x} {y-66}L{x+66} {y}L{x-66} {y}Z',c,'opacity=".28"')+P(dm(57),'none',f'stroke="{mix(b,"#000000",.62)}" stroke-width="2.4"')
-        o+=grid(EM[n],x-26,y-26,5.2,lambda v,i,j:mix(b,'#000000',.62),outline=None)
+        o+=f'<g filter="url(#sh)">'+P(dm(80),'#3a3733')+'</g>'+P(dm(73),'none','stroke="#6a645c" stroke-width="2"')+medal(x,y,b,c,pc)
+        o+=grid(EM[n],x-18,y-18,3.6,lambda v,i,j:mix(b,'#000000',.68) if pc>99 else mix(b,'#3a362f',.45),outline=None)
         o+=T(n,x,y-62,25,'#2a1d10','m',820,1,extra='stroke="#2a1d10" stroke-width="5" stroke-linejoin="round"')+T(n,x,y-62,25,'#fbf3dc','m',820,1)
     o+=R(311,498,652,124,CREAM,'rx="3" stroke="#3d3222" stroke-width="2.2" filter="url(#in)"')
     for x in(319,955):
         for y in(505,615):o+=f'<circle cx="{x}" cy="{y}" r="5" fill="#1d1712"/><circle cx="{x-1.4}" cy="{y-1.4}" r="1.6" fill="#8a7c66"/>'
-    return o+T('続けるほど、勲章が増えていきます。',637,532,25.4,INK,'m',720)+R(330,541,614,1.8,'url(#ln)')+T('達成度',478,573,25,'#857509',w=780)+T(f"{D['mrate']}%",760,573,26,INK,'m',680,.6)+T('総取得勲章数',476,612,25,'#857509',w=780)+T(str(D['mcount']),746,612,26,INK,'m',680,.6)+'</svg>'
+    return o+T('20%ごとに、ひとつずつ埋まっていきます。',637,532,25.4,INK,'m',720)+R(330,541,614,1.8,'url(#ln)')+T('達成度',478,573,25,'#857509',w=780)+T(f"{D['mrate']}%",760,573,26,INK,'m',680,.6)+T('総取得勲章数',476,612,25,'#857509',w=780)+T(str(D['mcount']),746,612,26,INK,'m',680,.6)+'</svg>'
 def save(D):
     o=head('セーブデータの選択','',1);o=o[:o.index('</defs>')]+'<filter id="wall" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="5" seed="11" result="n"/><feDiffuseLighting in="n" surfaceScale="4.6" lighting-color="#9fb0b2" result="l"><feDistantLight azimuth="230" elevation="40"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="1.5" k2=".12"/></filter><radialGradient id="vg" cx=".66" cy=".42" r=".8"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></radialGradient><linearGradient id="wd" x2="0" y2="1"><stop offset="0" stop-color="#c79a78"/><stop offset=".5" stop-color="#8d6248"/><stop offset="1" stop-color="#6b4632"/></linearGradient></defs><style>@keyframes gl{0%,100%{opacity:.25}50%{opacity:1}}.gl{animation:gl 1.6s ease-in-out infinite}@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-6px)}}.hop{animation:hop .9s infinite}.h2{animation-delay:-.45s}@media(prefers-reduced-motion:reduce){.gl,.hop{animation:none}}</style>'
     # stone wall with a carved wheel
@@ -117,7 +127,7 @@ def save(D):
     o+=R(20,602,586,98,'#0b1512','opacity=".86"')+R(20,602,586,98,'none','stroke="#2f7a52" stroke-width="2.6"')
     for x,a in((22,1),(604,-1)):
         for z,b in((604,1),(698,-1)):o+=curl(x,z,'#58b884',a,b,2)
-    o+=T('続きから始めます。',31,634,24,'#f6f6f2',w=720)+T('下のメニューを押すと、画面が開きます。',31,668,24,'#f6f6f2',w=720)
+    o+=T('続きから始めます。',31,634,24,'#f6f6f2',w=720)+T('下へ進むと、ギルドカードが見られます。',31,668,24,'#f6f6f2',w=720)
     # the traveller and companions
     o+='<radialGradient id="tor"><stop offset="0" stop-color="#ffb45a" stop-opacity=".62"/><stop offset=".6" stop-color="#e0702a" stop-opacity=".2"/><stop offset="1" stop-color="#e0702a" stop-opacity="0"/></radialGradient><ellipse cx="930" cy="350" rx="350" ry="360" fill="url(#tor)"/><ellipse cx="930" cy="668" rx="320" ry="24" fill="#000" opacity=".6"/>'+hunter(930,664,.8)
     for k,m in enumerate(D['team'][:4]):o+=f'<g class="hop{" h2" if k%2 else ""}">'+ai(m['name'],(700,806,1064,1186)[k],(690,700,700,688)[k],.98)+'</g>'

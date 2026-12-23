@@ -181,14 +181,14 @@ def view(cfg: dict, raw: dict) -> dict:
         diary=diary(raw), medals=medals, mcount=got, mrate=got * 100 // sum(len(t) for t in cfg["medals"].values()))
 
 
-MENU = [("ギルドカード", "自己紹介と記録", ("#8fd3dc", "#3d8fa0"), 0, "card"), ("オトモ", "一緒に作るAIたち", ("#8fd3dc", "#3d8fa0"), 0, "team"),
-        ("武器使用頻度", "使っている言語", ("#1546b8", "#0a2a78"), 1, "weapon"), ("狩人生活日記", "最近の活動", ("#d9a51a", "#8d6406"), 0, "diary"),
-        ("勲章", "続けてきた証", ("#8fd3dc", "#3d8fa0"), 0, "medal"), ("アイテムボックス", "1年分の活動", ("#c9553a", "#7a2416"), 1, "box"), ("作品狩猟記録", "つくったものの記録", ("#c23fae", "#741c66"), 1, "works")]
-COUNTER = ("クエストカウンター", "作品の依頼書", ("#2f9a6c", "#175a3e"), 1, "counter")
+MENU = [("ギルドカード", "自己紹介と記録", ("#8fd3dc", "#3d8fa0"), 0, "card"), ("クエストカウンター", "選ぶと依頼書が開きます", ("#2f9a6c", "#175a3e"), 1, "counter"),
+        ("アイテムボックス", "1年分の活動", ("#c9553a", "#7a2416"), 1, "box")]
 
 # phones get a second file cropped to the part that matters
-ZOOM = dict.fromkeys(("card", "team", "weapon", "diary", "medal", "works"), "236 70 808 582") | {
-    "quest": "16 92 732 612", "box": "746 44 520 662"}
+ZOOM = {"quest": "16 92 732 612", "box": "746 44 520 662"}
+# pages of the card are laid out two by two, so only the sheet of paper is kept
+SHEET = "242 72 796 574"
+SHEETS = {"card": "クエスト回数と装備", "team": "オトモ", "weapon": "武器使用頻度", "diary": "狩人生活日記", "medal": "勲章", "works": "作品狩猟記録"}
 
 
 def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
@@ -200,7 +200,7 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
         return x
     d = clean(view(cfg, raw))
     world.SEASON = world.season_of(int(raw["days"][-1][0][5:7])) if cfg["season"] == "auto" else cfg["season"]
-    scenery = {"cover": pages.cover, "card": draw.build, "team": pages.p3, "weapon": pages.p4, "diary": pages.p5, "medal": pages.p6, "works": pages.p7, "box": quest.box}
+    scenery = {"cover": pages.cover, "box": quest.box}
     svg = {}
     for night in (False, True):
         world.NIGHT = night
@@ -209,7 +209,9 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
     world.NIGHT = False
     for i, q in enumerate(d["quests"]):
         svg |= {f"quest-{i + 1}": quest.quest(d, i), f"quest-{i + 1}-row": quest.qrow(q)}
-    svg |= {f"menu-{f}": pages.row(t, s, c, k) for t, s, c, k, f in MENU + [COUNTER]}
+    sheets = {"card": draw.build, "team": pages.p3, "weapon": pages.p4, "diary": pages.p5, "medal": pages.p6, "works": pages.p7}
+    svg |= {k: f(d).replace('viewBox="0 0 1280 720"', f'viewBox="{SHEET}"', 1) for k, f in sheets.items()}
+    svg |= {f"menu-{f}": pages.row(t, s, c, k) for t, s, c, k, f in MENU}
     for n in list(svg):
         z = ZOOM.get(n.rstrip("0123456789-"))
         if z:
@@ -225,24 +227,21 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
     # <picture> keeps GitHub from wrapping images in links, which would swallow the click on <summary>
     # the query string changes with the content, so GitHub's image cache never serves a stale page
     src = lambda n: f"./assets/guildcard/{n}.svg?v={hashlib.sha256(svg[n].encode()).hexdigest()[:8]}"
-    def img(n, w, alt):
+    def img(n, w, alt):  # w: percent, or pixels when written as a string
         s = ""
         for v, q in (("-m-night", "(max-width: 600px) and (prefers-color-scheme: dark)"), ("-m", "(max-width: 600px)"), ("-night", "(prefers-color-scheme: dark)")):
             if n + v in svg:
                 s += f'<source media="{q}" srcset="{src(n + v)}">'
-        return f'<picture>{s}<img src="{src(n)}" width="{w}%" alt="{html.escape(alt)}"{" align=absmiddle" if w < 100 else ""}></picture>'
+        return f'<picture>{s}<img src="{src(n)}" width="{w if isinstance(w, str) else f'{w}%'}" alt="{html.escape(alt)}"{" align=absmiddle" if w == 91 else ""}></picture>'
     o = [img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), ""]
     inner = []
     for i, q in enumerate(quests):
         inner += ['<details name="quest">', f'<summary>{img(f"quest-{i + 1}-row", 91, q["title"])}</summary>',
                   f'<a href="https://github.com/{cfg["user"]}/{q["name"]}">{img(f"quest-{i + 1}", 100, q["title"] + "の依頼書")}</a>', "</details>"]
-    for t, sub, _, _, f in MENU:
-        if f == "team":
-            o += ['<details name="guildcard">', f'<summary>{img("menu-counter", 91, "クエストカウンター: 作品の依頼書")}</summary>', "<blockquote>", *inner, "</blockquote>", "</details>"]
-        body = [img(f, 100, f"{t}の画面")]
-        if f == "card":
-            body.insert(0, img("cover", 100, f"{t}の表紙"))
-        o += [f'<details name="guildcard"{" open" if f == "card" else ""}>', f'<summary>{img("menu-" + f, 91, f"{t}: {sub}")}</summary>', *body, "</details>"]
+    bar = {f: img("menu-" + f, 100, f"{t}: {sub}") for t, sub, _, _, f in MENU}
+    # 418px twice fits the 846px column; narrower screens stack them
+    o += [bar["card"], "", img("cover", 100, "ギルドカードの表紙"), "", '<p align="center">', *(img(k, "418", f"{t}の画面") for k, t in SHEETS.items()), "</p>", "",
+          bar["counter"], "", *inner, "", bar["box"], "", img("box", 100, "アイテムボックスの画面")]
     return "\n".join(o + ["", "<sub>本作品はカプコンの知的財産を利用した二次創作です。非公式であり、画像はすべて自作です。オトモの元になった各AIの名称と意匠は、それぞれの提供元に帰属します。</sub>"])
 
 

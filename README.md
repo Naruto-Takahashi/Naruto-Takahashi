@@ -1,14 +1,21 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=1b2c1814"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=5993b34f"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=ae5b87a6"><img src="./assets/guildcard/opening.svg?v=cc13e4b4" width="100%" alt="ようこそ、深夜の開発ツアー。はじめまして、naltです。大学でAIの限界を調べつつ、ほしい道具を自分で作り、学んだことを記事にしています。旅の仲間は、いつも隣にいる4体のAIたち。どうぞ、ゆっくり見ていって！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=a62ce2ad"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=050ac24e"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=e5f05916"><img src="./assets/guildcard/opening.svg?v=7f4753f4" width="100%" alt="ようこそ、深夜の開発ツアー。はじめまして、naltです。大学でAIの限界を調べつつ、ほしい道具を自分で作り、学んだことを記事にしています。旅の仲間は、いつも隣にいる4体のAIたち。どうぞ、ゆっくり見ていって！"></picture>
 
-<details name="guildcard" open>
-<summary><picture><img src="./assets/guildcard/menu-card.svg?v=e58c3e27" width="91%" alt="ギルドカード: 自己紹介と記録" align=absmiddle></picture></summary>
+<picture><img src="./assets/guildcard/menu-card.svg?v=e58c3e27" width="100%" alt="ギルドカード: 自己紹介と記録"></picture>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=07f248a0"><img src="./assets/guildcard/cover.svg?v=a36dfed4" width="100%" alt="ギルドカードの表紙"></picture>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/card-m.svg?v=6621c77b"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/card-night.svg?v=4aef64e6"><img src="./assets/guildcard/card.svg?v=2b3b9106" width="100%" alt="ギルドカードの画面"></picture>
-</details>
-<details name="guildcard">
-<summary><picture><img src="./assets/guildcard/menu-counter.svg?v=6d418b93" width="91%" alt="クエストカウンター: 作品の依頼書" align=absmiddle></picture></summary>
-<blockquote>
+
+<p align="center">
+<picture><img src="./assets/guildcard/card.svg?v=69780614" width="418" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/team.svg?v=89261731" width="418" alt="オトモの画面"></picture>
+<picture><img src="./assets/guildcard/weapon.svg?v=72fce3dd" width="418" alt="武器使用頻度の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=fd3b7d41" width="418" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/medal.svg?v=cd4537c2" width="418" alt="勲章の画面"></picture>
+<picture><img src="./assets/guildcard/works.svg?v=2717205c" width="418" alt="作品狩猟記録の画面"></picture>
+</p>
+
+<picture><img src="./assets/guildcard/menu-counter.svg?v=b86646ea" width="100%" alt="クエストカウンター: 選ぶと依頼書が開きます"></picture>
+
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-1-row.svg?v=d95e6ca1" width="91%" alt="暗算の砦に挑め！" align=absmiddle></picture></summary>
 <a href="https://github.com/Naruto-Takahashi/human-computable-passwords"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-m.svg?v=b2973af9"><img src="./assets/guildcard/quest-1.svg?v=15d3a1aa" width="100%" alt="暗算の砦に挑め！の依頼書"></picture></a>
@@ -45,32 +52,10 @@
 <summary><picture><img src="./assets/guildcard/quest-9-row.svg?v=791b21f3" width="91%" alt="旧大陸の遺産" align=absmiddle></picture></summary>
 <a href="https://github.com/Naruto-Takahashi/dotfiles"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-9-m.svg?v=6e06d806"><img src="./assets/guildcard/quest-9.svg?v=9a08c8e5" width="100%" alt="旧大陸の遺産の依頼書"></picture></a>
 </details>
-</blockquote>
-</details>
-<details name="guildcard">
-<summary><picture><img src="./assets/guildcard/menu-team.svg?v=b1b7f7e7" width="91%" alt="オトモ: 一緒に作るAIたち" align=absmiddle></picture></summary>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/team-m.svg?v=863993da"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/team-night.svg?v=b14da54c"><img src="./assets/guildcard/team.svg?v=e856085a" width="100%" alt="オトモの画面"></picture>
-</details>
-<details name="guildcard">
-<summary><picture><img src="./assets/guildcard/menu-weapon.svg?v=a988e142" width="91%" alt="武器使用頻度: 使っている言語" align=absmiddle></picture></summary>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/weapon-m.svg?v=3114efa8"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/weapon-night.svg?v=9f0d838f"><img src="./assets/guildcard/weapon.svg?v=b28f2cbe" width="100%" alt="武器使用頻度の画面"></picture>
-</details>
-<details name="guildcard">
-<summary><picture><img src="./assets/guildcard/menu-diary.svg?v=103ad52f" width="91%" alt="狩人生活日記: 最近の活動" align=absmiddle></picture></summary>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/diary-m.svg?v=65eb793a"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/diary-night.svg?v=c47e86f3"><img src="./assets/guildcard/diary.svg?v=4acfbc4b" width="100%" alt="狩人生活日記の画面"></picture>
-</details>
-<details name="guildcard">
-<summary><picture><img src="./assets/guildcard/menu-medal.svg?v=4eb7aa01" width="91%" alt="勲章: 続けてきた証" align=absmiddle></picture></summary>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/medal-m.svg?v=ca6b896e"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/medal-night.svg?v=eac36e93"><img src="./assets/guildcard/medal.svg?v=e4bc2a39" width="100%" alt="勲章の画面"></picture>
-</details>
-<details name="guildcard">
-<summary><picture><img src="./assets/guildcard/menu-box.svg?v=858f1d02" width="91%" alt="アイテムボックス: 1年分の活動" align=absmiddle></picture></summary>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=88e7e45e"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=10c1a258"><img src="./assets/guildcard/box.svg?v=ec7860e3" width="100%" alt="アイテムボックスの画面"></picture>
-</details>
-<details name="guildcard">
-<summary><picture><img src="./assets/guildcard/menu-works.svg?v=0f0942fe" width="91%" alt="作品狩猟記録: つくったものの記録" align=absmiddle></picture></summary>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/works-m.svg?v=f0bf8c77"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/works-night.svg?v=d862be97"><img src="./assets/guildcard/works.svg?v=37af4f5d" width="100%" alt="作品狩猟記録の画面"></picture>
-</details>
+
+<picture><img src="./assets/guildcard/menu-box.svg?v=858f1d02" width="100%" alt="アイテムボックス: 1年分の活動"></picture>
+
+<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=3ad0ad45"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=6bb2f0f2"><img src="./assets/guildcard/box.svg?v=9ca50c01" width="100%" alt="アイテムボックスの画面"></picture>
 
 <sub>本作品はカプコンの知的財産を利用した二次創作です。非公式であり、画像はすべて自作です。オトモの元になった各AIの名称と意匠は、それぞれの提供元に帰属します。</sub>
 <!-- GUILDCARD:END -->
