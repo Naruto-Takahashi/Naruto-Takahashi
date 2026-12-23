@@ -119,32 +119,32 @@ def seal(x, y):
     o = f'<g transform="translate({x:g} {y:g})"><g class="quest-stamp" opacity="0">'
     # Broken double ring with three directional points.
     o += P("M-70 -91A124 124 0 1 0 70 -91", "none",
-           f'stroke="{ink}" stroke-width="13" stroke-dasharray="148 1.1 183 1.5 84 .9 232"')
-    o += P("M-86 -61A105 105 0 1 0 86 -61", "none",
-           f'stroke="{ink}" stroke-width="5" stroke-dasharray="194 1.2 174 1 118 1.2"')
-    point = P("M-120 -6h-27l-32 24 32 24h27l-10-12h-12l-16-12 16-12h12z", ink)
+           f'stroke="{ink}" stroke-width="16.3" stroke-dasharray="148 1.1 183 1.5 84 .9 232"')
+    o += P("M-86 -61A105 105 0 0 0-15 103M15 103A105 105 0 0 0 86 -61", "none",
+           f'stroke="{ink}" stroke-width="6.3" stroke-dasharray="194 1.2 174 1 118 1.2"')
+    point = P("M-118 -8h-29l-13 11 1 2-4 1-16 12 32 26h29l-11-15h-13l-12-11 12-11h13z", ink)
     o += point + f'<g transform="scale(-1 1)">{point}</g>'
-    o += P("M-20 132v35L0 195l20-28v-35H9v31l-9 12-9-12v-31z", ink)
+    o += P("M-20 132v35l9 12 2-1 1 5 8 12 20-28v-35H6v30l-6 9-6-9v-30z", ink)
     # Cutouts evoke code brackets and the five medal tiles.
-    panel = P("M-118 -125l26-28 26 28v63l-26 24-26-24zm9 4v55l17 16 17-16v-55l-17-19z"
-              "M-85 -119l-16 15 16 15 6-6-12-9 12-9zM-100 -78h16v8h-16z", ink, 'fill-rule="evenodd"')
+    panel = P("M-118 -125l12-13 2 1 2-6 10-10 26 28v63l-26 24-26-24z"
+              "M-85 -124l-20 20 20 20 6-6-14-14 14-14zM-101 -76h17v7h-17zM-114-120h2v5h-2z",
+              ink, 'fill-rule="evenodd"')
     o += panel + f'<g transform="scale(-1 1)">{panel}</g>'
-    o += P("M-41 -158L0 -200l41 42v58L0 -76l-41-24zm11 5v47l30 18 30-18v-47L0 -183z"
-           "m10-5 2-2 1 1-2 2zM-38-132h2v5h-2zM34-112h2v4h-2z", ink, 'fill-rule="evenodd"')
-    brace = P("M-5 -156h-9q-7 0-7 8v7q0 5-6 6v7q6 1 6 6v7q0 8 7 8h9v-7h-6q-3 0-3-4v-8q-1-5-4-6 3-1 4-6v-8q0-4 3-4h6z", ink)
-    o += brace + f'<g transform="scale(-1 1)">{brace}</g>'
-    o += P("M-64 -103h23v15h-23zm105 0h23v15H41zM-9 -82H9v17H-9z", ink)
-    for cx, cy, r in ((0, 23, 36), (-62, 23, 26), (62, 23, 26), (0, -39, 26), (0, 85, 26)):
-        o += P(f"M{cx} {cy-r}l{r} {r}-{r} {r}-{r}-{r}z"
-               f"M{cx} {cy-10}l10 10-10 10-10-10z", ink, 'fill-rule="evenodd"')
+    crown = "M-41 -158l15-16 2 1 2-5L0 -200l41 42v47h25v25H41L14 -77v8h-28v-8l-27-9h-25v-25h25z"
+    braces = ("M-5 -156h-9q-7 0-7 8v7q0 5-6 6v7q6 1 6 6v7q0 8 7 8h9v-7h-6q-3 0-3-4v-8q-1-5-4-6 3-1 4-6v-8q0-4 3-4h6z"
+              "M5 -156h9q7 0 7 8v7q0 5 6 6v7q-6 1-6 6v7q0 8-7 8H5v-7h6q3 0 3-4v-8q1-5 4-6-3-1-4-6v-8q0-4-3-4H5z")
+    o += P(crown + braces + "M-38 -132h2v5h-2zM34 -112h2v4h-2zM17 -168h3v2h-3z",
+           ink, 'fill-rule="evenodd"')
+    for cx, cy, r in ((0, 23, 33), (-62, 23, 24), (62, 23, 24), (0, -39, 24), (0, 85, 24)):
+        o += P(f"M{cx} {cy-r}l{r//2} {r//2}-1 2 4 1L{cx+r} {cy} {cx} {cy+r} {cx-r} {cy}z", ink)
     return o + "</g></g>"
 
 
 QUEST_CSS = """@keyframes quest-imprint {
   0%,58.33% {opacity:0;transform:scale(1.33)}
   59.2% {opacity:.64;transform:scale(1.13)}
-  60% {opacity:.86;transform:scale(.98)}
-  62%,86% {opacity:.82;transform:scale(1)}
+  60% {opacity:.92;transform:scale(.98)}
+  62%,86% {opacity:.90;transform:scale(1)}
   88.5%,100% {opacity:0;transform:scale(1)}
 }
 @keyframes quest-impact {
