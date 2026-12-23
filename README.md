@@ -1,10 +1,10 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=d229ef34"><img src="./assets/guildcard/opening.svg?v=fb97090c" width="100%" alt="ようこそ、深夜の開発ツアー。はじめまして、naltです。大学でAIの限界を調べつつ、ほしい道具を自分で作り、学んだことを記事にしています。旅の仲間は、4匹のAIと1匹の黒いプードル。どうぞ、ゆっくり見ていって！"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=be61f582"><img src="./assets/guildcard/opening.svg?v=5cad6bed" width="100%" alt="ようこそ、深夜の開発ツアー。はじめまして、naltです。大学でAIの限界を調べつつ、ほしい道具を自分で作り、学んだことを記事にしています。旅の仲間は、4匹のAIと1匹の黒いプードル。どうぞ、ゆっくり見ていって！"></picture>
 
 <details name="guildcard" open>
 <summary><picture><img src="./assets/guildcard/menu-card.svg?v=e58c3e27" width="91%" alt="ギルドカード: 自己紹介と記録" align=absmiddle></picture></summary>
 <picture><img src="./assets/guildcard/cover.svg?v=e467b2ea" width="100%" alt="ギルドカードの表紙"></picture>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/card-m.svg?v=7a0e67f4"><img src="./assets/guildcard/card.svg?v=14e1ef03" width="100%" alt="ギルドカードの画面"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/card-m.svg?v=ed999394"><img src="./assets/guildcard/card.svg?v=d42914e2" width="100%" alt="ギルドカードの画面"></picture>
 </details>
 <details name="guildcard">
 <summary><picture><img src="./assets/guildcard/menu-counter.svg?v=6d418b93" width="91%" alt="クエストカウンター: 作品の依頼書" align=absmiddle></picture></summary>
@@ -57,7 +57,7 @@
 </details>
 <details name="guildcard">
 <summary><picture><img src="./assets/guildcard/menu-diary.svg?v=103ad52f" width="91%" alt="狩人生活日記: 最近の活動" align=absmiddle></picture></summary>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/diary-m.svg?v=ebeeae2f"><img src="./assets/guildcard/diary.svg?v=55f513c4" width="100%" alt="狩人生活日記の画面"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/diary-m.svg?v=75bc771e"><img src="./assets/guildcard/diary.svg?v=775dd28b" width="100%" alt="狩人生活日記の画面"></picture>
 </details>
 <details name="guildcard">
 <summary><picture><img src="./assets/guildcard/menu-medal.svg?v=4eb7aa01" width="91%" alt="勲章: 続けてきた証" align=absmiddle></picture></summary>
@@ -65,7 +65,7 @@
 </details>
 <details name="guildcard">
 <summary><picture><img src="./assets/guildcard/menu-box.svg?v=858f1d02" width="91%" alt="アイテムボックス: 1年分の活動" align=absmiddle></picture></summary>
-<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=963d8d6e"><img src="./assets/guildcard/box.svg?v=e249ace9" width="100%" alt="アイテムボックスの画面"></picture>
+<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=3615fa09"><img src="./assets/guildcard/box.svg?v=b9733c59" width="100%" alt="アイテムボックスの画面"></picture>
 </details>
 <details name="guildcard">
 <summary><picture><img src="./assets/guildcard/menu-works.svg?v=0f0942fe" width="91%" alt="作品狩猟記録: つくったものの記録" align=absmiddle></picture></summary>
