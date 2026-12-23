@@ -1,4 +1,5 @@
-# 手で直すのはこのファイルだけ。数字、日付、記事名は build.py が毎日取り直す。
+# 手で直すのはこのファイルだけ。GitHub 上で保存すると、数分で絵も描き直される。
+# 数字、日付、記事名は build.py が毎日取り直す。
 user = "Naruto-Takahashi"
 zenn = "nalt"
 name = "nalt"

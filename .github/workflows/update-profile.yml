@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "0 23 * * *"   # 08:00 JST
   workflow_dispatch:
+  push:   # redraw right after the words are edited
+    paths: [guildcard/config.toml]
 
 permissions:
   contents: write
