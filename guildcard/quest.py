@@ -23,7 +23,8 @@ def flag(x, y, w, h, t):
 
 def wrap(s, size, w, n, wt=720):
     out, cur = [], ""
-    for part in re.findall(r"[\x21-\x7e]+\s?|.", s):
+    # a word wider than the column, such as a URL, is broken anywhere
+    for part in (c for t in re.findall(r"[\x21-\x7e]+\s?|.", s) for c in (t if width(t, size, wt) > w else [t])):
         if cur and part not in "、。！？」）…ー" and width(cur + part.rstrip(), size, wt) > w: out.append(cur.rstrip()); cur = ""
         cur += part.lstrip() if not cur else part
     out.append(cur.rstrip())
@@ -339,8 +340,8 @@ def qrow(q):
     o += slip(5, 2, 836, 42, False)
     o += framed(q["name"], [c for _, _, c in q["langs"]] or ["#c9a23c"], 34, 4, 38)
     title_w = min(390, width(q["title"], 30, 840))
-    o += T(q["title"], 85, 34, 30, "#182b3b", w=840, maxw=390)
-    o += T(q["name"], 702, 32.4, 23, "#474550", "r", 740, maxw=596 - title_w)
+    o += T(fit_label(q["title"], 30, 390, 840), 85, 34, 30, "#182b3b", w=840, maxw=390)
+    o += T(fit_label(q["name"], 23, 596 - title_w, 740), 702, 32.4, 23, "#474550", "r", 740, maxw=596 - title_w)
     return o + flag(714, 6, 118, 34, q["state"]) + "</svg>"
 
 
@@ -583,4 +584,4 @@ def box(D):
     # legend: few to many
     o += T("1回", X + 16, Y + 604, 20, "#e8dcc8", w=740) + T(f"{items.ITEMS[-1][0]}回〜", X + W - 14, Y + 604, 20, "#e8dcc8", "r", 740)
     o += "".join(items.use(k, items.ITEMS[k][2][0], X + 56 + k * 34, Y + 581, 31) for k in kinds)
-    return svg("1年分の活動をアイテムにしたボックス", frame(o, 24, 604, 700, 92) + T("この1年で集めたアイテムです。", 42, 640, 24, "#f6f6f2", w=720) + T("3か月ずつ、4ページに分かれています。", 42, 676, 24, "#f6f6f2", w=720), css)
+    return svg("1年分の活動をアイテムにしたボックス", frame(o, 24, 604, 700, 92) + T("この1年で集めたアイテムです。", 42, 640, 24, "#f6f6f2", w=720) + T(f"3か月ずつ、{n}ページに分かれています。", 42, 676, 24, "#f6f6f2", w=720), css)
