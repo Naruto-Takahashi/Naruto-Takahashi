@@ -197,7 +197,7 @@ NUMERIC = set("d points transform viewBox x y x1 y1 x2 y2 cx cy r rx ry width he
 
 
 def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
-    import draw, opening, pages, quest, world
+    import draw, handheld, opening, pages, quest, world
     def clean(x):
         if isinstance(x, str): return draw.clean(x)
         if isinstance(x, dict): return {k: clean(v) for k, v in x.items()}
@@ -207,10 +207,12 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
     world.SEASON = world.season_of(int(raw["days"][-1][0][5:7])) if cfg["season"] == "auto" else cfg["season"]
     scenery = {"cover": pages.cover, "box": quest.box}
     svg = {}
+    # the movie plays full frame, or inside the console it was played on
+    movie = (lambda z, m: handheld.handheld(d, m)) if cfg["opening"].get("frame") == "handheld" else (lambda z, m: opening.opening(d, z))
     for night in (False, True):
         world.NIGHT = night
         n = "-night" if night else ""
-        svg |= {k + n: f(d) for k, f in scenery.items()} | {"opening" + n: opening.opening(d), "opening-m" + n: opening.opening(d, 1.38)}
+        svg |= {k + n: f(d) for k, f in scenery.items()} | {"opening" + n: movie(1, False), "opening-m" + n: movie(1.38, True)}
     world.NIGHT = False
     for i, q in enumerate(d["quests"]):
         svg |= {f"quest-{i + 1}": quest.quest(d, i), f"quest-{i + 1}-row": quest.qrow(q)}
