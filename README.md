@@ -6,10 +6,10 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=7f0f5c29"><img src="./assets/guildcard/cover.svg?v=95548ffa" width="100%" alt="ギルドカードの表紙"></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=2c2ef29e" width="410" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=04de2120" width="410" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=f762afeb" width="410" alt="オトモの画面"></picture>
 <picture><img src="./assets/guildcard/weapon.svg?v=ac7e14c6" width="410" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=dae6f054" width="410" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=773b7e51" width="410" alt="狩人生活日記の画面"></picture>
 <picture><img src="./assets/guildcard/medal.svg?v=d6357011" width="410" alt="勲章の画面"></picture>
 <picture><img src="./assets/guildcard/works.svg?v=a272eb0c" width="410" alt="作品狩猟記録の画面"></picture>
 </p>
@@ -55,7 +55,7 @@
 
 <picture><img src="./assets/guildcard/menu-box.svg?v=53bf3103" width="100%" alt="アイテムボックス: 1年分の活動"></picture>
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=aa381d97"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=08475b9f"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=a5b09a93"><img src="./assets/guildcard/box.svg?v=d8cb65e7" width="100%" alt="アイテムボックスの画面"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=b514984d"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=b1acfb81"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=6f93d6cb"><img src="./assets/guildcard/box.svg?v=643d75d7" width="100%" alt="アイテムボックスの画面"></picture>
 
 <sub>本作品はカプコンの知的財産を利用した二次創作です。非公式であり、画像はすべて自作です。オトモの元になった各AIの名称と意匠は、それぞれの提供元に帰属します。</sub>
 <!-- GUILDCARD:END -->
