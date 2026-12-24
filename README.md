@@ -6,7 +6,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=7f0f5c29"><img src="./assets/guildcard/cover.svg?v=95548ffa" width="100%" alt="ギルドカードの表紙"></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=185b4d7c" width="410" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=2e7f8dc7" width="410" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=f762afeb" width="410" alt="オトモの画面"></picture>
 <picture><img src="./assets/guildcard/weapon.svg?v=ac7e14c6" width="410" alt="武器使用頻度の画面"></picture>
 <picture><img src="./assets/guildcard/diary.svg?v=773b7e51" width="410" alt="狩人生活日記の画面"></picture>
