@@ -1,5 +1,5 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=165cf4e4"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=d283be53"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=e6d31edb"><img src="./assets/guildcard/opening.svg?v=05f5e6da" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=e4407009"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=c41e4edf"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=58b80ab4"><img src="./assets/guildcard/opening.svg?v=3be1c036" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
 
 - **研究**: 九州大学 櫻井研究室で、人が暗算で使えるパスワードをAIがどこまで解けるのか調べています。
 - **開発**: Fukuoka Mitou Solve に採択され、AIで書類の確認を助ける `APOR.IA` を作っています。

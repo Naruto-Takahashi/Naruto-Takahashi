@@ -78,8 +78,8 @@ def press(name, times, d=.16, move="translateY(.5px)"):
 def defs():
     lg = lambda i, stops, a='x2="0" y2="1"': f'<linearGradient id="{i}" {a}>' + "".join(f'<stop offset="{o}" stop-color="{c}"{f" stop-opacity={chr(34)}{q}{chr(34)}" if q != 1 else ""}/>' for o, c, q in stops) + "</linearGradient>"
     rg = lambda i, stops, a="": f'<radialGradient id="{i}" {a}>' + "".join(f'<stop offset="{o}" stop-color="{c}"{f" stop-opacity={chr(34)}{q}{chr(34)}" if q != 1 else ""}/>' for o, c, q in stops) + "</radialGradient>"
-    o = lg("n3B", ((0, "#2d3035", 1), (.45, "#212327", 1), (1, "#18191c", 1)))
-    o += lg("n3L", ((0, "#26282d", 1), (.5, "#1e2023", 1), (1, "#151619", 1)))
+    o = lg("n3B", ((0, "#3a3d44", 1), (.4, "#2b2e33", 1), (1, "#1f2125", 1)))
+    o += lg("n3L", ((0, "#2f3238", 1), (.5, "#282a2f", 1), (1, "#1b1c20", 1)))
     # a soft sheen across the metallic paint
     o += lg("n3S", ((0, "#fff", 0), (.38, "#fff", .07), (.5, "#fff", .02), (.62, "#fff", .06), (1, "#fff", 0)), 'x1="0" y1="0" x2="1" y2=".55"')
     o += lg("n3G", ((0, "#fff", .1), (.3, "#fff", .03), (.31, "#fff", 0), (1, "#fff", 0)), 'x1="0" y1="0" x2=".7" y2="1"')
@@ -90,77 +90,124 @@ def defs():
     o += lg("n3Q", ((0, "#8beeff", 1), (.5, "#34c3ea", 1), (1, "#1393c4", 1)))  # the tab that can be pressed
     o += lg("n3E", ((0, "#f3e6da", 1), (.55, "#dccbbd", 1), (1, "#c2b0a2", 1)), 'x1="0" y1="0" x2=".6" y2="1"')  # face of the virtual D-pad
     o += lg("n3X", ((0, "#17181b", 1), (.55, "#26292e", 1), (1, "#363a41", 1)))  # the back of the lid, drawn upside down
-    o += lg("n3Z", ((0, "#fff", 0), (.3, "#fff", .03), (.46, "#fff", .13), (.54, "#fff", .04), (.7, "#fff", .08), (1, "#fff", 0)), 'x1="0" y1="1" x2="1" y2=".3"')
+    o += lg("n3Z", ((0, "#fff", .02), (.3, "#fff", .05), (.47, "#fff", .15), (.485, "#fff", .05), (.62, "#fff", .02), (.64, "#fff", .07), (.72, "#fff", .05), (.73, "#fff", .01), (1, "#fff", 0)), 'x1="0" y1="1" x2="1" y2=".3"')
+    o += rg("n3Y", ((0, "#fff", .2), (.5, "#fff", .06), (1, "#fff", 0)), 'gradientUnits="userSpaceOnUse" cx="24" cy="84" r="125"')
     # metallic flake, fine enough to read as texture rather than dots
-    rnd = random.Random(4); dots = lambda n: "".join(f"M{rnd.uniform(0, 9):.2f} {rnd.uniform(0, 9):.2f}h{(q := rnd.uniform(.1, .2)):.2f}v{q:.2f}h-{q:.2f}z" for _ in range(n))
-    o += f'<pattern id="n3F" width="9" height="9" patternUnits="userSpaceOnUse"><path d="{dots(26)}" fill="#c8d2e6" opacity=".2"/><path d="{dots(18)}" fill="#fff" opacity=".1"/><path d="{dots(22)}" fill="#000" opacity=".3"/></pattern>'
+    rnd = random.Random(4); dots = lambda n: "".join(f"M{rnd.uniform(0, 19):.1f} {rnd.uniform(0, 19):.1f}h.1v.1h-.1z" for _ in range(n))
+    o += f'<pattern id="n3F" width="19" height="19" patternUnits="userSpaceOnUse"><path d="{dots(170)}" fill="#dfe6f5" opacity=".2"/><path d="{dots(150)}" fill="#000" opacity=".3"/></pattern>'
+    o += lg("n3g2", ((0, "#fff", .16), (.6, "#fff", .05), (1, "#fff", .02)), 'x1="0" y1="0" x2=".7" y2="1"')
+    o += lg("n3t4", ((0, "#2b2e33", 1), (.3, "#25282d", 1), (1, "#17191c", 1)))
+    # one lamp, up and to the left, for everything: a pool of light on the paint, lit and shaded edges, and hollows lit on the far lip
+    U = 'gradientUnits="userSpaceOnUse"'
+    o += rg("n3P", ((0, "#fff", .17), (.45, "#fff", .06), (1, "#fff", 0)), f'{U} cx="26" cy="4" r="120"') + rg("n3p", ((0, "#fff", .1), (.5, "#fff", .03), (1, "#fff", 0)), f'{U} cx="22" cy="92" r="110"')
+    o += lg("n3t1", ((0, "#fff", .85), (.35, "#fff", .3), (.62, "#fff", .04), (1, "#fff", 0)), 'x1="0" y1="0" x2="1" y2="1"') + lg("n3t2", ((0, "#000", 0), (.45, "#000", .1), (1, "#000", .8)), 'x1="0" y1="0" x2="1" y2="1"')
+    o += lg("n3t3", ((0, "#000", .9), (.5, "#000", .35), (1, "#fff", .34)), 'x1="0" y1="0" x2="1" y2="1"')
+    o += lg("n3v1", ((0, "#000", .6), (.4, "#000", .2), (1, "#000", 0))) + lg("n3v2", ((0, "#000", 0), (.6, "#000", .2), (1, "#000", .6)))
+    o += lg("n3v3", ((0, "#000", .75), (1, "#000", 0)), "") + "".join(lg(f"n3v{i}", ((0, "#000", .75), (q, "#000", 0), (1 - q, "#000", 0), (1, "#000", .75)), "") for i, q in ((5, .1), (6, .0125)))
+    # the lid's lit edge, bright on the lamp's side; its halves are mirrored, so each has its own copy
+    for k, st in (("i", (.62, .34, .05)), ("x", (.5, .16, .05))):
+        for m, a, b in ((1, 80, -80), (0, -80, 80)): o += lg(f"n3w{k}{m}", tuple((q, "#fff", v * (.75 if world.NIGHT else 1)) for q, v in zip((0, .5, 1), st)), f'{U} x1="{a}" y1="0" x2="{b}" y2="0"')
+    o += rg("n3kd", ((0, "#6a6f79", 1), (.5, "#3d4148", 1), (1, "#1c1d21", 1)), f'{U} cx="12" cy="127" r="22"')
+    o += rg("n3k1", ((0, "#747a84", 1), (.35, "#4a4e56", 1), (.8, "#2a2c31", 1), (1, "#17181b", 1)), 'cx=".34" cy=".28" r=".82"')
+    o += rg("n3k2", ((0, "#24262a", 1), (.55, "#33363c", 1), (1, "#5d626b", 1)), 'cx=".34" cy=".3" r=".85"')
+    o += lg("n3g1", ((0, "#fff", .2), (.55, "#fff", .07), (.56, "#fff", .015), (1, "#fff", 0)), 'x1="0" y1="0" x2=".8" y2="1"')
     return o
 
 
-def btn(x, y, r, label="", col="#fff", fill="url(#n3K)"):
-    """round button with its letter, raised from the face"""
-    o = f'<circle cx="{x}" cy="{y + .35}" r="{r + .25}" fill="#000" opacity=".6"/><circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="#08090a" stroke-width=".22"/>'
-    o += P(f"M{x - r * .72:.2f} {y - r * .45:.2f}A{r * .85:.2f} {r * .85:.2f} 0 0 1 {x + r * .5:.2f} {y - r * .74:.2f}", "none", 'stroke="#fff" stroke-width=".22" opacity=".22" stroke-linecap="round"')
-    return o + (tm(label, x, y + r * .42, r * 1.05, col, "m", 600) if label else "")
+def rounded(x, y, w, h, a, b, c, e, k=0):
+    """rounded box, corner radii clockwise from the top left, k mm inside its edge"""
+    a, b, c, e = (max(.01, q - k) if q > .02 else .01 for q in (a, b, c, e)); x += k; y += k; w -= 2 * k; h -= 2 * k
+    return f"M{x + a:.2f} {y:.2f}H{x + w - b:.2f}A{b:.2f} {b:.2f} 0 0 1 {x + w:.2f} {y + b:.2f}V{y + h - c:.2f}A{c:.2f} {c:.2f} 0 0 1 {x + w - c:.2f} {y + h:.2f}H{x + e:.2f}A{e:.2f} {e:.2f} 0 0 1 {x:.2f} {y + h - e:.2f}V{y + a:.2f}A{a:.2f} {a:.2f} 0 0 1 {x + a:.2f} {y:.2f}Z"
 
 
-def panel(d, edge):
-    """the raised black plate round a screen, glossy on the black model, lit on its upper edge"""
-    return P(d, "#111215") + P(d, "url(#n3G)", 'opacity=".75"') + P(d, "none", f'stroke="#000" stroke-width=".45" opacity=".8"') + P(d, "none", f'stroke="{edge}" stroke-width=".2" transform="translate(0 .25)" opacity=".6"')
+def rolled(box, depth=2.6, n=7, dark=.5):
+    """shading that makes a flat shape turn away at its edge: rings that darken outwards, then the lit and the shaded side"""
+    step_ = depth / n; o = ""
+    for k in range(n): o += P(rounded(*box, k=(k + .5) * step_), "none", f'stroke="#000" stroke-width="{step_ * 1.15:.2f}" opacity="{dark * (1 - k / n) ** 2:.3f}"')
+    return o + P(rounded(*box, k=.75), "none", 'stroke="url(#n3t1)" stroke-width=".9" opacity=".3"') + P(rounded(*box, k=.55), "none", 'stroke="url(#n3t1)" stroke-width=".3"')
+
+
+def cast(box, reach=2.2, n=6, op=.5, dx=.5, dy=.8):
+    """soft shadow of a slightly raised part"""
+    return "".join(P(rounded(*box, k=-reach * k / n), "#000", f'transform="translate({dx} {dy})" opacity="{op / n:.3f}"') for k in range(n))
+
+
+def btn(x, y, r, label="", col="#fff", fill="url(#n3k1)"):
+    """domed button standing in a round well"""
+    c = lambda r_, f, e="", a=0, b=0: f'<circle cx="{x + a:g}" cy="{y + b:g}" r="{r_:.2f}" fill="{f}" {e}/>'
+    o = c(r + .75, "#08090a") + c(r + .75, "none", 'stroke="url(#n3t3)" stroke-width=".35"') + c(r, "#000", 'opacity=".55"', .35, .6)
+    o += c(r, fill) + c(r - .12, "none", 'stroke="url(#n3t2)" stroke-width=".55"') + c(r - .2, "none", 'stroke="url(#n3t1)" stroke-width=".32" opacity=".8"')
+    o += f'<ellipse cx="{x - r * .24:.2f}" cy="{y - r * .5:.2f}" rx="{r * .5:.2f}" ry="{r * .24:.2f}" fill="#fff" opacity=".1" transform="rotate(-24 {x - r * .24:.2f} {y - r * .5:.2f})"/>'
+    return o + (tm(label, x + .1, y + r * .42 + .16, r * 1.05, "#000", "m", 600) + tm(label, x, y + r * .42, r * 1.05, col, "m", 600) if label else "")
+
+
+def panel(box, screen):
+    """the glossy black plate round a screen: it stands a little proud of the paint, and the glass is sunk into it"""
+    x, y, w, h = screen; glass = (x - 1.1, y - 1.1, w + 2.2, h + 2.2, .7, .7, .7, .7)
+    o = cast(box, 1.8, 5, .55, .3, .5) + P(rounded(*box), "#0d0e10") + P(rounded(*box), "url(#n3g1)")
+    o += P(rounded(*box, k=.45), "none", 'stroke="url(#n3t1)" stroke-width=".7" opacity=".22"') + P(rounded(*box, k=.2), "none", 'stroke="url(#n3t1)" stroke-width=".26" opacity=".8"') + P(rounded(*box, k=.15), "none", 'stroke="url(#n3t2)" stroke-width=".4"')
+    return o + P(rounded(*glass), "#030304") + P(rounded(*glass, k=-.12), "none", 'stroke="url(#n3t3)" stroke-width=".3"')
+
+
+LID, BASE = (0, 0, 160, 80.2, 16, 16, 0, 0), (0, 91.6, 160, 81, 0, 0, 15.6, 15.6)
+
+
+def hole(x, y, r):
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="#020203"/><circle cx="{x}" cy="{y}" r="{r + .1:.2f}" fill="none" stroke="url(#n3t3)" stroke-width=".22"/>'
 
 
 def body():
     n = world.NIGHT
-    rim = "#7c838e" if n else "#45484e"
-    lo = "M0 91.6H160V157A15.6 15.6 0 0 1 144.4 172.6H15.6A15.6 15.6 0 0 1 0 157Z"
-    ground = "" if n else P("M0 16A16 16 0 0 1 16 0H144A16 16 0 0 1 160 16V157A15.6 15.6 0 0 1 144.4 172.6H15.6A15.6 15.6 0 0 1 0 157Z", "#000", 'transform="translate(0 1.1)" opacity=".22"') + f'<ellipse cx="80" cy="173" rx="74" ry="2.4" fill="url(#n3W)"/>'
-    # lid: paint, flake, sheen and a lit rim
     o = ""  # the lid itself is painted by lid()
     # rubber feet, camera, infrared lamp
-    for x in (41.8, 118.2): o += f'<circle cx="{x}" cy="4.6" r="2.1" fill="#111214" stroke="#45494f" stroke-width=".25"/><circle cx="{x - .5}" cy="4.1" r=".8" fill="#fff" opacity=".1"/>'
-    o += '<circle cx="80" cy="4.8" r="2.6" fill="#08090a" stroke="#4a4e55" stroke-width=".3"/><circle cx="80" cy="4.8" r="1.3" fill="#1b2230"/><circle cx="79.6" cy="4.4" r=".45" fill="#9fb4d8" opacity=".55"/>'
-    o += '<circle cx="83.6" cy="4.8" r=".85" fill="#0b0b0d" stroke="#3a3d42" stroke-width=".2"/><circle cx="83.6" cy="4.8" r=".35" fill="#3a1418"/>'
+    for x in (41.8, 118.2): o += f'<circle cx="{x}" cy="4.8" r="2.5" fill="#0a0b0c"/><circle cx="{x}" cy="4.8" r="2.5" fill="none" stroke="url(#n3t3)" stroke-width=".25"/><circle cx="{x}" cy="4.7" r="1.95" fill="url(#n3k1)" opacity=".55"/>'
+    o += '<circle cx="80" cy="4.8" r="2.7" fill="#060607"/><circle cx="80" cy="4.8" r="2.7" fill="none" stroke="url(#n3t3)" stroke-width=".3"/><circle cx="80" cy="4.8" r="1.9" fill="#0d0f14" stroke="#2c3038" stroke-width=".25"/><circle cx="80" cy="4.8" r="1.15" fill="#18243c"/><circle cx="79.55" cy="4.3" r=".42" fill="#c4d4f5" opacity=".75"/><circle cx="80.5" cy="5.4" r=".22" fill="#8aa0d0" opacity=".5"/>'
+    o += hole(84, 4.8, .8) + '<circle cx="84" cy="4.8" r=".4" fill="#4a1418"/>'
     for x in (12.1, 147.9):
-        for y in (10.4, 76.9): o += R(x - 1.5, y - 1.5, 3, 3, "#141518", 'rx=".9" stroke="#3b3f45" stroke-width=".18"')
-        o += "".join(f'<circle cx="{x + a}" cy="{38.5 + b}" r=".62" fill="#050506"/>' for a, b in ((0, -3.8), (-3.8, 0), (0, 0), (3.8, 0), (0, 3.8)))
+        for y in (10.4, 76.2): o += R(x - 1.5, y - 1.5, 3, 3, "#17181b", 'rx="1"') + R(x - 1.5, y - 1.5, 3, 3, "none", 'rx="1" stroke="url(#n3t3)" stroke-width=".28"')
+        o += "".join(hole(x + a, 38.5 + b, .68) for a, b in ((0, -3.8), (-3.8, 0), (0, 0), (3.8, 0), (0, 3.8)))
     # the two sliders on the side edges, with their printed marks
-    o += R(-.5, 52, 1.1, 16, "#060607", 'rx=".4"') + R(-.75, 58.6, 1.4, 2.8, "#5b6068", 'rx=".3"')
-    o += R(159.4, 52, 1.1, 16, "#060607", 'rx=".4"') + R(159.35, 64.6, 1.4, 2.8, "#8d9299", 'rx=".3"')
-    for x, s in ((5.1, 1), (154.9, -1)): o += poly([(x, 54), (x + s * 1.5, 54), (x, 65)], "#4a4e55")
-    o += tm("VOL.", 7, 61.6, 2.2, "#5d626a", w=700) + tm("OFF", 5.4, 67.6, 1.8, "#5d626a", w=700) + tm("3D", 153, 61.6, 2.2, "#5d626a", "r", 700) + tm("OFF", 154.6, 67.6, 1.8, "#5d626a", "r", 700)
-    # plate round the upper screen, then the glass with its black border
-    o += panel("M25.3 9.7H134.7Q136.5 9.7 136.5 11.5V80.2H23.5V11.5Q23.5 9.7 25.3 9.7Z", "#5a5f67")
-    o += R(UP[0] - .9, UP[1] - .9, UP[2] + 1.8, UP[3] + 1.8, "#050506", 'rx=".5"') + R(UP[0] - .9, UP[1] - .9, UP[2] + 1.8, UP[3] + 1.8, "url(#n3G)", 'rx=".5"')
-    inner, o = o, ""
-    # lower half, then the hinge barrel across the whole width: two knuckles of the lid, the long one of the base
-    o += P(lo, "url(#n3L)") + P(lo, "url(#n3F)") + P(lo, "url(#n3S)", 'opacity=".7"') + P(lo, "none", f'stroke="{rim}" stroke-width=".32"')
-    for a, b, rr in ((0, 15.6, 3), (15.9, 144.5, .6), (144.8, 160, 3)):
-        l = rr if a == 0 else .6; r_ = rr if b == 160 else .6
-        d = f"M{a + l} 80.2H{b - r_}Q{b} 80.2 {b} {80.2 + r_}V{91.6 - r_}Q{b} 91.6 {b - r_} 91.6H{a + l}Q{a} 91.6 {a} {91.6 - l}V{80.2 + l}Q{a} 80.2 {a + l} 80.2Z"
-        o += P(d, "url(#n3H)", f'stroke="{rim if a in (0, 144.8) else "#050506"}" stroke-width=".25"') + R(a + 1, 82.6, b - a - 2, .3, "#fff", 'opacity=".16"')
-    o += R(0, 80, 160, .35, "#000", 'opacity=".7"')
-    o += f'<rect x="151.3" y="85.75" width="1.8" height="1.1" rx=".4" fill="#141518" stroke="#3b3f45" stroke-width=".15"/>'
-    # raised plate round the touch screen, running out to the front edge
-    o += panel("M34.1 92.8H125.9Q127.3 92.8 127.3 94.2V172.6H32.7V94.2Q32.7 92.8 34.1 92.8Z", "#5a5f67")
-    o += R(LO[0] - .9, LO[1] - .9, LO[2] + 1.8, LO[3] + 1.8, "#050506", 'rx=".5"') + R(LO[0] - .9, LO[1] - .9, LO[2] + 1.8, LO[3] + 1.8, "url(#n3G)", 'rx=".5"')
-    o += R(74.65, 165.05, 10.7, 5.1, "#17181b", 'rx="2.5" stroke="#3d4147" stroke-width=".25"') + P("M78.6 168.6V167.2L80 166L81.4 167.2V168.6H80.5V167.8H79.5V168.6Z", "#9aa0a8")
-    o += '<circle cx="118.1" cy="167.6" r=".45" fill="#000"/>' + tm("MIC", 118.1, 166.4, 1.4, "#5d626a", "m", 700)
-    # power, charge and wireless lamps along the front edge
+    for x, yy, c in ((-.5, 58.6, "#747a84"), (159.4, 64.6, "#a4a9b1")): o += R(x, 52, 1.1, 16, "#030304", 'rx=".4"') + R(x - .2, yy, 1.4, 2.8, c, 'rx=".3"') + R(x - .2, yy, 1.4, .5, "#fff", 'rx=".25" opacity=".4"')
+    for x, s in ((5.1, 1), (154.9, -1)): o += poly([(x, 54), (x + s * 1.5, 54), (x, 65)], "#70757e")
+    o += tm("VOL.", 7, 61.6, 2.2, "#80858e", w=700) + tm("OFF", 5.4, 67.6, 1.8, "#80858e", w=700) + tm("3D", 153, 61.6, 2.2, "#80858e", "r", 700) + tm("OFF", 154.6, 67.6, 1.8, "#80858e", "r", 700)
+    inner = o + panel((23.5, 9.7, 113, 70.5, 2, 2, 0, 0), UP) + glare(UP) + R(0, 74.6, 160, 5.6, "url(#n3v2)", 'opacity=".75"')  # the lid sinks towards the hinge
+    # the base
+    b = rounded(*BASE); o = P(b, "url(#n3L)") + P(b, "url(#n3p)") + P(b, "url(#n3F)") + rolled(BASE, 3, 8, .55)
+    o += panel((32.7, 92.8, 94.6, 79.8, 1.6, 1.6, 0, 0), LO)
+    # hinge barrel across the whole width: two knuckles of the lid, the long one of the base, and the dark they leave on either side
+    o += R(0, 91.4, 160, 5, "url(#n3v1)") + R(.3, 80, 159.4, 11.8, "#040405", 'rx="2"')
+    for a, w in ((0, 15.5), (16, 128.4), (144.9, 15.1)):
+        k = (a, 80.2, w, 11.4, *((3.2, .7, .7, 3.2) if a == 0 else (.7, 3.2, 3.2, .7) if a > 100 else (.7,) * 4))
+        o += P(rounded(*k), "url(#n3H)") + P(rounded(*k, k=.12), "none", 'stroke="url(#n3t2)" stroke-width=".3"') + R(a + 1.2, 82.5, w - 2.4, .9, "#fff", 'rx=".45" opacity=".1"') + R(a + 1.6, 82.75, w - 3.2, .3, "#fff", 'rx=".15" opacity=".34"')
+        o += P(rounded(*k), f"url(#n3v{5 if w < 20 else 6})")
+    o += R(151.2, 85.7, 2, 1.2, "#060607", 'rx=".5"') + R(151.2, 85.7, 2, 1.2, "none", 'rx=".5" stroke="url(#n3t3)" stroke-width=".18"')
+    # home button, microphone, lamps along the front edge
+    home = (74.4, 164.9, 11.2, 5.3, 2.6, 2.6, 2.6, 2.6)
+    o += P(rounded(*home, k=-.35), "#020203") + P(rounded(*home, k=-.4), "none", 'stroke="url(#n3t3)" stroke-width=".25"') + P(rounded(*home), "url(#n3B)") + P(rounded(*home, k=.15), "none", 'stroke="url(#n3t1)" stroke-width=".25" opacity=".7"') + P("M78.6 168.8V167.4L80 166.2L81.4 167.4V168.8H80.5V168H79.5V168.8Z", "#b6bbc3")
+    o += hole(118.1, 167.6, .4) + tm("MIC", 118.1, 166.4, 1.4, "#777c85", "m", 700)
     for x, c in ((126.5, "#46b6ff"), (134.5, "#2a1d17"), (142.3, "#ffbf3a")):
-        o += R(x - 1.2, 171.5, 2.4, .7, c, 'rx=".3"') + (R(x - 2, 171.1, 4, 1.5, c, 'rx=".7" opacity=".25"') if c != "#2a1d17" else "")
-    # slide pad and D-pad
-    o += '<circle cx="16.8" cy="109.2" r="11.1" fill="#0c0d0f"/><circle cx="16.8" cy="108.9" r="11.1" fill="none" stroke="#3d4147" stroke-width=".3"/><circle cx="16.8" cy="108.9" r="9.6" fill="#121316" stroke="#000" stroke-width=".3"/><circle cx="16.8" cy="109.4" r="7.2" fill="#000" opacity=".7"/>'
-    cap = '<circle cx="16.8" cy="108.9" r="7" fill="url(#n3K)" stroke="#060607" stroke-width=".25"/><circle cx="16.8" cy="108.9" r="5.6" fill="url(#n3C)" opacity=".25"/>'
-    o += f'<g>{cap}{P("M11.4 105.6A6.2 6.2 0 0 1 19.6 103.3", "none", "stroke=\"#fff\" stroke-width=\".35\" opacity=\".25\" stroke-linecap=\"round\"")}</g>'
-    dp = "M13.4 124.7H20.2V131.1H26.6V137.9H20.2V144.3H13.4V137.9H7V131.1H13.4Z"
-    o += P(dp, "#000", 'transform="translate(0 .45)" opacity=".7"') + P(dp, "url(#n3K)", 'stroke="#060607" stroke-width=".25" stroke-linejoin="round"')
-    o += P("M16.8 126.4v2.6M16.8 140v2.6M8.7 134.5h2.6M22.3 134.5h2.6", "none", 'stroke="#8d939b" stroke-width=".35" opacity=".8"')
+        lit = c != "#2a1d17"
+        o += ("".join(f'<ellipse cx="{x}" cy="171.5" rx="{a}" ry="{b_}" fill="{c}" opacity=".1"/>' for a, b_ in ((1.6, .6), (2, .8), (2.5, .95), (3, 1.05))) if lit else "") + R(x - 1.3, 171.2, 2.6, .85, "#050506", 'rx=".4"') + R(x - 1.1, 171.35, 2.2, .55, c, 'rx=".27"') + (R(x - .8, 171.4, 1.1, .2, "#fff", 'rx=".1" opacity=".8"') if lit else "")
+    # slide pad: a dished cap with a knurled rim, afloat over a deep well
+    X, Y = 16.8, 109; c = lambda r, f, e="", a=0, b=0: f'<circle cx="{X + a:g}" cy="{Y + b:g}" r="{r}" fill="{f}" {e}/>'
+    o += c(11.2, "#070809") + c(11.2, "none", 'stroke="url(#n3t3)" stroke-width=".45"') + c(10.2, "#101114") + c(9.4, "#030304", 'opacity=".8"', .3, .5)
+    o += "".join(c(q, "#000", 'opacity=".22"', .6, 1) for q in (7.6, 8, 8.5)) + c(7.3, "url(#n3k1)") + c(7.2, "none", 'stroke="url(#n3t2)" stroke-width=".5"') + c(7.1, "none", 'stroke="url(#n3t1)" stroke-width=".4"')
+    o += c(6.4, "none", 'stroke="#0b0c0e" stroke-width=".9" stroke-dasharray=".28 .39" opacity=".55"') + c(5.7, "url(#n3k2)") + c(5.7, "none", 'stroke="url(#n3t3)" stroke-width=".3" opacity=".9"')
+    # D-pad: bevelled cross in a cross-shaped well, dished in the middle
+    def cross(k):  # k mm larger all round
+        a, h, q = 3.4 + k, 9.8 + k, .7
+        pts = [(-a, -h), (a, -h), (a, -a), (h, -a), (h, a), (a, a), (a, h), (-a, h), (-a, a), (-h, a), (-h, -a), (-a, -a)]
+        return "M" + "L".join(f"{16.8 + p:.2f} {134.5 + t:.2f}" for p, t in pts) + "Z"
+    J = 'stroke-linejoin="round"'
+    o += P(cross(.7), "#040405", f'stroke="#040405" stroke-width=".9" {J}') + P(cross(1.1), "none", f'stroke="url(#n3t3)" stroke-width=".3" {J}') + P(cross(0), "#000", 'transform="translate(.4 .7)" opacity=".7"')
+    o += P(cross(-.2), "url(#n3kd)", f'stroke="url(#n3kd)" stroke-width=".7" {J}') + P(cross(-.05), "none", f'stroke="url(#n3t2)" stroke-width=".6" {J}') + P(cross(-.35), "none", f'stroke="url(#n3t1)" stroke-width=".34" opacity=".75" {J}')
+    o += '<circle cx="16.8" cy="134.5" r="2.7" fill="url(#n3k2)" opacity=".75"/>'
+    for a in (0, 90, 180, 270): o += f'<g transform="rotate({a} 16.8 134.5)"><path d="M16.8 126.6v2.7" stroke="#050506" stroke-width=".75" stroke-linecap="round"/><path d="M17 126.8v2.6" stroke="#8b919b" stroke-width=".2" stroke-linecap="round"/></g>'
     # C-stick, ABXY, START / SELECT
-    o += '<circle cx="134.9" cy="100.2" r="3.4" fill="#08090a" stroke="#3d4147" stroke-width=".25"/>' + btn(134.9, 100.2, 2.6, fill="url(#n3C)")
-    for l, dx, dy, c in (("X", 0, -8.3, "#4e8cff"), ("Y", -8.6, 0, "#35b858"), ("A", 8.6, 0, "#ff4a4a"), ("B", 0, 8.1, "#f2c230")):
-        o += btn(143.5 + dx, 117.9 + dy, 4, l, c)
-    for y, l in ((144, "START"), (153.9, "SELECT")): o += btn(134.9, y, 2.5) + tm(l, 138, y + 1, 2.2, "#666b73", w=700)
-    return ground, inner, o, P(lo, "#000", 'class="n3q"')
+    o += btn(134.9, 100.2, 2.6, fill="url(#n3C)")
+    for l, dx, dy, k in (("X", 0, -8.3, "#5b96ff"), ("Y", -8.6, 0, "#3fc764"), ("A", 8.6, 0, "#ff5252"), ("B", 0, 8.1, "#f7ca3e")): o += btn(143.5 + dx, 117.9 + dy, 4, l, k)
+    for y, l in ((144, "START"), (153.9, "SELECT")): o += btn(134.9, y, 2.4) + tm(l, 138.4, y + .9, 2.2, "#8a8f98", w=700)
+    return "", inner, o, P(b, "#000", 'class="n3q"')
 
 
 # ---- the lid ---------------------------------------------------------------
@@ -182,21 +229,28 @@ def lid(inner):
     rim = "#7c838e" if world.NIGHT else "#45484e"
     def face(k, fill, y1, detail, over):
         """detail moves with the lid; over is the paint's sheen, which fades as the lid tilts"""
-        ends = lambda m, body: f'<g class="n3{k}{"l" if m else "r"}"><g transform="translate(80 0) {"scale(-1 1) " if m else ""}translate(0 {-AXIS})">{body}</g></g>'
-        plain = P(f"M-40 0H64A16 16 0 0 1 80 16V{y1}H-40Z", "#2b2e33", f'stroke="{rim}" stroke-width=".15"')
-        half = P(f"M-40 0H64A16 16 0 0 1 80 16V{y1}H-40Z", fill) + P(f"M-40 0H64A16 16 0 0 1 80 16V{y1}H-40Z", "#000", f'class="n3{k}k"') + P(f"M0 0H64A16 16 0 0 1 80 16V{y1}", "none", f'stroke="{rim}" stroke-width=".32"') + P("M0 .6H64A15.4 15.4 0 0 1 79.4 16", "none", 'stroke="#fff" stroke-width=".3" opacity=".22"')
+        ends = lambda m, body: f'<g class="n3{k}{"l" if m else "r"}"><g transform="translate(80 0) {"scale(-1 1) " if m else ""}translate(0 {-AXIS})">{body(m)}</g></g>'
+        line = lambda k_, e: P(f"M-40 {k_}H64A{16 - k_} {16 - k_} 0 0 1 {80 - k_} 16V{y1}", "none", e)  # both halves run past the middle, so the line never breaks
+        shape = f"M-40 0H64A16 16 0 0 1 80 16V{y1}H-40Z"
+        def half(m):
+            o = P(shape, fill) + "".join(line(round((q + .5) * .4, 2), f'stroke="#000" stroke-width=".46" opacity="{.5 * (1 - q / 7) ** 2:.3f}"') for q in range(7))
+            return o + line(.8, f'stroke="url(#n3w{k}{m})" stroke-width="1" opacity=".25"') + line(.5, f'stroke="url(#n3w{k}{m})" stroke-width=".28"') + P(shape, "#000", f'class="n3{k}k"')
         # the edge: the outline repeated through the lid's thickness, under the face that shows
-        deep = "".join(f'<g class="n3e{e}">{ends(1, plain)}{ends(0, plain)}</g>' for e in ((3, 2, 1) if k == "i" else (0, 1, 2)))
+        plain = lambda e: lambda m: P(shape, ("#17191c", "#1d1f23", "#25282d", "#2b2e33")[e]) + line(0, f'stroke="{rim}" stroke-width=".15"')
+        deep = "".join(f'<g class="n3e{e}">{ends(1, plain(e))}{ends(0, plain(e))}</g>' for e in ((3, 2, 1) if k == "i" else (0, 1, 2)))
         o = ends(1, half) + ends(0, half) + f'<g class="n3{k}d"><g transform="translate(0 {-AXIS})"><g class="n3{k}s">{over}</g>{detail}</g></g>'
         return f'<g class="n3{k}">{deep}' + (o if k == "i" else f'<g class="n3e3">{o}</g>') + "</g>"
     # the back: the same metallic paint, a pair of camera lenses near the free edge
     up = "M0 16A16 16 0 0 1 16 0H144A16 16 0 0 1 160 16V80.2H0Z"
     top = "M0 16A16 16 0 0 1 16 0H144A16 16 0 0 1 160 16V83H0Z"
-    over = P(top, "url(#n3F)") + P(top, "url(#n3Z)") + P("M3 17A14 14 0 0 1 17 3H143A14 14 0 0 1 157 17V83", "none", 'stroke="#fff" stroke-width=".25" opacity=".1"')
+    over = P(top, "url(#n3F)") + P(top, "url(#n3Z)") + P(top, "url(#n3Y)") + P("M0 77H160V83H0Z", "url(#n3v2)", 'opacity=".8"')
     back = ""
-    for x in (62.5, 97.5): back += f'<circle cx="{x}" cy="10.5" r="3.5" fill="#08090a" stroke="#565b63" stroke-width=".35"/><circle cx="{x}" cy="10.5" r="1.9" fill="#1b2230"/><circle cx="{x - .6}" cy="11.2" r=".6" fill="#9fb4d8" opacity=".6"/>'
-    o = f'<g transform="translate(0 {AXIS})">' + f'<g class="n3t"><rect x="-80" width="160" height="1" fill="#2b2e33"/></g>'
-    o += face("i", "url(#n3B)", 80.2, inner, P(up, "url(#n3F)") + P(up, "url(#n3S)")) + face("x", "url(#n3X)", 83, back, over) + "</g>"
+    for x in (62.5, 97.5):
+        c = lambda r_, f_, e="", a=0, b=0: f'<circle cx="{x + a:g}" cy="{10.5 + b:g}" r="{r_}" fill="{f_}" {e}/>'
+        # lit from the hinge side, since this face hangs upside down
+        back += c(3.9, "#000", 'opacity=".35"', .3, -.5) + c(3.6, "#0a0b0d") + c(3.45, "none", 'stroke="#8d939d" stroke-width=".3" opacity=".7"') + c(2.7, "#050608", 'stroke="#23262c" stroke-width=".35"') + c(1.7, "#16233c") + c(1.05, "#0a1020") + c(.55, "#cfdcf8", 'opacity=".8"', -.65, .75) + c(.28, "#7f96cc", 'opacity=".6"', .7, -.7)
+    o = f'<g transform="translate(0 {AXIS})">' + f'<g class="n3t"><rect x="-80" width="160" height="1" fill="url(#n3t4)"/></g>'
+    o += face("i", "url(#n3B)", 80.2, inner, P(up, "url(#n3P)") + P(up, "url(#n3F)")) + face("x", "url(#n3X)", 83, back, over) + "</g>"
     path = swing(); f = lambda v: f"{v:.3f}".rstrip("0").rstrip(".") if abs(v) >= .0005 else "0"
     def run(name, css, show=None):
         """one keyframes rule from css(angle); show(angle) hides the face while its other side is up"""
@@ -214,12 +268,12 @@ def lid(inner):
     for k, on, hold in (("i", lambda a: a <= 90, lambda a: min(a, 90)), ("x", lambda a: a >= 90, lambda a: max(a, 90))):  # a hidden face stays edge-on
         for side, sg in (("r", -1), ("l", 1)): css += run(f"n3{k}{side}", lambda a: f"transform:scaleY({f(pose(hold(a))[1])}) skewX({f(sg * lean_(hold(a)))}deg)")
         css += run(f"n3{k}d", lambda a: f"transform:translateX(80px) scale({f(1 + (pose(hold(a))[0] - 1) * .35)},{f(pose(hold(a))[1])}) translateX(-80px)")
-        css += run(f"n3{k}", lambda a: "opacity:1", on) + run(f"n3{k}k", lambda a: f"opacity:{f(.5 * math.sin(math.radians(a)))}") + run(f"n3{k}s", lambda a: f"opacity:{f(1 - math.sin(math.radians(a)))}") + f".n3{k}k{{opacity:0}}"
+        css += run(f"n3{k}", lambda a: "opacity:1", on) + run(f"n3{k}k", lambda a: f"opacity:{f(.5 * math.sin(math.radians(a)))}") + run(f"n3{k}s", lambda a: f"opacity:{f(max(0, 1 - 1.7 * math.sin(math.radians(a))))}") + f".n3{k}k{{opacity:0}}"
     for e in (1, 2, 3): css += run(f"n3e{e}", lambda a: f"transform:translateY({f(-pose(a)[2] * e / 3)}px)")
     css += ".n3x,.n3t{visibility:hidden}"
     def edge(a):
         """half width of the straight slab that closes the edge: as far into the round corners as the thickness still covers"""
-        s, d, t = pose(a); i = next(i / 4 for i in range(65) if (16 - math.sqrt(256 - (16 - i / 4) ** 2)) * abs(d) <= t * .3)
+        s, d, t = pose(a); i = next(i / 4 for i in range(65) if (16 - math.sqrt(256 - (16 - i / 4) ** 2)) * abs(d) <= t * .1)
         return s * (1 - i / 80)
     css += run("n3t", lambda a: f"transform:translate(80px,{f(-REACH * pose(a)[1] - pose(a)[2])}px) scale({f(edge(a))},{f(max(.001, pose(a)[2]))})", lambda a: 2 < a < 178)
     # the shadow on the desk follows the lid down; the lower half darkens under it
@@ -319,7 +373,8 @@ def desk(phone, ground):
     o += grad("radial", "n3J", ((0, "#ffc98a" if n else "#fff0d8", .3 if n else .26), (1, "#ffc98a" if n else "#fff0d8", 0)), 'gradientUnits="userSpaceOnUse" cx="10" cy="20" r="170"') + R(-90, -12, 340, 212, "url(#n3J)")
     o += grad("radial", "n3V", ((.45, "#000", 0), (1, "#000", .55 if n else .32)), 'gradientUnits="userSpaceOnUse" cx="80" cy="80" r="200"') + R(-90, -12, 340, 212, "url(#n3V)")
     # the console's shadow, built of stacked rounded plates
-    o += '<g class="n3g">' + "".join(f'<rect x="{2.5 - k:g}" y="{5 - k:g}" width="{160 + 2 * k:g}" height="{172 + 2 * k:g}" rx="{15 + k:g}" fill="#000" opacity="{.13 if n else .1}"/>' for k in (0, 1, 2, 3.2, 4.6, 6.2)) + ground + "</g>"
+    shade = lambda dx, dy, reach, n_, op: "".join(f'<rect x="{dx - reach * k / n_:.2f}" y="{5 + dy - reach * k / n_:.2f}" width="{160 + 2 * reach * k / n_:.2f}" height="{168 + 2 * reach * k / n_:.2f}" rx="{16 + reach * k / n_:.2f}" fill="#000" opacity="{op / n_:.4f}"/>' for k in range(n_))
+    o += '<g class="n3g">' + shade(5, 5, 11, 16, .62 if n else .5) + shade(1.5, 1.8, 2.6, 6, .7 if n else .6) + ground + "</g>"
     return o if phone else o + mug(n, grad)
 
 
@@ -364,6 +419,12 @@ def flat_wall(mv):
     return mv[:i] + f'<g id="n3s">{inner}</g><g class="n3w"><use href="#n3s"/></g>' + mv[j:]
 
 
+def glare(screen, cls=""):
+    """the lamp's reflection on a screen's glass, and the shadow its frame throws on the picture"""
+    x, y, w, h = screen; c = f' class="{cls}"' if cls else ""
+    return f'<g{c}>' + P(f"M{x} {y}H{x + w * .62:.2f}L{x + w * .3:.2f} {y + h}H{x}Z", "url(#n3g2)") + P(f"M{x + w * .68:.2f} {y}h{w * .06:.2f}L{x + w * .42:.2f} {y + h}h-{w * .06:.2f}Z", "#fff", 'opacity=".035"') + R(x, y, w, 2.2, "url(#n3v1)", 'opacity=".7"') + R(x, y, 1.6, h, "url(#n3v3)", 'opacity=".55"') + "</g>"
+
+
 def handheld(D, phone=False):
     GLYPHS.clear()
     mv = opening.opening(D, 1.38 if phone else 1, ON)
@@ -383,9 +444,10 @@ def handheld(D, phone=False):
     # the screens go dark and the lid comes down; the loop starts over on that same shut console, so there is no seam to hide
     css += kf("n3v", [(0, "opacity:1"), (ON, "opacity:1"), (ON + .25, "opacity:0"), (opening.OFF, "opacity:0"), (opening.OFF + .3, "opacity:1")]) + ".n3v{opacity:0}"
     css += kf("n3m", [(0, "opacity:0"), (LIFT + SWING + .02, "opacity:0"), (LIFT + SWING + .1, "opacity:1"), (SHUT - .1, "opacity:1"), (SHUT - .02, "opacity:0")])
+    css += kf("n3r", [(0, "opacity:1"), (HOLD + .1, "opacity:1"), (HOLD + ZOOM * .6, "opacity:0"), (out + ZOOM * .5, "opacity:0"), (out + ZOOM, "opacity:1")]) + ".n3r{opacity:0}"
     # the kick tab is tapped once while the console is in view
-    css += kf("n3f", [(0, "opacity:0"), (4.25, "opacity:0"), (4.3, "opacity:.55"), (4.65, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [4.25], .2, "translateY(1px)") + "@media(prefers-reduced-motion:reduce){.n3z,.n3o,.n3w,.n3m,.n3f,.n3k,.n3v{animation:none}}"
+    css += kf("n3f", [(0, "opacity:0"), (4.25, "opacity:0"), (4.3, "opacity:.55"), (4.65, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [4.25], .2, "translateY(1px)") + "@media(prefers-reduced-motion:reduce){.n3z,.n3o,.n3w,.n3m,.n3r,.n3f,.n3k,.n3v{animation:none}}"
     ground, inner, base, shade = body(); lcss, cover = lid(inner); css += lcss
-    con = desk(phone, ground) + base + f'<svg x="{LO[0]:g}" y="{LO[1]:g}" width="{LO[2]:g}" height="{LO[3]:g}" viewBox="0 0 320 240">{lower()}{R(0, 0, 320, 240, "#06070a", 'class="n3v"')}</svg>' + shade + cover
+    con = desk(phone, ground) + base + f'<svg x="{LO[0]:g}" y="{LO[1]:g}" width="{LO[2]:g}" height="{LO[3]:g}" viewBox="0 0 320 240">{lower()}{R(0, 0, 320, 240, "#06070a", 'class="n3v"')}</svg>' + glare(LO) + shade + cover
     o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"{head[head.index(" role"):]}<defs>{defs()}{keep()}</defs><style>{css}</style>'
-    return o + R(0, 0, 1280, 720, "#000") + f'<g class="n3z"><g class="n3o">{con}</g><g class="n3m">{movie}</g></g></svg>'
+    return o + R(0, 0, 1280, 720, "#000") + f'<g class="n3z"><g class="n3o">{con}</g><g class="n3m">{movie}{glare(UP, "n3r")}</g></g></svg>'
