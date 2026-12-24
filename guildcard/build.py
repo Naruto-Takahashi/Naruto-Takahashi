@@ -246,17 +246,18 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
     # <picture> keeps GitHub from wrapping images in links, which would swallow the click on <summary>
     # the query string changes with the content, so GitHub's image cache never serves a stale page
     src = lambda n: f"./assets/guildcard/{n}.svg?v={hashlib.sha256(svg[n].encode()).hexdigest()[:8]}"
-    def img(n, w, alt):  # w: percent, or pixels when written as a string
+    def img(n, w, alt, *, align_middle=False):  # w: percent, or pixels when written as a string
         s = ""
         for v, q in (("-m-night", "(max-width: 600px) and (prefers-color-scheme: dark)"), ("-m", "(max-width: 600px)"), ("-night", "(prefers-color-scheme: dark)")):
             if n + v in svg:
                 s += f'<source media="{q}" srcset="{src(n + v)}">'
-        return f'<picture>{s}<img src="{src(n)}" width="{w if isinstance(w, str) else f'{w}%'}" alt="{html.escape(alt)}"{" align=absmiddle" if w == 91 else ""}></picture>'
+        return f'<picture>{s}<img src="{src(n)}" width="{w if isinstance(w, str) else f'{w}%'}" alt="{html.escape(alt)}"{" align=absmiddle" if align_middle else ""}></picture>'
     o = [img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), ""]
     inner = []
+    quest_width = 94  # Leave room for the native disclosure marker on narrow screens.
     for i, q in enumerate(quests):
-        inner += ['<details name="quest">', f'<summary>{img(f"quest-{i + 1}-row", 91, q["title"])}</summary>',
-                  f'<a href="https://github.com/{cfg["user"]}/{q["name"]}">{img(f"quest-{i + 1}", 100, q["title"] + "の依頼書")}</a>', "</details>"]
+        inner += ['<details name="quest">', f'<summary>{img(f"quest-{i + 1}-row", quest_width, q["title"], align_middle=True)}</summary>',
+                  f'<a href="https://github.com/{cfg["user"]}/{q["name"]}">{img(f"quest-{i + 1}", quest_width, q["title"] + "の依頼書")}</a>', "</details>"]
     bar = {f: img("menu-" + f, 100, f"{t}: {sub}") for t, sub, _, _, f in MENU}
     # 410px twice fits GitHub's column (846px on the profile, 838px on a branch) with a scrollbar; phones stack them
     o += [bar["card"], "", img("cover", 100, "ギルドカードの表紙"), "", '<p align="center">', *(img(k, "410", f"{t}の画面") for k, t in SHEETS.items()), "</p>", "",
