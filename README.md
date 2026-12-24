@@ -1,12 +1,12 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=360a3b1a"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=c975bd85"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=244ec5e9"><img src="./assets/guildcard/opening.svg?v=503416de" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=cfe24415"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=3a17fe58"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=45a06fd2"><img src="./assets/guildcard/opening.svg?v=086972fe" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
 
 <picture><img src="./assets/guildcard/menu-card.svg?v=2d39ab2b" width="100%" alt="ギルドカード: 自己紹介と記録"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=7f0f5c29"><img src="./assets/guildcard/cover.svg?v=95548ffa" width="100%" alt="ギルドカードの表紙"></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=7a99758e" width="410" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=f49ae524" width="410" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=f762afeb" width="410" alt="オトモの画面"></picture>
 <picture><img src="./assets/guildcard/weapon.svg?v=1749f62f" width="410" alt="武器使用頻度の画面"></picture>
 <picture><img src="./assets/guildcard/diary.svg?v=5047bc3d" width="410" alt="狩人生活日記の画面"></picture>
@@ -57,7 +57,7 @@
 
 <picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=eece65fa"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=7ad89c9f"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=26ab7d3f"><img src="./assets/guildcard/box.svg?v=e05671c1" width="100%" alt="アイテムボックスの画面"></picture>
 
-<sub>本作品はカプコンの知的財産を利用した二次創作です。非公式であり、画像はすべて自作です。オトモの元になった各AIの名称と意匠は、それぞれの提供元に帰属します。</sub>
+<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>
 <!-- GUILDCARD:END -->
 
 ### About

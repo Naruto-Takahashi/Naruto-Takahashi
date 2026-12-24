@@ -1,8 +1,7 @@
 """The opening movie, first seen on an open New Nintendo 3DS LL (metallic black) lying on a desk at night;
 after a couple of seconds the view closes in until the upper screen fills the frame, and stays there.
 The console is drawn in its own millimetres (body 160 x 93.5 per half, screens 106.2 x 63.72 and 84.96 x 63.72)."""
-import base64, math, re
-from pathlib import Path
+import math, re
 import draw, opening, world
 from pages import *
 
@@ -224,10 +223,56 @@ def lower():
 
 
 def desk(phone):
-    """walnut under a lamp and a mug of coffee, rendered by desk/render.py with the console's own shadow; lines up in millimetres"""
-    x, y, w, h = (-23, -1.9375, 206, 115.875) if phone else (-84, -5.95, 328, 184.5)
-    raw = (Path(__file__).parent / "desk" / f"{'night' if world.NIGHT else 'day'}{'-m' if phone else ''}.webp").read_bytes()
-    return f'<image x="{x}" y="{y}" width="{w}" height="{h}" href="data:image/webp;base64,{base64.b64encode(raw).decode()}"/>'
+    """a tidy desk in the console's own manner: smooth shading, thin lit edges, clean seams. No filters, so the zoom stays light"""
+    n = world.NIGHT; rnd = random.Random(12)
+    base, dark, lite, seam, edge = ("#3b2a20", "#2a1c15", "#4a3528", "#140c08", "#6b4c37") if n else ("#6d4e39", "#573b2a", "#805d45", "#2e1d13", "#a47c5e")
+    grad = lambda k, i, stops, a: f'<{k}Gradient id="{i}" {a}>' + "".join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{q}"/>' for o, c, q in stops) + f"</{k}Gradient>"
+    o = R(-90, -12, 340, 200, base)
+    # boards: a few broad bands of figure that bend together around one or two eyes, and a seam with a lit lip
+    ys = (-12, 33, 92, 151, 200)
+    for b, (y0, y1) in enumerate(zip(ys, ys[1:])):
+        tone = (dark, lite, dark, lite)[b]; o += R(-90, y0, 340, y1 - y0, tone, f'opacity="{(.35, .3, .2, .35)[b]}"')
+        ex, ey, ph = rnd.uniform(-60, 230), rnd.uniform(.3, .7), rnd.uniform(0, 6)
+        def line(t):
+            pts = []
+            for k in range(12):
+                x = -92 + k * 31.2; y = y0 + (y1 - y0) * t
+                bend = 9 * math.exp(-((x - ex) / 58) ** 2) * (1 if t > ey else -1) * math.exp(-abs(t - ey) * 3.2)
+                pts.append((x, min(y1 - .6, max(y0 + .6, y + bend + 1.5 * math.sin(x / 47 + ph + t * 2)))))
+            d = f"M{pts[0][0]:.0f} {pts[0][1]:.1f}"
+            for k in range(1, len(pts) - 1): d += f"Q{pts[k][0]:.0f} {pts[k][1]:.1f} {(pts[k][0] + pts[k + 1][0]) / 2:.0f} {(pts[k][1] + pts[k + 1][1]) / 2:.1f}"
+            return d + f"L{pts[-1][0]:.0f} {pts[-1][1]:.1f}"
+        t = .06
+        while t < .96:
+            w = rnd.choice((.35, .5, .8, 1.6, 3.4)); o += P(line(t), "none", f'stroke="{rnd.choice((dark, dark, lite))}" stroke-width="{w}" opacity="{.5 if w < 1 else .32}"'); t += rnd.uniform(.05, .12)
+        if b: o += R(-90, y0 - .45, 340, .9, seam) + R(-90, y0 + .45, 340, .3, edge, 'opacity=".55"')
+    # the lamp's pool and the falloff towards the corners
+    o += grad("radial", "n3J", ((0, "#ffc98a" if n else "#fff0d8", .3 if n else .26), (1, "#ffc98a" if n else "#fff0d8", 0)), 'gradientUnits="userSpaceOnUse" cx="10" cy="20" r="170"') + R(-90, -12, 340, 200, "url(#n3J)")
+    o += grad("radial", "n3V", ((.45, "#000", 0), (1, "#000", .55 if n else .32)), 'gradientUnits="userSpaceOnUse" cx="80" cy="80" r="200"') + R(-90, -12, 340, 200, "url(#n3V)")
+    # the console's shadow, built of stacked rounded plates
+    o += "".join(f'<rect x="{2.5 - k:g}" y="{5 - k:g}" width="{160 + 2 * k:g}" height="{187 + 2 * k:g}" rx="{15 + k:g}" fill="#000" opacity="{.13 if n else .1}"/>' for k in (0, 1, 2, 3.2, 4.6, 6.2))
+    return o if phone else o + mug(n, grad)
+
+
+def mug(n, grad):
+    """glazed mug from above, shaded like the console's sticks and buttons"""
+    cx, cy = 206, 43
+    lt, md, dk = ("#c4b8a9", "#8f8375", "#4b433c") if n else ("#f4eee4", "#d3cabd", "#8f857a")
+    U = 'gradientUnits="userSpaceOnUse"'
+    o = grad("linear", "n3m", ((0, lt, 1), (.5, md, 1), (1, dk, 1)), f'{U} x1="{cx - 24}" y1="{cy - 26}" x2="{cx + 24}" y2="{cy + 26}"')
+    o += grad("linear", "n3i", ((0, dk, 1), (.55, md, 1), (1, lt, 1)), f'{U} x1="{cx - 22}" y1="{cy - 24}" x2="{cx + 22}" y2="{cy + 24}"')
+    o += grad("radial", "n3c", ((0, "#4a2c1b", 1), (.62, "#331c10", 1), (.9, "#22110a", 1), (1, "#5d3820", 1)), f'{U} cx="{cx}" cy="{cy}" r="26.4" fx="{cx + 8}" fy="{cy + 10}"')
+    o += grad("linear", "n3h", ((0, dk, 1), (.3, lt, 1), (.6, md, 1), (1, dk, 1)), f'{U} x1="0" y1="-5" x2="0" y2="5"')
+    o += "".join(f'<circle cx="{cx + 3.5}" cy="{cy + 4.5}" r="{32 + k}" fill="#000" opacity="{.12 if n else .09}"/>' for k in (0, 1.2, 2.6, 4.2, 6))
+    # handle, a short rounded bar turned towards the lower right
+    o += f'<g transform="translate({cx} {cy}) rotate(57)"><rect x="28" y="-3.4" width="25" height="13" rx="6" fill="#000" opacity=".22"/><rect x="26" y="-5" width="25" height="10" rx="5" fill="url(#n3h)" stroke="{dk}" stroke-width=".5"/><path d="M33 -2.6H46.5" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity="{.45 if n else .8}"/></g>'
+    ring = lambda r, f, e="": f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{f}" {e}/>'
+    o += ring(32, "url(#n3m)", f'stroke="{dk}" stroke-width=".5"') + ring(29, "url(#n3i)") + ring(26.6, "#1a0c06") + ring(26.2, "url(#n3c)")
+    arc = lambda r, a, b: f"M{cx + r * math.cos(math.radians(a)):.1f} {cy + r * math.sin(math.radians(a)):.1f}A{r} {r} 0 0 1 {cx + r * math.cos(math.radians(b)):.1f} {cy + r * math.sin(math.radians(b)):.1f}"
+    # lit lip, the shade the near wall throws on the coffee, a thin bright meniscus
+    o += P(arc(30.6, 178, 276), "none", f'stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity="{.6 if n else .95}"') + P(arc(24.6, 165, 290), "none", 'stroke="#000" stroke-width="3.2" opacity=".28"') + P(arc(25.7, 15, 95), "none", 'stroke="#c88f5a" stroke-width=".7" stroke-linecap="round" opacity=".8"')
+    # soft light on the surface
+    return o + f'<ellipse cx="{cx - 8}" cy="{cy - 9}" rx="9" ry="4.6" transform="rotate(-42 {cx - 8} {cy - 9})" fill="{"#ffd9a6" if n else "#fff"}" opacity="{.2 if n else .24}"/><ellipse cx="{cx - 9.5}" cy="{cy - 10.5}" rx="4.6" ry="1.7" transform="rotate(-42 {cx - 9.5} {cy - 10.5})" fill="#fff" opacity="{.28 if n else .42}"/>'
 
 
 # ---- putting it together ---------------------------------------------------

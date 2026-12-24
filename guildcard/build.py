@@ -261,7 +261,7 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
     # 410px twice fits GitHub's column (846px on the profile, 838px on a branch) with a scrollbar; phones stack them
     o += [bar["card"], "", img("cover", 100, "ギルドカードの表紙"), "", '<p align="center">', *(img(k, "410", f"{t}の画面") for k, t in SHEETS.items()), "</p>", "",
           bar["counter"], "", *inner, "", bar["box"], "", img("box", 100, "アイテムボックスの画面")]
-    return "\n".join(o + ["", "<sub>本作品はカプコンの知的財産を利用した二次創作です。非公式であり、画像はすべて自作です。オトモの元になった各AIの名称と意匠は、それぞれの提供元に帰属します。</sub>"])
+    return "\n".join(o + ["", "<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>"])
 
 
 def works_block(cfg: dict, raw: dict) -> str:
