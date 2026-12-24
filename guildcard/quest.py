@@ -361,12 +361,18 @@ def desk_scene(D, phone=False):
     return svg("クエストカウンターの受付", o, css).replace('viewBox="0 0 1280 720"', f'viewBox="{"250 190 780 440" if phone else "0 200 1280 430"}"', 1)
 
 
+# the counter marks each line with its kind of quest, in one colour; the face of the quarry is kept for the sheet
+MARKS = {"狩猟": ("#1f3f78", ["..........111", ".........1111", "........1111.", ".......1111..", "......1111...", ".....1111....", ".1..1111.....", ".11.111......", "..1111.......", "...111.......", "..11.11......", "111...1......", "11..........."]),
+         "研究": ("#15756f", ["1...11111...1", "11.1111111.11", ".11.......11.", ".1..11111..1.", "11.11...11.11", "11.1..1..1.11", "11.1.111.1.11", "11.1..1..1.11", "11.11...11.11", ".1..11111..1.", ".11.......11.", "..111...111..", "....11111...."]),
+         "執筆": ("#96530f", ["..........11.", "........1111.", "......11111..", ".....11.111..", "....11.1111..", "...11.1111...", "...1.1111....", "..11.111.....", "..1.11.......", "..11.........", ".1...........", ".1..11111111.", "1............"])}
+
+
 def qrow(q):
     """one line of the counter's list; tall enough that GitHub's gap between rows stays small beside it"""
     H = 62
     o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 {H + 6}" role="img" aria-label={quoteattr(q["title"])}><defs>{ROW_DEFS}</defs>'
     o += slip(5, 2, 836, H, False)
-    o += framed(q["name"], [c for _, _, c in q["langs"]] or ["#c9a23c"], 34, 7, 52)
+    ink, mark = MARKS[q["mark"]]; o += grid(mark, 38, 13, 3.1, lambda v, i, j: ink, outline=None)
     room = 582 - min(400, width(q["title"], 32, 840))  # what the title leaves
     o += T(fit_label(q["title"], 32, 400, 840), 100, 45, 32, "#182b3b", w=840, maxw=400)
     o += T(fit_label(q["name"], 20, room, 740), 702, 28, 20, "#474550", "r", 740, maxw=room)

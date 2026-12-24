@@ -176,8 +176,9 @@ def view(cfg: dict, raw: dict) -> dict:
         quests.append(dict(name=r["name"], title=q.get("title", r["name"]), text=q.get("text", r["desc"]), client=q.get("client", "名もなき依頼人"), letter=q.get("letter", "くわしい依頼文は、まだギルドに届いていない。続報を待たれよ。"),
             place=q.get("place", "GitHub"), sub=q.get("sub", "動かして確かめる"), commits=r["commits"],
             created=r["created"].replace("-", "/"), pushed=r["pushed"].replace("-", "/"), kind=f"{top[0][0]}狩猟クエスト" if top else "執筆クエスト",
-            state="NEW" if age(r["created"]) <= 30 else "狩猟中" if age(r["pushed"]) <= 30 else "CLEAR",
+            state="CLEAR" if q.get("clear") else "NEW" if age(r["created"]) <= 30 else "狩猟中", mark=q.get("mark", "狩猟" if top else "執筆"),
             langs=[(k, ABBR.get(k, k[:2]), COLOR.get(k, "#8a8f98")) for k, _ in top]))
+    quests.sort(key=lambda q: q["state"] == "CLEAR")  # stable: newest first within each part
     return dict(
         alt=f"{cfg['name']} のギルドカード", title=cfg["title"], name=cfg["name"], hr=min(999, raw["total"]),
         rows=[("コミット", raw["commits"], "回"), ("プルリクエスト", raw["prs"], "回"), ("イシュー", raw["issues"], "回"),
@@ -190,9 +191,12 @@ def view(cfg: dict, raw: dict) -> dict:
         diary=diary(raw), medals=medals, record=record, mcount=got, mrate=got * 100 // sum(len(t) for t in cfg["medals"].values()))
 
 
-MENU = [("ギルドカード", "自己紹介と記録", ("#8fd3dc", "#3d8fa0"), 0, "card"), ("クエストカウンター", "選ぶと依頼書が開きます", ("#2f9a6c", "#175a3e"), 1, "counter"),
-        ("アイテムボックス", "1年分の活動", ("#c9553a", "#7a2416"), 1, "box"), ("狩りの手引き", "Zennの最新記事", ("#4a7fc4", "#223f73"), 1, "zenn"),
-        ("集会所", "ほかの場所でも会えます", ("#9a6bb0", "#4d2c60"), 1, "links")]
+# the chapters of the README: name, one line about it ({n} = number of quests), cloth colours, file name
+MENU = [("ギルドカード", "持ち主の記録。表紙と、6枚の見開き。", "#2f8f9c", "#17505a", "card"),
+        ("クエストカウンター", "ここで受けられるクエストは{n}件。押すと依頼書が開きます。", "#2f8f66", "#154a33", "counter"),
+        ("アイテムボックス", "1年分の活動。1マスが1日です。", "#b9492f", "#64200f", "box"),
+        ("狩りの手引き", "試したことを書いた、Zennの最新記事。", "#3f72b5", "#1c3868", "zenn"),
+        ("集会所", "ほかの場所でも会えます。", "#87589e", "#43264f", "links")]
 
 # phones get a second file cropped to the part that matters
 ZOOM = {"box": "746 44 520 662"}
@@ -234,7 +238,7 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
     svg |= {k: f(d).replace('viewBox="0 0 1280 720"', f'viewBox="{SHEET}"', 1) for k, f in sheets.items()}
     svg |= {"counter": quest.desk_scene(d), "counter-m": quest.desk_scene(d, True)}
     svg |= {k: quest.qhead(t, n, k == "quests-done") for k, t, n in parts(d["quests"])}
-    svg |= {f"menu-{f}": pages.row(t, s, c, k) for t, s, c, k, f in MENU}
+    svg |= {f"menu-{f}": pages.sign(t, s.format(n=len(d["quests"])), a, b, f"{i} / {len(MENU)}") for i, (t, s, a, b, f) in enumerate(MENU, 1)}
     for n in list(svg):
         base = n.removesuffix("-night")
         z = ZOOM.get(base.rstrip("0123456789-"))
@@ -256,12 +260,12 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> tuple[str,
     # <picture> keeps GitHub from wrapping images in links, which would swallow the click on <summary>
     # the query string changes with the content, so GitHub's image cache never serves a stale page
     src = lambda n: f"./assets/guildcard/{n}.svg?v={hashlib.sha256(svg[n].encode()).hexdigest()[:8]}"
-    def img(n, w, alt, *, align_middle=False):  # w: percent, or pixels when written as a string
+    def img(n, w, alt, *, align=""):  # w: percent, or pixels when written as a string
         s = ""
         for v, q in (("-m-night", "(max-width: 600px) and (prefers-color-scheme: dark)"), ("-m", "(max-width: 600px)"), ("-night", "(prefers-color-scheme: dark)")):
             if n + v in svg:
                 s += f'<source media="{q}" srcset="{src(n + v)}">'
-        return f'<picture>{s}<img src="{src(n)}" width="{w if isinstance(w, str) else f'{w}%'}" alt="{html.escape(alt)}"{" align=absmiddle" if align_middle else ""}></picture>'
+        return f'<picture>{s}<img src="{src(n)}" width="{w if isinstance(w, str) else f'{w}%'}" alt="{html.escape(alt)}"{f" align={align}" if align else ""}></picture>'
     o = [img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), "", *(f"- {a}" for a in cfg["about"]), ""]
     inner = []
     quest_width = 94  # Leave room for the native disclosure marker on narrow screens.
@@ -269,15 +273,19 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> tuple[str,
     for i, q in enumerate(quests):  # newest first, so the finished ones come last
         k = "quests-done" if q["state"] == "CLEAR" else "quests-open"
         if k in heads: inner += ["", img(k, 100, "{}: {}件".format(*heads.pop(k))), ""]
-        inner += ['<details name="quest">', f'<summary>{img(f"quest-{i + 1}-row", quest_width, q["title"], align_middle=True)}</summary>',
+        inner += ['<details name="quest">', f'<summary>{img(f"quest-{i + 1}-row", quest_width, q["title"], align="absmiddle")}</summary>',
                   f'<a href="https://github.com/{cfg["user"]}/{q["name"]}">{img(f"quest-{i + 1}", 100, q["title"] + "の依頼書")}</a>', "</details>"]
-    bar = {f: img("menu-" + f, 100, f"{t}: {sub}") for t, sub, _, _, f in MENU}
-    # 410px twice fits GitHub's column (846px on the profile, 838px on a branch) with a scrollbar; phones stack them
-    o += [bar["card"], "", img("cover", 100, "ギルドカードの表紙"), "", '<p align="center">', *(img(k, "410", f"{t}の画面") for k, t in SHEETS.items()), "</p>", "",
-          bar["counter"], "", img("counter", 100, "クエストカウンターの受付"), *inner, "", bar["box"], "", img("box", 100, "アイテムボックスの画面")]
-    # what follows the pictures stays plain Markdown, easy to read and to click; only the headings are drawn
-    tail = [bar["links"], "", f"- Zenn: [zenn.dev/{cfg['zenn']}](https://zenn.dev/{cfg['zenn']})", f"- X: [@{cfg['x']}](https://x.com/{cfg['x']})", "", "<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>"]
-    return "\n".join(o + ["", bar["zenn"]]), "\n".join(tail)
+    # Each chapter sits in a one-cell table, the only frame GitHub allows. The sign's width in pixels sets the width of the
+    # frame (percentages alone would let it shrink), and align=top closes the gap to the picture right below it.
+    # two pages of 400px fit side by side inside the frame; phones stack them
+    top = {f: "<table><tr><td>\n\n" + img("menu-" + f, "820", f"{t}: {sub.format(n=len(quests))}", align="top") for t, sub, _, _, f in MENU}
+    end = "\n</td></tr></table>\n\n<br>\n"
+    o += [top["card"] + img("cover", 100, "ギルドカードの表紙", align="top"), "", '<p align="center">', *(img(k, "400", f"{t}の画面") for k, t in SHEETS.items()), "</p>", end,
+          top["counter"] + img("counter", 100, "クエストカウンターの受付", align="top"), *inner, end,
+          top["box"] + img("box", 100, "アイテムボックスの画面", align="top"), end, top["zenn"]]
+    # what follows the pictures stays plain Markdown, easy to read and to click; the articles are filled in between the two blocks
+    tail = [end, top["links"], "", f"- Zenn: [zenn.dev/{cfg['zenn']}](https://zenn.dev/{cfg['zenn']})", f"- X: [@{cfg['x']}](https://x.com/{cfg['x']})", end, "<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>"]
+    return "\n".join(o), "\n".join(tail)
 
 
 def put(text: str, key: str, body: str) -> str:
