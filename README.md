@@ -16,41 +16,47 @@
 
 <picture><img src="./assets/guildcard/menu-counter.svg?v=71db168f" width="100%" alt="クエストカウンター: 選ぶと依頼書が開きます"></picture>
 
+
+<picture><img src="./assets/guildcard/quests-open.svg?v=5c777e64" width="100%" alt="狩猟中のクエスト: 7件"></picture>
+
 <details name="quest">
-<summary><picture><img src="./assets/guildcard/quest-1-row.svg?v=57c922a2" width="94%" alt="狩りの記録を書き残せ" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/zenn-blog"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-m.svg?v=7b3b5571"><img src="./assets/guildcard/quest-1.svg?v=bc154f99" width="94%" alt="狩りの記録を書き残せの依頼書"></picture></a>
+<summary><picture><img src="./assets/guildcard/quest-1-row.svg?v=537677c2" width="94%" alt="狩りの記録を書き残せ" align=absmiddle></picture></summary>
+<a href="https://github.com/Naruto-Takahashi/zenn-blog"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-m.svg?v=3602737c"><img src="./assets/guildcard/quest-1.svg?v=7ae8d16c" width="100%" alt="狩りの記録を書き残せの依頼書"></picture></a>
 </details>
 <details name="quest">
-<summary><picture><img src="./assets/guildcard/quest-2-row.svg?v=c6dca8c3" width="94%" alt="暗算の砦に挑め！" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/human-computable-passwords"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-2-m.svg?v=9609eea3"><img src="./assets/guildcard/quest-2.svg?v=86648197" width="94%" alt="暗算の砦に挑め！の依頼書"></picture></a>
+<summary><picture><img src="./assets/guildcard/quest-2-row.svg?v=a7f77bb9" width="94%" alt="暗算の砦に挑め！" align=absmiddle></picture></summary>
+<a href="https://github.com/Naruto-Takahashi/human-computable-passwords"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-2-m.svg?v=34a8ee0a"><img src="./assets/guildcard/quest-2.svg?v=1cd3301b" width="100%" alt="暗算の砦に挑め！の依頼書"></picture></a>
 </details>
 <details name="quest">
-<summary><picture><img src="./assets/guildcard/quest-3-row.svg?v=513ed413" width="94%" alt="ひとつの書で万の機を統べよ" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/nix-config"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-3-m.svg?v=1cce8435"><img src="./assets/guildcard/quest-3.svg?v=98bd161d" width="94%" alt="ひとつの書で万の機を統べよの依頼書"></picture></a>
+<summary><picture><img src="./assets/guildcard/quest-3-row.svg?v=26dd3f1e" width="94%" alt="ひとつの書で万の機を統べよ" align=absmiddle></picture></summary>
+<a href="https://github.com/Naruto-Takahashi/nix-config"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-3-m.svg?v=16121367"><img src="./assets/guildcard/quest-3.svg?v=e3164458" width="100%" alt="ひとつの書で万の機を統べよの依頼書"></picture></a>
 </details>
 <details name="quest">
-<summary><picture><img src="./assets/guildcard/quest-4-row.svg?v=b6058078" width="94%" alt="記憶の書庫を築け" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/agent-brain"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-4-m.svg?v=0ef53bac"><img src="./assets/guildcard/quest-4.svg?v=780f3f3f" width="94%" alt="記憶の書庫を築けの依頼書"></picture></a>
+<summary><picture><img src="./assets/guildcard/quest-4-row.svg?v=0db1da64" width="94%" alt="記憶の書庫を築け" align=absmiddle></picture></summary>
+<a href="https://github.com/Naruto-Takahashi/agent-brain"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-4-m.svg?v=06855aa4"><img src="./assets/guildcard/quest-4.svg?v=794679fc" width="100%" alt="記憶の書庫を築けの依頼書"></picture></a>
 </details>
 <details name="quest">
-<summary><picture><img src="./assets/guildcard/quest-5-row.svg?v=0f6b42db" width="94%" alt="呼べば応える声の主" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/voxmate"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-5-m.svg?v=ca7a0fa3"><img src="./assets/guildcard/quest-5.svg?v=c025f67d" width="94%" alt="呼べば応える声の主の依頼書"></picture></a>
+<summary><picture><img src="./assets/guildcard/quest-5-row.svg?v=5e0f2023" width="94%" alt="呼べば応える声の主" align=absmiddle></picture></summary>
+<a href="https://github.com/Naruto-Takahashi/voxmate"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-5-m.svg?v=3c79759c"><img src="./assets/guildcard/quest-5.svg?v=1c14e507" width="100%" alt="呼べば応える声の主の依頼書"></picture></a>
 </details>
 <details name="quest">
-<summary><picture><img src="./assets/guildcard/quest-6-row.svg?v=0cddd4d1" width="94%" alt="朝を整える時の番人" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/muse-timeline-todo"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-6-m.svg?v=5da47e17"><img src="./assets/guildcard/quest-6.svg?v=18ae1b66" width="94%" alt="朝を整える時の番人の依頼書"></picture></a>
+<summary><picture><img src="./assets/guildcard/quest-6-row.svg?v=67641767" width="94%" alt="朝を整える時の番人" align=absmiddle></picture></summary>
+<a href="https://github.com/Naruto-Takahashi/muse-timeline-todo"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-6-m.svg?v=7f9c385b"><img src="./assets/guildcard/quest-6.svg?v=f550732e" width="100%" alt="朝を整える時の番人の依頼書"></picture></a>
 </details>
 <details name="quest">
-<summary><picture><img src="./assets/guildcard/quest-7-row.svg?v=f083e317" width="94%" alt="阿吽の呼吸" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/aun"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-7-m.svg?v=6e62e0fc"><img src="./assets/guildcard/quest-7.svg?v=3b9c4164" width="94%" alt="阿吽の呼吸の依頼書"></picture></a>
+<summary><picture><img src="./assets/guildcard/quest-7-row.svg?v=531e3b89" width="94%" alt="阿吽の呼吸" align=absmiddle></picture></summary>
+<a href="https://github.com/Naruto-Takahashi/aun"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-7-m.svg?v=fe97632d"><img src="./assets/guildcard/quest-7.svg?v=696a9139" width="100%" alt="阿吽の呼吸の依頼書"></picture></a>
+</details>
+
+<picture><img src="./assets/guildcard/quests-done.svg?v=a0c2c9d7" width="100%" alt="達成したクエスト: 2件"></picture>
+
+<details name="quest">
+<summary><picture><img src="./assets/guildcard/quest-8-row.svg?v=30a45df8" width="94%" alt="英単語の群れ、襲来" align=absmiddle></picture></summary>
+<a href="https://github.com/Naruto-Takahashi/english-word-test"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-8-m.svg?v=d54af3d8"><img src="./assets/guildcard/quest-8.svg?v=fe57b17f" width="100%" alt="英単語の群れ、襲来の依頼書"></picture></a>
 </details>
 <details name="quest">
-<summary><picture><img src="./assets/guildcard/quest-8-row.svg?v=313dfc89" width="94%" alt="英単語の群れ、襲来" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/english-word-test"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-8-m.svg?v=d2a0054f"><img src="./assets/guildcard/quest-8.svg?v=89bbda5f" width="94%" alt="英単語の群れ、襲来の依頼書"></picture></a>
-</details>
-<details name="quest">
-<summary><picture><img src="./assets/guildcard/quest-9-row.svg?v=ab173805" width="94%" alt="旧大陸の遺産" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/dotfiles"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-9-m.svg?v=f660dd70"><img src="./assets/guildcard/quest-9.svg?v=f0505fff" width="94%" alt="旧大陸の遺産の依頼書"></picture></a>
+<summary><picture><img src="./assets/guildcard/quest-9-row.svg?v=26f9b7fe" width="94%" alt="旧大陸の遺産" align=absmiddle></picture></summary>
+<a href="https://github.com/Naruto-Takahashi/dotfiles"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-9-m.svg?v=2edeac94"><img src="./assets/guildcard/quest-9.svg?v=827b1dbe" width="100%" alt="旧大陸の遺産の依頼書"></picture></a>
 </details>
 
 <picture><img src="./assets/guildcard/menu-box.svg?v=53bf3103" width="100%" alt="アイテムボックス: 1年分の活動"></picture>

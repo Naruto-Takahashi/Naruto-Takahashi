@@ -281,7 +281,21 @@ def tile(x, y, name, abbr, c, s=84):
     return o + P(f"M{x + s / 2} {y + 12}L{x + s - 12} {y + s / 2}L{x + s / 2} {y + s - 12}L{x + 12} {y + s / 2}Z", mix(c, "#000000", .12), 'stroke="#1a130c" stroke-width="3"') + T(abbr, x + s / 2, y + s / 2 + s * .13, s * .37, "#fffaf0", "m", 900, extra='stroke="#1a130c" stroke-width="5" stroke-linejoin="round" paint-order="stroke"', maxw=s * .64) + T(name, x + s / 2, y + s + 19, 17, "#3b2a1a", "m", 780, maxw=s + 22)
 
 
-def quest(D, i):
+def letter(q, x, y, w, h):
+    """the client's page of the sheet: who asks, and why"""
+    shadow, paper = parchment(x, y, w, h)
+    o = shadow + paper + tag(x + w - 112, y + 4, 106, 32, T("2 / 2", x + w - 59, y + 28, 23, "#f4f4f4", "m", 660, 2))
+    o += T("依頼主", x + 28, y + 76, 24, "#284450", w=840) + T(q["client"], x + 118, y + 76, 27, "#2c1c0e", w=840, maxw=w - 146) + R(x + 24, y + 88, w - 48, 2, "#6d5840")
+    bx, by, bw, bh = x + 24, y + 106, w - 48, h - 130; step_ = 41; n = int((bh - 62) / step_)
+    o += R(bx, by, bw, bh, "#7d6753", 'rx="2"') + R(bx, by, bw, 40, "#5f4c3c") + R(bx, by, bw, bh, "none", 'rx="2" stroke="#4b3a2c" stroke-width="2"')
+    o += T("依頼内容", bx + 48, by + 30, 25, "#fff3d6", w=820) + hook(bx + 14, by + 12, "#cdb793", 1) + hook(bx + 172, by + 12, "#cdb793", -1)
+    for k, t in enumerate(wrap(q["letter"], 28, bw - 34, n, 740)):
+        yy = by + 74 + k * step_
+        o += T(t, bx + 17, yy, 28, "#fffaf0", w=740, maxw=bw - 32) + R(bx + 14, yy + 8, bw - 28, 1.2, "#b9a184", 'opacity=".7"')
+    return o
+
+
+def quest(D, i, phone=False):
     Q = D["quests"]; q = Q[i]
     o = f"<defs>{ROW_DEFS}</defs>" + tavern() + plate("クエストカウンター") + gold(1094, 18, f"{q['commits']}回")
     # sheet
@@ -302,7 +316,7 @@ def quest(D, i):
     for k, (nm, ab, c) in enumerate(ls): o += tile(X + 134 + k * 96, y0 + 132, nm, ab, c, 72)
     o += chart(x0 + w - 241, y0 + 330)
     o += R(x0 + 28, y0 + 246, 196, 206, "#f7efe6", 'rx="2" stroke="#9d825c" stroke-width="1.6" opacity=".86"')
-    for k, (a, b) in enumerate((("受注日", q["created"]), ("最終更新", q["pushed"]), ("記録", f"{q['commits']}コミット"))):
+    for k, (a, b) in enumerate((("目的地", q["place"]), ("受注日", q["created"]), ("最終更新", q["pushed"]))):
         yy = y0 + 246 + k * 66
         o += R(x0 + 29, yy + 1, 194, 29, "#aa8a5e", 'opacity=".17"')
         o += T(a, x0 + 38, yy + 25, 22, "#284450", w=840)
@@ -311,38 +325,39 @@ def quest(D, i):
     o += "".join(star(x0 + w - 36 - k * 25, y0 + 262, 12) for k in range(STAR(q["commits"]))) + R(x0 + 234, y0 + 279, w - 260, 2, "#6d5840")
     for k, t in enumerate(wrap(q["text"], 25, w - 269, 3, 780)):
         o += T(t, x0 + 242, y0 + 311 + k * 33, 25, "#881e22", w=780, maxw=w - 267)
-    repo_label = fit_label(q["name"], 26, w - 270, 780)
-    o += T("リポジトリ", x0 + 242, y0 + 414, 22, "#284450", w=840) + R(x0 + 240, y0 + 421, w - 266, 1.6, "#6d5840") + T(repo_label, x0 + 242, y0 + 448, 26, "#2c1c0e", w=780)
-    o += flag(x0 + 6, y0 - 8, 140, 40, q["state"]) + tag(x0 + w - 152, y0 + 4, 146, 32, T(f"{i + 1} / {len(Q)}", x0 + w - 79, y0 + 28, 23, "#f4f4f4", "m", 660, 2))
+    o += P(f"M{x0 + 243} {y0 + 397}l10 8-10 8-10-8z", "#795c39") + T("サブターゲット", x0 + 262, y0 + 414, 24, "#2c1c0e", w=840) + R(x0 + 234, y0 + 421, w - 260, 2, "#6d5840")
+    o += T(q["sub"], x0 + 242, y0 + 450, 25, "#881e22", w=780, maxw=w - 267)
+    o += flag(x0 + 6, y0 - 8, 140, 40, q["state"]) + tag(x0 + w - 152, y0 + 4, 146, 32, T("1 / 2", x0 + w - 79, y0 + 28, 23, "#f4f4f4", "m", 660, 2))
     o += '<g clip-path="url(#quest-paper-edge)">' + seal(x0 + w / 2, y0 + h / 2) + "</g></g>"
-    # list
-    o += band(770, 104, 510, 44, "#0b3cc0", 3, 6, 7) + R(790, 104, 5, 44, "#8aaaff") + T("公開中のクエスト", 812, 136, 27, "#edf4fc", w=780)
-    a = max(0, min(i - 4, len(Q) - 9))
-    for k, r in enumerate(Q[a:a + 9]):
-        y = 162 + k * 46; on = a + k == i; x = 776 if on else 806
-        o += slip(x, y, 1280 - x, 38, on)
-        row_title = fit_label(r["title"], 25, 1156 - x - 32, 820)
-        o += T(row_title, x + 32, y + 29, 25, "#0b3cc0" if on else "#202744", w=820)
-        o += flag(1172, y + 2, 98, 33, r["state"])
-        if not on:
-            o += R(x, y, 1280 - x, 38, "#100b17", 'class="quest-dim" visibility="hidden" opacity=".54"')
-    o = frame(o, 24, 604, 716, 92)
-    caption = fit_label(q["title"], 24, 670 - width("「」", 24, 720), 720)
-    o += '<g class="quest-instructions">' + T(f"「{caption}」", 42, 640, 24, "#f6f6f2", w=720)
-    o += T("依頼書を選択すると、リポジトリを開きます。", 42, 676, 24, "#f6f6f2", w=720, maxw=670) + "</g>"
-    o += '<g class="quest-accepted" visibility="hidden">' + T("クエストを受注しました。", 42, 640, 24, "#f6f6f2", w=720) + "</g>"
+    o += letter(q, 24, 598, 716, 420) if phone else letter(q, 764, 104, 492, 474)
+    fy = 1038 if phone else 604
+    o = frame(o, 24, fy, 716, 92)
+    o += '<g class="quest-instructions">' + T(fit_label(q["name"], 26, 670, 780), 42, fy + 36, 26, "#ffe27a", w=780)
+    o += T("依頼書を選択すると、リポジトリを開きます。", 42, fy + 72, 24, "#f6f6f2", w=720, maxw=670) + "</g>"
+    o += '<g class="quest-accepted" visibility="hidden">' + T("クエストを受注しました。", 42, fy + 36, 24, "#f6f6f2", w=720) + "</g>"
+    if phone: return svg(f"{q['title']}（{q['name']}）: {q['text']}", R(0, 700, 1280, 500, "#2b1a12") + o, QUEST_CSS).replace('viewBox="0 0 1280 720"', 'viewBox="16 92 732 1046"', 1)
     if D["team"]: o += f'<g class="hop">{otomo(D["team"][i % len(D["team"])]["name"], 1150, 610, 6)}</g>'
     return svg(f"{q['title']}（{q['name']}）: {q['text']}", o, QUEST_CSS)
 
 
 def qrow(q):
-    o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 48" role="img" aria-label={quoteattr(q["title"])}><defs>{ROW_DEFS}</defs>'
-    o += slip(5, 2, 836, 42, False)
-    o += framed(q["name"], [c for _, _, c in q["langs"]] or ["#c9a23c"], 34, 4, 38)
-    title_w = min(390, width(q["title"], 30, 840))
-    o += T(fit_label(q["title"], 30, 390, 840), 85, 34, 30, "#182b3b", w=840, maxw=390)
-    o += T(fit_label(q["name"], 23, 596 - title_w, 740), 702, 32.4, 23, "#474550", "r", 740, maxw=596 - title_w)
-    return o + flag(714, 6, 118, 34, q["state"]) + "</svg>"
+    """one line of the counter's list; tall enough that GitHub's gap between rows stays small beside it"""
+    H = 62
+    o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 {H + 6}" role="img" aria-label={quoteattr(q["title"])}><defs>{ROW_DEFS}</defs>'
+    o += slip(5, 2, 836, H, False)
+    o += framed(q["name"], [c for _, _, c in q["langs"]] or ["#c9a23c"], 34, 7, 52)
+    room = 582 - min(400, width(q["title"], 32, 840))  # what the title leaves
+    o += T(fit_label(q["title"], 32, 400, 840), 100, 45, 32, "#182b3b", w=840, maxw=400)
+    o += T(fit_label(q["name"], 20, room, 740), 702, 28, 20, "#474550", "r", 740, maxw=room)
+    o += "".join(star(692 - k * 20, 46, 9) for k in range(STAR(q["commits"])))
+    return o + flag(714, 14, 118, 38, q["state"]) + "</svg>"
+
+
+def qhead(t, n, done):
+    """heading of one part of the list, like the counter's rank bar"""
+    c = "#5b6170" if done else "#0b3cc0"
+    o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 46" role="img" aria-label={quoteattr(t)}><defs>{ROW_DEFS}</defs>' + band(0, 1, 900, 44, c, 3, 6, 7) + band(0, 1, 900, 44, "url(#stitch)", 3, 6, 7)
+    return o + R(20, 1, 5, 44, "#fff", 'opacity=".55"') + R(26, 3, 850, 1.4, "#fff", 'opacity=".4"') + T(t, 44, 34, 29, "#f4f8ff", w=820) + T(f"{n}件", 872, 34, 27, "#f4f8ff", "r", 780) + "</svg>"
 
 
 # ---- item box ---------------------------------------------------------------

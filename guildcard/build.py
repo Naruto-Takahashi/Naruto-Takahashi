@@ -173,7 +173,8 @@ def view(cfg: dict, raw: dict) -> dict:
     for r in sorted((r for r in works if r["desc"]), key=lambda r: (r["pushed"], r["commits"], r["name"]), reverse=True)[:12]:
         q = cfg.get("quests", {}).get(r["name"], {})
         top = sorted(r["langs"].items(), key=lambda t: (t[0] in ("HTML", "CSS"), -t[1], t[0]))[:3]  # markup last
-        quests.append(dict(name=r["name"], title=q.get("title", r["name"]), text=q.get("text", r["desc"]), commits=r["commits"],
+        quests.append(dict(name=r["name"], title=q.get("title", r["name"]), text=q.get("text", r["desc"]), client=q.get("client", "名もなき依頼人"), letter=q.get("letter", "くわしい依頼文は、まだギルドに届いていない。続報を待たれよ。"),
+            place=q.get("place", "GitHub"), sub=q.get("sub", "動かして確かめる"), commits=r["commits"],
             created=r["created"].replace("-", "/"), pushed=r["pushed"].replace("-", "/"), kind=f"{top[0][0]}狩猟クエスト" if top else "執筆クエスト",
             state="NEW" if age(r["created"]) <= 30 else "狩猟中" if age(r["pushed"]) <= 30 else "CLEAR",
             langs=[(k, ABBR.get(k, k[:2]), COLOR.get(k, "#8a8f98")) for k, _ in top]))
@@ -193,7 +194,7 @@ MENU = [("ギルドカード", "自己紹介と記録", ("#8fd3dc", "#3d8fa0"), 
         ("アイテムボックス", "1年分の活動", ("#c9553a", "#7a2416"), 1, "box")]
 
 # phones get a second file cropped to the part that matters
-ZOOM = {"quest": "16 92 732 612", "box": "746 44 520 662"}
+ZOOM = {"box": "746 44 520 662"}
 # pages of the card are laid out two by two, so only the sheet of paper is kept
 SHEET = "242 72 796 574"
 SHEETS = {"card": "クエスト回数と装備", "team": "オトモ", "weapon": "武器使用頻度", "diary": "狩人生活日記", "medal": "勲章", "works": "作品狩猟記録"}
@@ -227,9 +228,10 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
         svg |= {k + n: f(d) for k, f in scenery.items()} | {"opening" + n: movie(1, False), "opening-m" + n: movie(1.38, True)}
     world.NIGHT = False
     for i, q in enumerate(d["quests"]):
-        svg |= {f"quest-{i + 1}": quest.quest(d, i), f"quest-{i + 1}-row": quest.qrow(q)}
+        svg |= {f"quest-{i + 1}": quest.quest(d, i), f"quest-{i + 1}-m": quest.quest(d, i, True), f"quest-{i + 1}-row": quest.qrow(q)}
     sheets = {"card": draw.build, "team": pages.p3, "weapon": pages.p4, "diary": pages.p5, "medal": pages.p6, "works": pages.p7}
     svg |= {k: f(d).replace('viewBox="0 0 1280 720"', f'viewBox="{SHEET}"', 1) for k, f in sheets.items()}
+    svg |= {k: quest.qhead(t, n, k == "quests-done") for k, t, n in parts(d["quests"])}
     svg |= {f"menu-{f}": pages.row(t, s, c, k) for t, s, c, k, f in MENU}
     for n in list(svg):
         base = n.removesuffix("-night")
@@ -240,6 +242,12 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
         if broken(s) or len(s) < 1000:
             raise RuntimeError(f"{name}: broken drawing")
     return svg
+
+
+def parts(quests: list[dict]) -> list[tuple[str, str, int]]:
+    """the counter's list in two: still being worked on, and finished"""
+    done = sum(q["state"] == "CLEAR" for q in quests)
+    return [p for p in (("quests-open", "狩猟中のクエスト", len(quests) - done), ("quests-done", "達成したクエスト", done)) if p[2]]
 
 
 def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
@@ -255,9 +263,12 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
     o = [img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), ""]
     inner = []
     quest_width = 94  # Leave room for the native disclosure marker on narrow screens.
-    for i, q in enumerate(quests):
+    heads = {k: (t, n) for k, t, n in parts(quests)}
+    for i, q in enumerate(quests):  # newest first, so the finished ones come last
+        k = "quests-done" if q["state"] == "CLEAR" else "quests-open"
+        if k in heads: inner += ["", img(k, 100, "{}: {}件".format(*heads.pop(k))), ""]
         inner += ['<details name="quest">', f'<summary>{img(f"quest-{i + 1}-row", quest_width, q["title"], align_middle=True)}</summary>',
-                  f'<a href="https://github.com/{cfg["user"]}/{q["name"]}">{img(f"quest-{i + 1}", quest_width, q["title"] + "の依頼書")}</a>', "</details>"]
+                  f'<a href="https://github.com/{cfg["user"]}/{q["name"]}">{img(f"quest-{i + 1}", 100, q["title"] + "の依頼書")}</a>', "</details>"]
     bar = {f: img("menu-" + f, 100, f"{t}: {sub}") for t, sub, _, _, f in MENU}
     # 410px twice fits GitHub's column (846px on the profile, 838px on a branch) with a scrollbar; phones stack them
     o += [bar["card"], "", img("cover", 100, "ギルドカードの表紙"), "", '<p align="center">', *(img(k, "410", f"{t}の画面") for k, t in SHEETS.items()), "</p>", "",
