@@ -25,7 +25,7 @@ def wrap(s, size, w, n, wt=720):
     out, cur = [], ""
     # a word wider than the column, such as a URL, is broken anywhere
     for part in (c for t in re.findall(r"[\x21-\x7e]+\s?|.", s) for c in (t if width(t.rstrip(), size, wt) > w else [t])):
-        if cur and part not in "、。！？」）…ー" and width(cur + part.rstrip(), size, wt) > w: out.append(cur.rstrip()); cur = ""
+        if cur and part not in "、。！？」）…ー・" and width(cur + part.rstrip(), size, wt) > w: out.append(cur.rstrip()); cur = ""
         cur += part.lstrip() if not cur else part
     out.append(cur.rstrip())
     if len(out) > n: out = out[:n]; out[-1] = out[-1][:-1].rstrip("、。, ") + "…"
@@ -216,7 +216,7 @@ def tavern_cask(x, y, scale):
     return f'<g transform="translate({x} {y}) scale({scale})">{o}</g>'
 
 
-def tavern():
+def tavern(behind=""):
     rnd = random.Random(3)
     o = """<defs><linearGradient id="oak" x2=".25" y2="1">
 <stop stop-color="#a7784d"/><stop offset=".45" stop-color="#745033"/><stop offset="1" stop-color="#3c271d"/>
@@ -263,6 +263,7 @@ def tavern():
     for x in range(-300, 1450, 148):
         o += poly([(600 + (x - 600) * .51, 534), (600 + (x + 143 - 600) * .51, 534), (x + 143, 720), (x, 720)],
                   mix("#45372a", "#72543e", rnd.random()))
+    o += behind  # whoever stands on the far side of the counter
     o += P("M0 439l1280-49v75L0 506z", "url(#oak)") + P("M0 506l1280-41v27L0 538z", "#795338")
     o += P("M0 506l1280-41", "none", 'stroke="#bf935d" stroke-width="4" opacity=".7"')
     o += P("M0 538l1280-46v61L0 598z", "#3e291d")
@@ -303,7 +304,9 @@ def quest(D, i, phone=False):
     o += f'<defs><clipPath id="quest-paper-edge">{R(x0 + 4, y0 + 4, w - 8, h - 8, "#fff")}</clipPath></defs>'
     shadow, paper = parchment(x0, y0, w, h)
     o += shadow + '<g class="quest-paper">' + paper
+    clear = min(620, width(q["title"], 34, 860, .6)) / 2 + 12  # the row of marks gives way to a long title
     for k, x in enumerate((45, 89, 133, 177, 561, 605, 649, 693)):
+        if abs(x + 9 - x0 - w / 2) < clear + 10: continue
         d = ("M1 1h5v15l3 3h6l3-3V1h5v17l-5 6H6l-5-6z" if k % 2 == 0
              else "M0 24L8 0h7l9 24h-5l-2-6H7l-2 6zm9-10h6l-3-9z")
         o += P(d, "#d57c9c", f'transform="translate({x} {y0 + 54})" opacity=".46" fill-rule="evenodd"')
@@ -338,6 +341,24 @@ def quest(D, i, phone=False):
     if phone: return svg(f"{q['title']}（{q['name']}）: {q['text']}", R(0, 700, 1280, 500, "#2b1a12") + o, QUEST_CSS).replace('viewBox="0 0 1280 720"', 'viewBox="16 92 732 1046"', 1)
     if D["team"]: o += f'<g class="hop">{otomo(D["team"][i % len(D["team"])]["name"], 1150, 610, 6)}</g>'
     return svg(f"{q['title']}（{q['name']}）: {q['text']}", o, QUEST_CSS)
+
+
+def desk_scene(D, phone=False):
+    """the counter seen from the hall, above the list: a companion takes the orders"""
+    team = [m["name"] for m in D["team"]]; hop = lambda s: f'<g class="hop">{s}</g>'
+    clerk = hop(ai(team[0], 420, 446, 1.7)) if team else ""
+    o = f"<defs>{ROW_DEFS}</defs>" + tavern(clerk)
+    # the open order book on the counter
+    o += P("M330 452l78-15 12 4 14-7 80 9-8 32-82-6-10 5-14-2-80 14z", "#3a2417") + P("M338 449l70-13q8 1 11 7l-3 26q-6-4-12-3l-72 12z", "#f3e8cc") + P("M422 443q5-7 13-6l71 8-7 25-68-5q-8 0-12 4z", "#e9dab6")
+    o += "".join(P(f"M{350 - k * 1.5} {456 + k * 7}l50-9M{438 - k} {447 + k * 6}l54 6", "none", 'stroke="#8d7350" stroke-width="2"') for k in range(3))
+    hx, spots = (900, ((746, 604),)) if phone else (1090, ((746, 604), (900, 616)))  # the first one stands on the cask
+    o += f'<ellipse cx="{hx}" cy="640" rx="120" ry="14" fill="#120b08" opacity=".5"/>' + hunter(hx, 652, .6)
+    for k, (n, p) in enumerate(zip(team[2:4], spots)): o += hop(ai(n, *p, 1.05)) if k else ai(n, *p, 1.05)
+    if len(team) > 1 and not phone: o += ai(team[1], 1218, 612, .95)
+    x, w, size = (262, 370, 25) if phone else (24, 600, 29)
+    o = frame(o, x, 520, w, 96) + T("クエストカウンターへようこそ！", x + 18, 558, size, "#f6f6f2", w=720, maxw=w - 34) + T("気になる依頼を選んでください。", x + 18, 598, size, "#f6f6f2", w=720, maxw=w - 34)
+    css = "@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-5px)}}.hop{animation:hop .8s infinite}@media(prefers-reduced-motion:reduce){.hop{animation:none}}"
+    return svg("クエストカウンターの受付", o, css).replace('viewBox="0 0 1280 720"', f'viewBox="{"250 190 780 440" if phone else "0 200 1280 430"}"', 1)
 
 
 def qrow(q):

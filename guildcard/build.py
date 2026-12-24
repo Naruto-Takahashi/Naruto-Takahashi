@@ -191,7 +191,8 @@ def view(cfg: dict, raw: dict) -> dict:
 
 
 MENU = [("ギルドカード", "自己紹介と記録", ("#8fd3dc", "#3d8fa0"), 0, "card"), ("クエストカウンター", "選ぶと依頼書が開きます", ("#2f9a6c", "#175a3e"), 1, "counter"),
-        ("アイテムボックス", "1年分の活動", ("#c9553a", "#7a2416"), 1, "box")]
+        ("アイテムボックス", "1年分の活動", ("#c9553a", "#7a2416"), 1, "box"), ("狩りの手引き", "Zennの最新記事", ("#4a7fc4", "#223f73"), 1, "zenn"),
+        ("集会所", "ほかの場所でも会えます", ("#9a6bb0", "#4d2c60"), 1, "links")]
 
 # phones get a second file cropped to the part that matters
 ZOOM = {"box": "746 44 520 662"}
@@ -231,6 +232,7 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
         svg |= {f"quest-{i + 1}": quest.quest(d, i), f"quest-{i + 1}-m": quest.quest(d, i, True), f"quest-{i + 1}-row": quest.qrow(q)}
     sheets = {"card": draw.build, "team": pages.p3, "weapon": pages.p4, "diary": pages.p5, "medal": pages.p6, "works": pages.p7}
     svg |= {k: f(d).replace('viewBox="0 0 1280 720"', f'viewBox="{SHEET}"', 1) for k, f in sheets.items()}
+    svg |= {"counter": quest.desk_scene(d), "counter-m": quest.desk_scene(d, True)}
     svg |= {k: quest.qhead(t, n, k == "quests-done") for k, t, n in parts(d["quests"])}
     svg |= {f"menu-{f}": pages.row(t, s, c, k) for t, s, c, k, f in MENU}
     for n in list(svg):
@@ -250,7 +252,7 @@ def parts(quests: list[dict]) -> list[tuple[str, str, int]]:
     return [p for p in (("quests-open", "狩猟中のクエスト", len(quests) - done), ("quests-done", "達成したクエスト", done)) if p[2]]
 
 
-def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
+def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> tuple[str, str]:
     # <picture> keeps GitHub from wrapping images in links, which would swallow the click on <summary>
     # the query string changes with the content, so GitHub's image cache never serves a stale page
     src = lambda n: f"./assets/guildcard/{n}.svg?v={hashlib.sha256(svg[n].encode()).hexdigest()[:8]}"
@@ -260,7 +262,7 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
             if n + v in svg:
                 s += f'<source media="{q}" srcset="{src(n + v)}">'
         return f'<picture>{s}<img src="{src(n)}" width="{w if isinstance(w, str) else f'{w}%'}" alt="{html.escape(alt)}"{" align=absmiddle" if align_middle else ""}></picture>'
-    o = [img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), ""]
+    o = [img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), "", *(f"- {a}" for a in cfg["about"]), ""]
     inner = []
     quest_width = 94  # Leave room for the native disclosure marker on narrow screens.
     heads = {k: (t, n) for k, t, n in parts(quests)}
@@ -272,14 +274,10 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> str:
     bar = {f: img("menu-" + f, 100, f"{t}: {sub}") for t, sub, _, _, f in MENU}
     # 410px twice fits GitHub's column (846px on the profile, 838px on a branch) with a scrollbar; phones stack them
     o += [bar["card"], "", img("cover", 100, "ギルドカードの表紙"), "", '<p align="center">', *(img(k, "410", f"{t}の画面") for k, t in SHEETS.items()), "</p>", "",
-          bar["counter"], "", *inner, "", bar["box"], "", img("box", 100, "アイテムボックスの画面")]
-    return "\n".join(o + ["", "<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>"])
-
-
-def works_block(cfg: dict, raw: dict) -> str:
-    """plain links, for readers who skip the pictures"""
-    rows = sorted((r for r in raw["repos"] if r["name"] not in cfg["hide"] and r["desc"]), key=lambda r: (r["pushed"], r["commits"]), reverse=True)
-    return " · ".join(f"[{r['name']}](https://github.com/{cfg['user']}/{r['name']})" for r in rows)
+          bar["counter"], "", img("counter", 100, "クエストカウンターの受付"), *inner, "", bar["box"], "", img("box", 100, "アイテムボックスの画面")]
+    # what follows the pictures stays plain Markdown, easy to read and to click; only the headings are drawn
+    tail = [bar["links"], "", f"- Zenn: [zenn.dev/{cfg['zenn']}](https://zenn.dev/{cfg['zenn']})", f"- X: [@{cfg['x']}](https://x.com/{cfg['x']})", "", "<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>"]
+    return "\n".join(o + ["", bar["zenn"]]), "\n".join(tail)
 
 
 def put(text: str, key: str, body: str) -> str:
@@ -300,7 +298,8 @@ def main() -> None:
     raw = json.loads(DATA.read_text(encoding="utf-8")) if "--offline" in sys.argv else fetch(cfg)
     svg = draw_all(cfg, raw)
     text = README.read_text(encoding="utf-8")
-    text = put(put(text, "GUILDCARD", card_block(cfg, svg, view(cfg, raw)["quests"])), "WORKS", works_block(cfg, raw))
+    card, tail = card_block(cfg, svg, view(cfg, raw)["quests"])
+    text = put(put(text, "GUILDCARD", card), "GUILDCARD-END", tail)
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.svg"):
         if old.stem not in svg:

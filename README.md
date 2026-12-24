@@ -1,6 +1,10 @@
 <!-- GUILDCARD:START -->
 <picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=165cf4e4"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=d283be53"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=e6d31edb"><img src="./assets/guildcard/opening.svg?v=05f5e6da" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
 
+- **研究**: 九州大学 櫻井研究室で、人が暗算で使えるパスワードをAIがどこまで解けるのか調べています。
+- **開発**: Fukuoka Mitou Solve に採択され、AIで書類の確認を助ける `APOR.IA` を作っています。
+- **道具づくり**: Nixで揃えた開発環境や、自分で動いてくれるAIエージェントを作り、試したことを記事にしています。
+
 <picture><img src="./assets/guildcard/menu-card.svg?v=2d39ab2b" width="100%" alt="ギルドカード: 自己紹介と記録"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=7f0f5c29"><img src="./assets/guildcard/cover.svg?v=95548ffa" width="100%" alt="ギルドカードの表紙"></picture>
@@ -16,12 +20,13 @@
 
 <picture><img src="./assets/guildcard/menu-counter.svg?v=71db168f" width="100%" alt="クエストカウンター: 選ぶと依頼書が開きます"></picture>
 
+<picture><source media="(max-width: 600px)" srcset="./assets/guildcard/counter-m.svg?v=7c5d9c4f"><img src="./assets/guildcard/counter.svg?v=84b1318d" width="100%" alt="クエストカウンターの受付"></picture>
 
 <picture><img src="./assets/guildcard/quests-open.svg?v=5c777e64" width="100%" alt="狩猟中のクエスト: 7件"></picture>
 
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-1-row.svg?v=537677c2" width="94%" alt="狩りの記録を書き残せ" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/zenn-blog"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-m.svg?v=3602737c"><img src="./assets/guildcard/quest-1.svg?v=7ae8d16c" width="100%" alt="狩りの記録を書き残せの依頼書"></picture></a>
+<a href="https://github.com/Naruto-Takahashi/zenn-blog"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-m.svg?v=13fa0247"><img src="./assets/guildcard/quest-1.svg?v=ba09f420" width="100%" alt="狩りの記録を書き残せの依頼書"></picture></a>
 </details>
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-2-row.svg?v=a7f77bb9" width="94%" alt="暗算の砦に挑め！" align=absmiddle></picture></summary>
@@ -29,56 +34,42 @@
 </details>
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-3-row.svg?v=26dd3f1e" width="94%" alt="ひとつの書で万の機を統べよ" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/nix-config"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-3-m.svg?v=16121367"><img src="./assets/guildcard/quest-3.svg?v=e3164458" width="100%" alt="ひとつの書で万の機を統べよの依頼書"></picture></a>
+<a href="https://github.com/Naruto-Takahashi/nix-config"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-3-m.svg?v=cbafbf66"><img src="./assets/guildcard/quest-3.svg?v=a28ed41a" width="100%" alt="ひとつの書で万の機を統べよの依頼書"></picture></a>
 </details>
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-4-row.svg?v=0db1da64" width="94%" alt="記憶の書庫を築け" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/agent-brain"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-4-m.svg?v=06855aa4"><img src="./assets/guildcard/quest-4.svg?v=794679fc" width="100%" alt="記憶の書庫を築けの依頼書"></picture></a>
+<a href="https://github.com/Naruto-Takahashi/agent-brain"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-4-m.svg?v=710ecc25"><img src="./assets/guildcard/quest-4.svg?v=f47f630b" width="100%" alt="記憶の書庫を築けの依頼書"></picture></a>
 </details>
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-5-row.svg?v=5e0f2023" width="94%" alt="呼べば応える声の主" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/voxmate"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-5-m.svg?v=3c79759c"><img src="./assets/guildcard/quest-5.svg?v=1c14e507" width="100%" alt="呼べば応える声の主の依頼書"></picture></a>
+<a href="https://github.com/Naruto-Takahashi/voxmate"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-5-m.svg?v=c5c4d210"><img src="./assets/guildcard/quest-5.svg?v=2c4c8b59" width="100%" alt="呼べば応える声の主の依頼書"></picture></a>
 </details>
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-6-row.svg?v=67641767" width="94%" alt="朝を整える時の番人" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/muse-timeline-todo"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-6-m.svg?v=7f9c385b"><img src="./assets/guildcard/quest-6.svg?v=f550732e" width="100%" alt="朝を整える時の番人の依頼書"></picture></a>
+<a href="https://github.com/Naruto-Takahashi/muse-timeline-todo"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-6-m.svg?v=f13f0961"><img src="./assets/guildcard/quest-6.svg?v=d1d56531" width="100%" alt="朝を整える時の番人の依頼書"></picture></a>
 </details>
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-7-row.svg?v=531e3b89" width="94%" alt="阿吽の呼吸" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/aun"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-7-m.svg?v=fe97632d"><img src="./assets/guildcard/quest-7.svg?v=696a9139" width="100%" alt="阿吽の呼吸の依頼書"></picture></a>
+<a href="https://github.com/Naruto-Takahashi/aun"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-7-m.svg?v=97eef7c2"><img src="./assets/guildcard/quest-7.svg?v=a69b6e4c" width="100%" alt="阿吽の呼吸の依頼書"></picture></a>
 </details>
 
 <picture><img src="./assets/guildcard/quests-done.svg?v=a0c2c9d7" width="100%" alt="達成したクエスト: 2件"></picture>
 
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-8-row.svg?v=30a45df8" width="94%" alt="英単語の群れ、襲来" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/english-word-test"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-8-m.svg?v=d54af3d8"><img src="./assets/guildcard/quest-8.svg?v=fe57b17f" width="100%" alt="英単語の群れ、襲来の依頼書"></picture></a>
+<a href="https://github.com/Naruto-Takahashi/english-word-test"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-8-m.svg?v=c0adba8a"><img src="./assets/guildcard/quest-8.svg?v=6eedaf0b" width="100%" alt="英単語の群れ、襲来の依頼書"></picture></a>
 </details>
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-9-row.svg?v=26f9b7fe" width="94%" alt="旧大陸の遺産" align=absmiddle></picture></summary>
-<a href="https://github.com/Naruto-Takahashi/dotfiles"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-9-m.svg?v=2edeac94"><img src="./assets/guildcard/quest-9.svg?v=827b1dbe" width="100%" alt="旧大陸の遺産の依頼書"></picture></a>
+<a href="https://github.com/Naruto-Takahashi/dotfiles"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-9-m.svg?v=9af5a44d"><img src="./assets/guildcard/quest-9.svg?v=6bf91f12" width="100%" alt="旧大陸の遺産の依頼書"></picture></a>
 </details>
 
 <picture><img src="./assets/guildcard/menu-box.svg?v=53bf3103" width="100%" alt="アイテムボックス: 1年分の活動"></picture>
 
 <picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=eece65fa"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=7ad89c9f"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=26ab7d3f"><img src="./assets/guildcard/box.svg?v=e05671c1" width="100%" alt="アイテムボックスの画面"></picture>
 
-<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>
+<picture><img src="./assets/guildcard/menu-zenn.svg?v=3faa1df2" width="100%" alt="狩りの手引き: Zennの最新記事"></picture>
 <!-- GUILDCARD:END -->
-
-### About
-
-- **Research**: Sakurai Lab, Kyushu University — evaluating Transformer limits on human-computable authentication schemes.
-- **Product**: Selected for Fukuoka Mitou Solve (`APOR.IA`) — building AI-assisted document verification workflows.
-- **Engineering**: Reproducible multi-OS environments with Nix Flakes, distributed Python RPC systems, and autonomous AI agents.
-
-### Works
-
-<!-- WORKS:START -->
-[zenn-blog](https://github.com/Naruto-Takahashi/zenn-blog) · [human-computable-passwords](https://github.com/Naruto-Takahashi/human-computable-passwords) · [nix-config](https://github.com/Naruto-Takahashi/nix-config) · [agent-brain](https://github.com/Naruto-Takahashi/agent-brain) · [voxmate](https://github.com/Naruto-Takahashi/voxmate) · [muse-timeline-todo](https://github.com/Naruto-Takahashi/muse-timeline-todo) · [aun](https://github.com/Naruto-Takahashi/aun) · [english-word-test](https://github.com/Naruto-Takahashi/english-word-test) · [dotfiles](https://github.com/Naruto-Takahashi/dotfiles)
-<!-- WORKS:END -->
-
-### Latest Zenn Articles
 
 <!-- ZENN-POSTS:START -->
 - `2026-12-23` [Claude Codeのskills.shに悪性1万件？自分の環境を調べてみた](https://zenn.dev/nalt/articles/skills-sh-leaderboardcoup-skill-gate-audit)
@@ -88,7 +79,11 @@
 - `2026-12-08` [Claude Codeのスキル常時トークン88%削減：/skill-doctor手順](https://zenn.dev/nalt/articles/claude-code-skill-doctor-token-reduction)
 <!-- ZENN-POSTS:END -->
 
-### Links
+<!-- GUILDCARD-END:START -->
+<picture><img src="./assets/guildcard/menu-links.svg?v=e29e81bf" width="100%" alt="集会所: ほかの場所でも会えます"></picture>
 
 - Zenn: [zenn.dev/nalt](https://zenn.dev/nalt)
 - X: [@nalt_dev](https://x.com/nalt_dev)
+
+<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>
+<!-- GUILDCARD-END:END -->
