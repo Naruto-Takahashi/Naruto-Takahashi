@@ -55,7 +55,7 @@ def forge(D, kf, t0, end):
     sheet_ = re.sub(r'<path[^>]*opacity=".18"[^>]*/>', '', sheet_)  # its fibres are too fine to see here, and heavy
     sheet_ = f'<g id="fgQ">{sheet_}{art}</g>'
     # name, figures and what it takes
-    I = quest.window(452, 104, 392, 176, "#101c20", "#3f8fa8", "#173a48") + R(470, 122, 50, 50, "#050505", 'stroke="#6d6558" stroke-width="2"') + grid(sword(), 479, 131, 2, pink, outline=None) + T(D["equip"][0][0], 534, 146, 29, "#fff", w=780, maxw=296) + T("RARE 10", 534, 176, 23, "#ff5fc4", w=780)
+    I = quest.window(452, 104, 392, 176, "#101c20", "#3f8fa8", "#173a48") + R(470, 122, 50, 50, "#050505", 'stroke="#6d6558" stroke-width="2"') + grid(SWORD, 479, 131, 2, pink, outline=None) + T(D["equip"][0][0], 534, 146, 29, "#fff", w=780, maxw=296) + T("RARE 10", 534, 176, 23, "#ff5fc4", w=780)
     I += T("攻撃力", 470, 214, 25, "#67b9fa", w=820) + T("310", 640, 214, 27, "#fff", "r", w=740) + T("会心率", 664, 214, 25, "#67b9fa", w=820) + T("20%", 828, 214, 27, "#58e03c", "r", w=740) + T("斬れ味", 470, 256, 25, "#67b9fa", w=820)
     x = 580
     for w, c in ((34, "#d8281c"), (30, "#ee7a1c"), (70, "#f2e02c"), (22, "#4cc83c"), (18, "#3c6cf0"), (14, "#f2f4f6"), (30, "#9a4cff")): I += R(x, 240, w, 14, c); x += w

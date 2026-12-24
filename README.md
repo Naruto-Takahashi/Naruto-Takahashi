@@ -1,5 +1,5 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=b61ccd0e"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=3589d2f3"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=64126220"><img src="./assets/guildcard/opening.svg?v=ee16fa8c" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=823130a2"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=af9b22e0"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=552daa49"><img src="./assets/guildcard/opening.svg?v=8a014083" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
 
 - **研究**: 九州大学 櫻井研究室で、人が暗算で使えるパスワードをAIがどこまで解けるのか調べています。
 - **開発**: Fukuoka Mitou Solve に採択され、AIで書類の確認を助ける `APOR.IA` を作っています。
@@ -10,7 +10,7 @@
 <picture><img src="./assets/guildcard/menu-card.svg?v=3eacaf5c" width="820" alt="ギルドカード" align=top></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=0dd047ad"><img src="./assets/guildcard/cover.svg?v=fe7e33ab" width="100%" alt="ギルドカードの表紙" align=top></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=9c5bb26e" width="400" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=4b4c074c" width="400" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=4ddac712" width="400" alt="オトモの画面"></picture>
 <picture><img src="./assets/guildcard/weapon.svg?v=6f7f91c2" width="400" alt="武器使用頻度の画面"></picture>
 <picture><img src="./assets/guildcard/diary.svg?v=5c4f70dc" width="400" alt="狩人生活日記の画面"></picture>

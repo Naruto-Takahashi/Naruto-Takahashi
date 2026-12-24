@@ -6,8 +6,8 @@ from pages import *
 LOOP = hunt.LOOP  # seconds
 HUNT = 24.45  # when the hunt begins
 PICK = 11.15  # the save is picked
-NEWS = 39.55  # the record sheet takes over from the stamp
-FORGE = 45.95  # its countdown is over: off to the smithy
+NEWS = 40.75  # the record sheet takes over from the stamp
+FORGE = 47.15  # its countdown is over: off to the smithy
 END = FORGE + 8.8  # the new sword is on her back; handheld.py pulls back to the whole console here
 OFF = END + 3  # the screen goes dark, and stays so until the loop starts over
 

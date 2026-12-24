@@ -161,14 +161,6 @@ def _head():
     return o + "".join(f'<circle cx="{-46 + 9 * math.cos(a):.1f}" cy="{-594 + 9 * math.sin(a):.1f}" r="7.500" fill="{RED3}" stroke="{INK}" stroke-width="2"/>' for a in (.3, 1.56, 2.8, 4.07, 5.3)) + '<circle cx="-46" cy="-594" r="5.500" fill="#ffd05a"/>'
 
 
-def _ears(d):
-    """an arm raised to cover the ear"""
-    A = CLOTH if d < 0 else "#dcd5c0"
-    o = sh("M108 -546L126 -566C128 -576 120 -584 112 -584L64 -606L56 -590L100 -564Z", SKIN, 3) + sh("M56 -500C76 -508 92 -526 100 -548L124 -560C134 -540 118 -504 84 -482C70 -474 56 -478 52 -488Z", A) + ln("M74 -492Q92 -504 104 -524", "#a79f8b", 3)
-    o += sh("M80 -602L70 -583L82 -577L92 -596Z", RED, 2.6) + sh("M68 -606C54 -618 38 -616 32 -602C28 -588 34 -574 48 -572C58 -572 64 -580 66 -588Z", SKIN, 3) + ln("M36 -606L50 -601M32 -597L48 -593M33 -587L48 -585", SKIN2, 2.6)
-    return o if d > 0 else f'<g transform="scale(-1 1)">{o}</g>'
-
-
 # the arms that swing a sword: upper arm and forearm each hang down from their joint, so hunt.py can bend them
 REACH_ = 84
 def upper(far=False):
@@ -182,16 +174,16 @@ def fore(): return sh(f"M-11 -6Q0 -14 11 -6L9 {REACH_}H-9Z", SKIN, 3) + P(f"M3 -
 def fist(y): return sh(f"M-17 {y - 13}Q0 {y - 19} 17 {y - 13}Q22 {y} 17 {y + 13}Q0 {y + 19} -17 {y + 13}Q-22 {y} -17 {y - 13}Z", SKIN, 3) + ln("".join(f"M-13 {y - 7 + k * 7}H9" for k in range(3)), SKIN2, 2.6)
 
 
-PARTS = {"hzL": _low, "hzA": lambda: _arm(-1) + _arm(1), "hzH": lambda: _collar() + _head(), "hzE": lambda: _ears(-1) + _ears(1)}
+PARTS = {"hzL": _low, "hzA": lambda: _arm(-1) + _arm(1), "hzH": lambda: _collar() + _head()}
 def hunter_defs(): return "".join(f'<g id="{k}">{f()}</g>' for k, f in PARTS.items())
 
 
-def hunter(x, y, s=1, blade=None, arm=None, brace=None, lib=False):
+def hunter(x, y, s=1, blade=None, arm=None, lib=False):
     """the hunter, origin between the feet, 645 tall. blade: svg worn in place of the golden sword; arm: wraps both arms as they hang;
-    brace: two class names, for the arms as they hang and for arms raised to cover the ears; lib: use the parts kept by hunter_defs()"""
+    lib: use the parts kept by hunter_defs()"""
     part = lambda k: f'<use href="#{k}"/>' if lib else PARTS[k]()
-    a = part("hzA"); a = a if arm is None else (f'<g class="{brace[0]}">' if brace else "") + arm(a) + ("</g>" if brace else "")
-    o = part("hzL") + a + part("hzH") + (WORN + goldsword() + "</g>" if blade is None else blade) + (f'<g class="{brace[1]}">{part("hzE")}</g>' if brace else "")
+    a = part("hzA"); a = a if arm is None else arm(a)
+    o = part("hzL") + a + part("hzH") + (WORN + goldsword() + "</g>" if blade is None else blade)
     return f'<g transform="translate({x} {y}) scale({s})">{o}</g>'
 
 
