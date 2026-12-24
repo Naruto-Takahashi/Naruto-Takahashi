@@ -195,7 +195,7 @@ def view(cfg: dict, raw: dict) -> dict:
 MENU = [("ギルドカード", "#2f8f9c", "#17505a", "card"),
         ("クエストカウンター", "#2f8f66", "#154a33", "counter"),
         ("アイテムボックス", "#b9492f", "#64200f", "box"),
-        ("狩りの手引き", "#3f72b5", "#1c3868", "zenn"),
+        ("ハンターノート", "#3f72b5", "#1c3868", "zenn"),
         ("集会所", "#87589e", "#43264f", "links")]
 
 # phones get a second file cropped to the part that matters

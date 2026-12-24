@@ -82,7 +82,7 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-zenn.svg?v=3d57a9d7" width="820" alt="狩りの手引き" align=top></picture>
+<picture><img src="./assets/guildcard/menu-zenn.svg?v=514ae607" width="820" alt="ハンターノート" align=top></picture>
 <!-- GUILDCARD:END -->
 
 <!-- ZENN-POSTS:START -->
