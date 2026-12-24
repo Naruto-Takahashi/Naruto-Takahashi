@@ -1,7 +1,7 @@
 """The hunt: four companions and the hunter bring down a giant bug. Times are seconds after the scene starts."""
 from figures import *
 
-LOOP = 53  # the whole movie
+LOOP = 60.8  # the whole movie
 LENGTH = 11.2
 ROAR = 1.35  # the roar breaks, and lasts until HUSH
 HUSH = 2.55
@@ -72,7 +72,7 @@ def bug():
     o += sh("M530 728L580 746L548 806L494 894L450 908L442 868L476 818Z", O) + ln("M470 850L520 770", "#8d9240", 6)
     o += petal("M760 430L738 528L704 640C694 744 640 784 572 764L532 742C556 620 640 560 700 496Z", G, "M700 540C650 600 610 660 584 750M720 560C690 640 670 700 630 760M672 540C610 600 570 670 556 738") + P("M760 430L700 496C680 520 660 534 640 552L694 536L738 500Z", L) + "</g>"
     # knuckled joints
-    o += "".join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r * .8:.0f}" fill="url(#bgO)" stroke="{K}" stroke-width="5"/><ellipse cx="{x - r * .3:.0f}" cy="{y - r * .35:.0f}" rx="{r * .35:.0f}" ry="{r * .2:.0f}" fill="#b8b860" opacity=".7"/>' for x, y, r in ((748, 652, 16), (860, 662, 15), (1086, 828, 18), (548, 804, 16), (500, 890, 14)))
+    o += "".join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r * .8:.0f}" fill="url(#bgO)" stroke="{K}" stroke-width="5"/><ellipse cx="{x - r * .3:.0f}" cy="{y - r * .35:.0f}" rx="{r * .35:.0f}" ry="{r * .2:.0f}" fill="#b8b860" opacity=".7"/>' for x, y, r in ((728, 652, 16), (860, 662, 15), (1086, 828, 18), (548, 804, 16), (500, 890, 14)))
     # folded sickle arm, big as a shield, serrated along its cutting edge
     o += '<g class="qSk"><g class="iSk">' + sh("M468 600L560 474L614 512L548 650Z", S) + sh("M120 640L14 590L44 650L-4 668L70 690L60 716L160 724Z", O) + sh("M200 730L250 790L320 830L310 770L370 826L388 770L340 736Z", O)
     sk = "M106 594C128 540 200 512 276 518L292 526C344 518 392 540 424 572C474 592 524 602 552 600C546 684 482 744 402 754C300 768 200 752 158 720C120 690 98 642 106 594Z"
@@ -132,7 +132,7 @@ def hud(name):
     o += "".join(R(110 + k * 32, 14.4, 9, 2, K) + R(113 + k * 32, 16, 9, 2, K) + R(115.4 + k * 32, 16, 2.4, 1.8, B) for k in range((end - 110) // 32))
     o += P(f"M{end} 14H{end + 12}L{end + 20} 26L{end + 12} 38H{end}V32H{end + 6}V20H{end}Z", K) + ln(f"M{end + 2} 17H{end + 11}L{end + 16} 26L{end + 11} 35H{end + 2}M{end + 5} 26H{end + 12}", B, 2)
     # sharpness: the little cleaver
-    c, d = "#9a4cff", "#54249c"
+    c, d = "#e6ebee", "#8f9aa2"  # her first blade is honed to white
     o += poly([(112, 41.5), (117.6, 47), (117.6, 50.4), (112, 56)], K) + R(119.6, 46, 5, 6, K)
     o += P("M121 40H199L184.500 56.500L179 58H124V44H121Z", "none", f'stroke="{c}" stroke-width="4.500" stroke-linejoin="round" opacity=".38"') + P("M121 40H198L184 56L179 57.600H124V44H121Z", c) + P("M121 40H198L194.600 44H124V44H121Z", d) + P("M124 55.800H181L184 56L179 57.600H124Z", d) + R(124, 44, 1.6, 13, d)
     o += "".join(poly([(x, 47.4), (x + 6, 47.4), (x + 6, 51.6)], d, 'opacity=".62"') for x in (144.6, 154.6, 164.6, 174.6)) + ln("M130 55H136.400V49H130.400V52.600H133.400", d, 1.5)
@@ -257,7 +257,7 @@ def scene_hunt(D, kf, t0):
         says += f'<g class="hS{i}">{line_of(say, n_)}</g>'
     o += fx2 + fx
     # ---- the hunter, seen from behind: step in, charge, one swing, freeze ------
-    hx, hy, hs = 400, 712, .56
+    hx, hy, hs = 400, 712, .6
     css += kf("hH", [(0, "transform:none"), (t(ROAR), "transform:none" + EO), (t(ROAR + .14), "transform:translate(-26px,14px) scaleY(.93) rotate(-3deg)")] + [(t(ROAR + .2 + k * .06), f"transform:translate({-30 - k * .8 + (2 if k % 2 else -2):.1f}px,14px) scaleY(.925) rotate(-3deg)") for k in range(18)] + [(t(HUSH + .1), "transform:translate(-42px,10px) scaleY(.95) rotate(-2deg)" + IO), (t(2.95), "transform:none"), (t(FINISH - .1), "transform:none" + EO), (t(FINISH + .05), "transform:translateX(40px)" + IO)] + [(t(FINISH + .1 + k * .06), f"transform:translate({40 + (1.5 if k % 2 else -1.5)}px,{8 + k * .3:.1f}px) scaleY(.975)") for k in range(7)] + [(t(SWING), "transform:translate(40px,10px) scaleY(.97)" + EI), (t(STRIKE), "transform:translate(200px,-60px) rotate(4deg)"), (t(STRIKE + .15), "transform:translate(204px,-62px) rotate(4deg)" + EI), (t(STRIKE + .45), "transform:translate(20px,4px) scaleY(.96)" + EO), (t(STRIKE + .6), "transform:translateX(20px)")])
     css += f".hH{{transform-box:view-box;transform-origin:{hx}px {hy}px}}"
     # sword angle: 0 points down, 90 left, 180 up, 270 right
@@ -273,14 +273,17 @@ def scene_hunt(D, kf, t0):
         css += kf(c, [(0, f"visibility:{b}"), (t(ROAR + .06), f"visibility:{b}"), (t(ROAR + .07), f"visibility:{a}"), (t(HUSH + .2), f"visibility:{a}"), (t(HUSH + .21), f"visibility:{b}")])
     # the trail the blade tip leaves, drawn in the shoulder's frame
     arc = lambda a0, a1, r0, r1: [(round(-r * math.sin(math.radians(a)), 1), round(r * math.cos(math.radians(a)), 1)) for a, r in [(a0 + (a1 - a0) * k / 16, r0) for k in range(17)] + [(a1 - (a1 - a0) * k / 16, r1 - (r1 - r0 * .99) * (k / 16) ** 1.6) for k in range(17)]]
-    blade = lambda a0, a1: poly(arc(a0, a1, 748, 460 + (a1 - a0) * 2), "#fff", 'opacity=".92"') + poly(arc(a0 + 14, a1, 720, 550 + (a1 - a0) * 1.4), "#ffd0a0", 'opacity=".9"') + P("M" + "L".join(f"{x:g} {y:g}" for x, y in arc(a0, a1, 748, 748)[:17]), "none", 'stroke="#ff4a3c" stroke-width="10" stroke-linecap="round"')
+    blade = lambda a0, a1: poly(arc(a0, a1, 728, 460 + (a1 - a0) * 2), "#fff", 'opacity=".92"') + poly(arc(a0 + 14, a1, 704, 540 + (a1 - a0) * 1.4), "#ffd0a0", 'opacity=".9"') + P("M" + "L".join(f"{x:g} {y:g}" for x, y in arc(a0, a1, 728, 728)[:17]), "none", 'stroke="#9fd8c4" stroke-width="10" stroke-linecap="round"')
     css += kf("qT", [(0, "opacity:0"), (t(STRIKE - .015), "opacity:0"), (t(STRIKE), "opacity:1"), (t(STRIKE + .15), "opacity:1"), (t(STRIKE + .5), "opacity:0")]) + kf("qT2", [(0, "opacity:0"), (t(SWING + .045), "opacity:0"), (t(SWING + .05), "opacity:1"), (t(STRIKE - .015), "opacity:1"), (t(STRIKE), "opacity:0")]) + ".qT,.qT2{opacity:0}"
     trail = f'<g class="qT2">{blade(168, 214)}</g><g class="qT">{blade(176, 256)}</g>'
     glint = lambda r: P(f"M0 {-r}L{r * .18:.1f} {-r * .18:.1f}L{r} 0L{r * .18:.1f} {r * .18:.1f}L0 {r}L{-r * .18:.1f} {r * .18:.1f}L{-r} 0L{-r * .18:.1f} {-r * .18:.1f}Z", "#fff6c0") + f'<circle r="{r * .3:.0f}" fill="#ffb03c" opacity=".8"/>'
     gl = "".join(f'<g transform="translate({-r * math.sin(math.radians(a)):.0f} {r * math.cos(math.radians(a)):.0f})">{shots("qG", t(w), glint(z))}</g>' for a, r, w, z in ((156, 500, FINISH + .25, 70), (154, 640, FINISH + .4, 90), (158, 380, SWING - .1, 130)))
-    grip = poly([(-24, -16), (24, -16), (22, 40), (-22, 40)], "#12141d") + poly([(-26, 34), (26, 34), (22, 74), (-20, 74)], "#212839", 'stroke="#c0a0e8" stroke-width="3" stroke-linejoin="round"') + R(-22, 46, 44, 4, "#d3a044") + R(-18, 66, 38, 26, "#12141d", 'rx="7"') + R(-14, 70, 26, 6, "#36425e", 'rx="3"')
-    sheathed = f'<g class="hX"><g transform="translate(-6 -372) rotate(38)">{greatsword()}</g></g>'
-    drawn = f'<g transform="translate({hx} {hy}) scale({hs})"><g class="hY"><g transform="translate(130 -470)">{trail}<g class="qSw"><g transform="translate(0 370)">{greatsword()}</g>{grip}</g>{gl}</g></g></g>'
+    fist = lambda y: R(-19, y, 38, 30, "#c98d6c", 'rx="11"') + R(-19, y, 32, 28, "#eebf9b", 'rx="10"') + "".join(R(-15, y + 5 + k * 6, 24, 2, "#c98d6c") for k in range(3))
+    grip = fist(-6) + fist(58)
+    # both arms reach for the haft: the near one from the right shoulder, the far one across her front
+    reach = sleeve(-1, [(50, -494), (70, -440)], 34, "#ece6d2") + sleeve(1, [(48, -494), (92, -446)], 36, "#b9b39c") + sleeve(1, [(48, -496), (92, -448)], 30, "#ece6d2") + sleeve(1, [(94, -448), (128, -470)], 19, "#eebf9b") + sleeve(1, [(106, -466), (114, -448)], 10, "#8e1f28")
+    sheathed = f'<g class="hX">{WORN}<use href="#wAx"/></g></g>'
+    drawn = f'<g transform="translate({hx} {hy}) scale({hs})"><g class="hY">{reach}<g transform="translate(130 -470)">{trail}<g class="qSw"><g transform="translate(0 350) scale(-1 1)"><use href="#wAx"/></g>{grip}</g>{gl}</g></g></g>'
     css += kf("hW", [(0, "opacity:0"), (t(STRIKE - .01), "opacity:0"), (t(STRIKE), "opacity:.42"), (t(STRIKE + .14), "opacity:.3"), (t(STRIKE + .3), "opacity:0")]) + ".hW{opacity:0}"
     css += kf("hC", [(0, "opacity:0;transform:scale(.3)"), (t(STRIKE - .01), "opacity:0;transform:scale(.3)"), (t(STRIKE + .03), "opacity:1;transform:none"), (t(STRIKE + .15), "opacity:1;transform:scale(1.08)"), (t(STRIKE + .4), "opacity:0;transform:scale(1.3)")]) + ".hC{opacity:0;transform-box:fill-box;transform-origin:50% 50%}"
     spark = burst(880, 330, 150, "#ff5a3c") + "".join(P(f"M{880 + 60 * math.cos(a):.0f} {330 + 60 * math.sin(a):.0f}L{880 + 210 * math.cos(a):.0f} {330 + 210 * math.sin(a):.0f}", "none", f'stroke="{c}" stroke-width="{w}" stroke-linecap="round"') for a, c, w in ((-.5, "#fff", 12), (.4, "#ffd24a", 9), (2.4, "#fff", 10), (3.6, "#ffd24a", 8), (1.3, "#fff", 7), (4.5, "#fff", 9)))

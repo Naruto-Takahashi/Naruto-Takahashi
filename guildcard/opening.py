@@ -7,7 +7,8 @@ LOOP = hunt.LOOP  # seconds
 HUNT = 24.45  # when the hunt begins
 PICK = 11.15  # the save is picked
 NEWS = 39.55  # the record sheet takes over from the stamp
-END = 46.95  # its countdown is over; handheld.py pulls back to the whole console here
+FORGE = 45.95  # its countdown is over: off to the smithy
+END = FORGE + 8.8  # the new sword is on her back; handheld.py pulls back to the whole console here
 OFF = END + 3  # the screen goes dark, and stays so until the loop starts over
 
 
@@ -241,7 +242,7 @@ def result(D, N, E):
     """the busiest day of the year, set against the record it broke"""
     import items
     r = D["record"]; n = int(E - N); vis = lambda on: f"visibility:{'visible' if on else 'hidden'}"
-    css = kf("actR", [(0, "opacity:0;" + vis(0)), (N - .01, "opacity:0;" + vis(0)), (N, "opacity:0;" + vis(1)), (N + .35, "opacity:1;" + vis(1)), (OFF, "opacity:1;" + vis(1)), (OFF + .3, "opacity:0;" + vis(1)), (OFF + .31, "opacity:0;" + vis(0))]) + ".actR{opacity:0;visibility:hidden}"
+    css = kf("actR", [(0, "opacity:0;" + vis(0)), (N - .01, "opacity:0;" + vis(0)), (N, "opacity:0;" + vis(1)), (N + .35, "opacity:1;" + vis(1)), (E + .4, "opacity:1;" + vis(1)), (E + .41, "opacity:0;" + vis(0))]) + ".actR{opacity:0;visibility:hidden}"
     for k in range(n): css += kf(f"ck{k}", [(0, "opacity:0")] + ([(N + k - .01, "opacity:0")]) + [(N + k, "opacity:1"), (N + k + .99, "opacity:1"), (N + k + 1, "opacity:0" if k < n - 1 else "opacity:1")]) + f".ck{k}{{opacity:0}}"
     slide = lambda c, at, frm: kf(c, [(0, f"opacity:0;transform:{frm}"), (N + at, f"opacity:0;transform:{frm}"), (N + at + .25, "opacity:1;transform:none")])
     css += slide("rA", .5, "translateX(-40px)") + slide("rB", 1.3, "translateY(-26px)") + slide("rC", 1.7, "scale(1.5)") + slide("rD", 2.2, "scale(2.4)") + ".rA,.rB,.rC,.rD{transform-box:fill-box;transform-origin:50% 50%}@keyframes dn{50%{transform:translateY(7px)}}.dn{animation:dn .8s ease-in-out infinite}"
@@ -288,7 +289,7 @@ def opening(D, zoom=1, on=.55):  # on: when the screen lights up
     s = save(D); a = s.index("<defs>") + 6; b = s.index("</defs>"); defs, body = s[a:b], s[b + 7:-6]
     op = D["opening"]
     vis = lambda on: f"visibility:{'visible' if on else 'hidden'}"
-    N, E = NEWS, END
+    N, E = NEWS, FORGE
     S = HUNT + hunt.LENGTH + .2  # the stamp lands
     css = kf("actA", [(0, "opacity:0;" + vis(1)), (on, "opacity:0;" + vis(1)), (on + .25, "opacity:1;" + vis(1)), (PICK, "opacity:1;" + vis(1)), (PICK + .4, "opacity:0;" + vis(1)), (PICK + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])  # the screen lights up at the top of the loop; after the record it stays black, so the seam reads as one clean cut
     css += kf("actB", [(0, "opacity:0;" + vis(0)), (PICK + .4, "opacity:0;" + vis(0)), (PICK + .41, "opacity:0;" + vis(1)), (PICK + .9, "opacity:1;" + vis(1)), (OFF, "opacity:1;" + vis(1)), (OFF + .3, "opacity:0;" + vis(1)), (OFF + .31, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
@@ -298,7 +299,9 @@ def opening(D, zoom=1, on=.55):  # on: when the screen lights up
     css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (S, "opacity:0;transform:scale(2.1)"), (S + .18, "opacity:.9;transform:scale(.95)"), (S + .28, "opacity:.9;transform:scale(1.025)"), (S + .4, "opacity:.92;transform:none"), (N, "opacity:.92;transform:none"), (N + .3, "opacity:0;transform:none")])
     css += kf("actE", [(0, "opacity:0"), (S + .5, "opacity:0"), (S + .7, "opacity:1"), (N, "opacity:1"), (N + .3, "opacity:0")])
     rcss, sheet2 = result(D, N, E)
-    css += rcss
+    import forge
+    fcss, shop = forge.forge(D, kf, FORGE, END)
+    css += rcss + fcss
     css += kf("actF", [(0, "opacity:0")] + [(PICK - 1.2 + k * .14 + e, f"opacity:{v}") for k in range(8) for e, v in ((0, .75 * (k % 2)), (.13, .75 * (k % 2)))] + [(PICK + .05, "opacity:0"), (LOOP, "opacity:0")])
     hcss, battle = hunt.scene_hunt(D, kf, HUNT)
     css += hcss + ".actH{visibility:hidden}" + kf("qTx", [(0, "opacity:0"), (PICK + 3.75, "opacity:0"), (PICK + 4.1, "opacity:1")]) + ".qTx{opacity:0}"
@@ -307,4 +310,4 @@ def opening(D, zoom=1, on=.55):  # on: when the screen lights up
     defs += '<linearGradient id="sky2" x2="0" y2="1"><stop offset="0" stop-color="#23224f"/><stop offset=".05" stop-color="#46699c"/><stop offset=".16" stop-color="#8fb8cb"/><stop offset=".3" stop-color="#cfe5d6"/><stop offset=".5" stop-color="#eef1da"/></linearGradient><pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .6h5M0 3.1h5" stroke="#1c2a20" stroke-width=".9" opacity=".13"/><path d="M.6 0v5M3.1 0v5" stroke="#fff" stroke-width=".8" opacity=".12"/></pattern>'
     o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label=' + quoteattr(op["title"] + "。" + "".join(op["text"])) + f"><defs>{defs}</defs><style>{css}</style>" + R(0, 0, 1280, 720, "#000")
     o += f'<g class="actA">{body}' + R(54, 146, 564, 98, "#fffbe0", 'rx="10" class="actF"') + "</g>"
-    return squeeze(o + f'<g class="actB"><g class="actL">{loading()}</g><g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actH">{battle}{R(0, 0, 1280, 720, "url(#weave)")}</g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD">{plate()}<g id="stp">{stamp()}</g></g></g><g class="actR">{back()}<g transform="{"translate(640 74) scale(1.12) translate(-640 -140)" if zoom > 1 else "translate(0 0)"}">{sheet2}</g>{foot(N, E)}</g></g></svg>')
+    return squeeze(o + f'<g class="actB"><g class="actL">{loading()}</g><g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actH">{battle}{R(0, 0, 1280, 720, "url(#weave)")}</g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD">{plate()}<g id="stp">{stamp()}</g></g></g><g class="actR">{back()}<g transform="{"translate(640 74) scale(1.12) translate(-640 -140)" if zoom > 1 else "translate(0 0)"}">{sheet2}</g>{foot(N, E)}</g>{shop}</g></svg>')

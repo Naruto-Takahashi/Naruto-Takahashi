@@ -2,7 +2,7 @@
 the view closes in until the upper screen fills the frame, and at the end backs out again and the lid is shut.
 The console is drawn in its own millimetres (body 160 x 93.5 per half, screens 106.2 x 63.72 and 84.96 x 63.72)."""
 import math, re
-import draw, opening, world
+import draw, forge, opening, world
 from pages import *
 
 UP = (26.9, 13.54, 106.2, 63.72)  # upper screen x y w h, mm
@@ -57,6 +57,9 @@ def T(s, x, y, size=25.5, fill="#231815", a="l", w=640, ls=0, maxw=0, extra=""):
             o += f'<use href="#{GLYPHS[ch, w][0]}" x="{x0:.1f}"/>' if q == 1 else f'<use href="#{GLYPHS[ch, w][0]}" transform="translate({x0:.1f} 0) scale({q:.3f} 1)"/>'
         x0 += (draw.width(ch, EM, w) + ls * EM / size) * q
     return f'<g fill="{fill}" transform="translate({x:g} {y:g}) scale({size / EM:.4g})"{" " + extra if extra else ""}>{o}</g>'
+
+
+forge.T = T  # the smithy letters come from the same store, which keeps the file small
 
 
 def keep():

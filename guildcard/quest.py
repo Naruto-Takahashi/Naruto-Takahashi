@@ -351,8 +351,8 @@ def desk_scene(D, phone=False):
     # the open order book on the counter
     o += P("M330 452l78-15 12 4 14-7 80 9-8 32-82-6-10 5-14-2-80 14z", "#3a2417") + P("M338 449l70-13q8 1 11 7l-3 26q-6-4-12-3l-72 12z", "#f3e8cc") + P("M422 443q5-7 13-6l71 8-7 25-68-5q-8 0-12 4z", "#e9dab6")
     o += "".join(P(f"M{350 - k * 1.5} {456 + k * 7}l50-9M{438 - k} {447 + k * 6}l54 6", "none", 'stroke="#8d7350" stroke-width="2"') for k in range(3))
-    hx, spots = (900, ((746, 604),)) if phone else (1090, ((746, 604), (900, 616)))  # the first one stands on the cask
-    o += f'<ellipse cx="{hx}" cy="640" rx="120" ry="14" fill="#120b08" opacity=".5"/>' + hunter(hx, 652, .6)
+    hx, spots = (896, ((712, 604),)) if phone else (1100, ((746, 604), (876, 616)))  # the first one stands on the cask
+    o += f'<ellipse cx="{hx}" cy="640" rx="120" ry="14" fill="#120b08" opacity=".5"/>' + hunter(hx, 652, .56 if phone else .6)
     for k, (n, p) in enumerate(zip(team[2:4], spots)): o += hop(ai(n, *p, 1.05)) if k else ai(n, *p, 1.05)
     if len(team) > 1 and not phone: o += ai(team[1], 1218, 612, .95)
     x, w, size = (262, 370, 25) if phone else (24, 600, 29)

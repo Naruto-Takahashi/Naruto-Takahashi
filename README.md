@@ -1,5 +1,5 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=e4407009"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=c41e4edf"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=58b80ab4"><img src="./assets/guildcard/opening.svg?v=3be1c036" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=3ba3d0e5"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=f45aa0aa"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=e2ae53ac"><img src="./assets/guildcard/opening.svg?v=e41a9da4" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
 
 - **研究**: 九州大学 櫻井研究室で、人が暗算で使えるパスワードをAIがどこまで解けるのか調べています。
 - **開発**: Fukuoka Mitou Solve に採択され、AIで書類の確認を助ける `APOR.IA` を作っています。
@@ -7,15 +7,15 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-card.svg?v=9bb6959c" width="820" alt="ギルドカード: 持ち主の記録。表紙と、6枚の見開き。" align=top></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=7f0f5c29"><img src="./assets/guildcard/cover.svg?v=95548ffa" width="100%" alt="ギルドカードの表紙" align=top></picture>
+<picture><img src="./assets/guildcard/menu-card.svg?v=9bb6959c" width="820" alt="ギルドカード: 持ち主の記録。表紙と、6枚の見開き。" align=top></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=9cb60a30"><img src="./assets/guildcard/cover.svg?v=abcc0c16" width="100%" alt="ギルドカードの表紙" align=top></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=bc1c6c67" width="400" alt="クエスト回数と装備の画面"></picture>
-<picture><img src="./assets/guildcard/team.svg?v=f762afeb" width="400" alt="オトモの画面"></picture>
-<picture><img src="./assets/guildcard/weapon.svg?v=7a6d0cae" width="400" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=7ef12428" width="400" alt="狩人生活日記の画面"></picture>
-<picture><img src="./assets/guildcard/medal.svg?v=03ccacab" width="400" alt="勲章の画面"></picture>
-<picture><img src="./assets/guildcard/works.svg?v=a272eb0c" width="400" alt="作品狩猟記録の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=90db09a7" width="400" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/team.svg?v=606a38f1" width="400" alt="オトモの画面"></picture>
+<picture><img src="./assets/guildcard/weapon.svg?v=8c2126ee" width="400" alt="武器使用頻度の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=b212dfae" width="400" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/medal.svg?v=5da11da9" width="400" alt="勲章の画面"></picture>
+<picture><img src="./assets/guildcard/works.svg?v=b5667709" width="400" alt="作品狩猟記録の画面"></picture>
 </p>
 
 </td></tr></table>
@@ -24,7 +24,7 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-counter.svg?v=5d4518bb" width="820" alt="クエストカウンター: ここで受けられるクエストは9件。押すと依頼書が開きます。" align=top></picture><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/counter-m.svg?v=7c5d9c4f"><img src="./assets/guildcard/counter.svg?v=84b1318d" width="100%" alt="クエストカウンターの受付" align=top></picture>
+<picture><img src="./assets/guildcard/menu-counter.svg?v=5d4518bb" width="820" alt="クエストカウンター: ここで受けられるクエストは9件。押すと依頼書が開きます。" align=top></picture><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/counter-m.svg?v=e01ac643"><img src="./assets/guildcard/counter.svg?v=b3beba8b" width="100%" alt="クエストカウンターの受付" align=top></picture>
 
 <picture><img src="./assets/guildcard/quests-open.svg?v=5c777e64" width="100%" alt="狩猟中のクエスト: 7件"></picture>
 
@@ -74,7 +74,7 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-box.svg?v=52005934" width="820" alt="アイテムボックス: 1年分の活動。1マスが1日です。" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=4bef9844"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=c1b4f5f1"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=56ef909c"><img src="./assets/guildcard/box.svg?v=69f0e9af" width="100%" alt="アイテムボックスの画面" align=top></picture>
+<picture><img src="./assets/guildcard/menu-box.svg?v=52005934" width="820" alt="アイテムボックス: 1年分の活動。1マスが1日です。" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=2f643f12"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=2e678e9f"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=bd16d0c5"><img src="./assets/guildcard/box.svg?v=8d83756b" width="100%" alt="アイテムボックスの画面" align=top></picture>
 
 </td></tr></table>
 
