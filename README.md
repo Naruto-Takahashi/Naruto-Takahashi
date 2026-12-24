@@ -10,10 +10,10 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=7f0f5c29"><img src="./assets/guildcard/cover.svg?v=95548ffa" width="100%" alt="ギルドカードの表紙"></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=cc007f21" width="410" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=7b1e2065" width="410" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=f762afeb" width="410" alt="オトモの画面"></picture>
-<picture><img src="./assets/guildcard/weapon.svg?v=1749f62f" width="410" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=5047bc3d" width="410" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/weapon.svg?v=7a6d0cae" width="410" alt="武器使用頻度の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=c1c81582" width="410" alt="狩人生活日記の画面"></picture>
 <picture><img src="./assets/guildcard/medal.svg?v=d6357011" width="410" alt="勲章の画面"></picture>
 <picture><img src="./assets/guildcard/works.svg?v=a272eb0c" width="410" alt="作品狩猟記録の画面"></picture>
 </p>
@@ -66,7 +66,7 @@
 
 <picture><img src="./assets/guildcard/menu-box.svg?v=53bf3103" width="100%" alt="アイテムボックス: 1年分の活動"></picture>
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=eece65fa"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=7ad89c9f"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=26ab7d3f"><img src="./assets/guildcard/box.svg?v=e05671c1" width="100%" alt="アイテムボックスの画面"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=380d8667"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=e86b3a5c"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=2749a601"><img src="./assets/guildcard/box.svg?v=b27613da" width="100%" alt="アイテムボックスの画面"></picture>
 
 <picture><img src="./assets/guildcard/menu-zenn.svg?v=3faa1df2" width="100%" alt="狩りの手引き: Zennの最新記事"></picture>
 <!-- GUILDCARD:END -->
