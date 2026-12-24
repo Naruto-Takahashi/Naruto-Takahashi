@@ -49,8 +49,9 @@ def greatsword():
     return o + "".join(poly([(-14, -170 + k * 62), (-4, -156 + k * 62), (-14, -130 + k * 62), (-20, -148 + k * 62)], "#ff5a3c") for k in range(7)) + poly([(-62, -226), (-20, -240), (20, -240), (62, -226), (44, -206), (-44, -206)], G) + R(-9, -334, 18, 96, "#2a1a16") + "".join(P(f"M-9 {-326 + k * 18}l18 10", "none", f'stroke="{G}" stroke-width="4"') for k in range(5)) + poly([(-15, -334), (0, -364), (15, -334), (0, -322)], G)
 
 
-def hunter(x, y, s=1, rim="#7d93c8", blade=None, arm=None):
-    """armoured hunter, origin between the feet, about 700 tall with the horns. blade: svg drawn in place of the sword; arm: wraps the right arm"""
+def hunter(x, y, s=1, rim="#7d93c8", blade=None, arm=None, brace=None):
+    """armoured hunter, origin between the feet, about 700 tall with the horns. blade: svg drawn in place of the sword; arm: wraps the right arm;
+    brace: two class names, for the arms as they hang and for arms raised to cover the ears"""
     K, A, L, G, CR, CD = "#12141d", "#212839", "#36425e", "#d3a044", "#7a1a26", "#4a0d18"
     both = lambda f: f(1) + f(-1)
     pl = lambda d, pts, f, e="": poly([(d * a, b) for a, b in pts], f, e)
@@ -63,7 +64,7 @@ def hunter(x, y, s=1, rim="#7d93c8", blade=None, arm=None):
     o += ed(1, [(-104, -400), (-144, -236), (-196, -96)], "#d0505a", 3) + ed(1, [(104, -400), (138, -230), (176, -84)], "#d0505a", 3)
     # arms: gauntlets hang clear of the cape
     limb = lambda d: pl(d, [(96, -500), (134, -506), (152, -404), (136, -384), (108, -396)], K) + pl(d, [(108, -400), (150, -412), (182, -372), (166, -354), (170, -282), (150, -256), (122, -268)], A) + pl(d, [(150, -412), (182, -372), (156, -374)], L) + pl(d, [(124, -272), (152, -262), (154, -226), (138, -206), (122, -226)], K) + ed(d, [(134, -506), (152, -412), (182, -372), (166, -354), (170, -282), (150, -256)]) + ed(d, [(116, -338), (166, -346)], G) + ed(d, [(120, -300), (168, -306)], G)
-    o += limb(1) + limb(-1) if arm is None else limb(-1) + arm(limb(1))
+    o += limb(1) + limb(-1) if arm is None else (f'<g class="{brace[0]}">' if brace else "") + limb(-1) + arm(limb(1)) + ("</g>" if brace else "")
     # shoulder plates, three layers of blades
     o += both(lambda d: "".join(pl(d, [(44, -556 + k * 26), (98 + k * 8, -578 + k * 30), (190 - k * 22, -616 + k * 52), (160 - k * 12, -540 + k * 34), (112, -494 + k * 20), (60, -508 + k * 20)], f) + ed(d, [(98 + k * 8, -578 + k * 30), (190 - k * 22, -616 + k * 52), (160 - k * 12, -540 + k * 34), (112, -494 + k * 20)], rim if k == 2 else "#55648c", 2.6) for k, f in ((2, K), (1, A), (0, L))) + ed(d, [(62, -540), (104, -556), (160, -580)], G))
     # great blade across the back, over its harness
@@ -76,6 +77,10 @@ def hunter(x, y, s=1, rim="#7d93c8", blade=None, arm=None):
     o += both(lambda d: pl(d, [(24, -640), (58, -664), (84, -704), (92, -760), (112, -700), (100, -650), (66, -616), (36, -604)], "#c9bda4") + pl(d, [(84, -704), (92, -760), (112, -700), (100, -650), (66, -616), (88, -664)], "#8d7f68"))
     o += poly([(-38, -556), (38, -556), (48, -600), (40, -642), (14, -664), (-14, -664), (-40, -642), (-48, -600)], K) + both(lambda d: pl(d, [(6, -660), (14, -664), (40, -642), (48, -600), (38, -558), (18, -566), (24, -610)], A) + ed(d, [(14, -664), (40, -642), (48, -600), (38, -558)]))
     o += P("M-8 -668Q22 -704 70 -690Q36 -676 40 -640Q46 -580 96 -540Q60 -540 50 -556Q62 -500 118 -470Q40 -480 14 -548Q-6 -606 -8 -668Z", "#b3202c") + P("M0 -664Q22 -688 46 -686Q20 -668 22 -630Q26 -570 72 -520Q30 -536 14 -572Q-2 -620 0 -664Z", "#e2413f")
+    if brace:
+        up = lambda d: pl(d, [(104, -524), (146, -512), (208, -624), (200, -668), (160, -650)], K) + pl(d, [(118, -528), (142, -522), (194, -626), (176, -640)], A) + pl(d, [(210, -628), (206, -676), (128, -700), (76, -676), (78, -610), (122, -604)], A) + pl(d, [(206, -676), (128, -700), (76, -676), (120, -668), (192, -650)], L)
+        up2 = lambda d: pl(d, [(92, -684), (56, -680), (30, -650), (32, -604), (60, -584), (94, -604)], K) + ed(d, [(56, -676), (34, -648), (36, -608), (60, -590)]) + "".join(ed(d, [(84, -668 + k * 20), (40, -652 + k * 16)], "#4a5a86", 3) for k in range(4)) + ed(d, [(104, -690), (100, -608)], G, 4) + ed(d, [(118, -694), (114, -606)], G) + ed(d, [(146, -512), (208, -624), (206, -676), (128, -700)])
+        o += f'<g class="{brace[1]}">{both(up)}{both(up2)}</g>'
     return f'<g transform="translate({x} {y}) scale({s})">{o}</g>'
 
 

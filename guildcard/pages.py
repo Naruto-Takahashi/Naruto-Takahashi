@@ -19,9 +19,12 @@ def pager(cx,y,t):
 # ---- companions: one body, small differences, so adding one is a few lines
 PAW=['..11.11..','..11.11..','11.....11','11.111.11','..11111..','.1111111.','.1111111.','..11111..']
 def paw(x,y,f,u=1.8):return grid(PAW,x,y,u,lambda v,i,j:f,outline=None)
+def paging(n,sec):
+    # n pages shown in turn, each for sec seconds
+    return f'<style>@keyframes pg{{0%{{visibility:visible}}{100/n:.3f}%,100%{{visibility:hidden}}}}.pg{{visibility:hidden;animation:pg {n*sec}s step-end infinite}}'+''.join(f'.d{i}{{animation-delay:{(i-n)*sec if i else 0}s}}' for i in range(n))+'@media(prefers-reduced-motion:reduce){.pg{animation:none}.d0{visibility:visible}}</style>'
 def p3(D):
     t=D['team'];n=max(1,len(t));sec=5;o=brown(head('オトモ情報 '+'、'.join(m['name'] for m in t),'オトモ情報',3))
-    o+=f'<style>@keyframes pg{{0%{{visibility:visible}}{100/n:.3f}%,100%{{visibility:hidden}}}}.pg{{visibility:hidden;animation:pg {n*sec}s step-end infinite}}'+''.join(f'.d{i}{{animation-delay:{(i-n)*sec if i else 0}s}}' for i in range(n))+'@media(prefers-reduced-motion:reduce){.pg{animation:none}.d0{visibility:visible}}</style>'
+    o+=paging(n,sec)
     o+=teal(272,141,308,36)+T('出撃オトモ情報',426,167.6,24,'#e9f6f2','m',700)
     pos=lambda k:241 if k==0 else 360+(k-1)*59
     ol='stroke="#f1e8cf" stroke-width="5.4" stroke-linejoin="round" paint-order="stroke"'
@@ -41,7 +44,7 @@ def p3(D):
 BAR=['#ff4f5e','#96eaf2','#ddd35e','#63bd80','#c2a5d6','#f79b63','#9fbcff','#fbb8f2','#aaa9a7','#ff5a00','#ffffff','#a9d264','#f7879a','#4fecc6','#c1952c']
 def p4(D):
     n=len(D['charts']);sec=5
-    o=brown(head('使用言語の頻度','武器使用頻度',4))+f'<style>@keyframes pg{{0%{{visibility:visible}}{100/n:.3f}%,100%{{visibility:hidden}}}}.pg{{visibility:hidden;animation:pg {n*sec}s step-end infinite}}'+''.join(f'.d{i}{{animation-delay:{(i-n)*sec if i else 0}s}}' for i in range(n))+'@media(prefers-reduced-motion:reduce){.pg{animation:none}.d0{visibility:visible}}</style>'
+    o=brown(head('使用言語の頻度','武器使用頻度',4))+paging(n,sec)
     xs=[371+i*(543/max(1,n-1)) if n>1 else 640 for i in range(n)]
     for i,(tab,bars,line) in enumerate(D['charts']):
         c=xs[i];g=R(c-91,150,182,52,'#f8a81c')
@@ -65,14 +68,16 @@ def cover(D):
     return o+msgwin(20,602,586,98,[D['greet']],34)+'</svg>'
 def p5(D):
     o=brown(head('最近の活動','狩人生活日記',5))+teal(272,141,734,35)+T('総プレイ日数',315,167,24.5,'#e9f6f2',w=700)+T(f"{D['days']}日",972,167,25,'#e9f6f2','r',640,1)+inset(272,184,736,436,'#4f3f2b',0)
-    y=218;C=dict(g='#5cf05c',c='#5fe8f4',w='#fbf8f0',y='#f8ee4a')
-    for e in D['diary'][:2]:
+    C=dict(g='#5cf05c',c='#5fe8f4',w='#fbf8f0',y='#f8ee4a');days=D['diary'];n=max(1,(len(days)+1)//2)  # two days to a page
+    if n>1:o+=paging(n,8)
+    for i,e in enumerate(days):
+        if i%2==0:o+=('</g>' if i else '')+(f'<g class="pg d{i//2}">' if n>1 else '<g>');y=218
         o+=T(e['date'],316,y,25.5,'#fbf8f0',w=640,ls=.4)+R(313,y+8,655,2,'#fbf8f0');y+=38
         for c,t in e['lines']:
             x={'g':326,'c':342,'w':339,'y':340}[c]
             if c=='c':o+=paw(x,y-18,C['c'],2.2);x+=27
             o+=T(t,x,y,24.4,C[c],w=720,maxw=965-x);y+=38
-    return o+P('M627 614l11 7l11-7M627 619l11 7l11-7','none','stroke="#f8ee4a" stroke-width="2.6"')+'</svg>'
+    return o+('</g>' if days else '')+P('M627 614l11 7l11-7M627 619l11 7l11-7','none','stroke="#f8ee4a" stroke-width="2.6"')+'</svg>'
 # engraved pictures, centred on 0 0: (stroked lines, filled shapes). The emblem stays inside the centre tile, the scrolls sit on the ring
 EM={'貢献':('M-15 -6L-8 -16H8L15 -6L0 19ZM-15 -6H15M-8 -16L-4 -6L0 19L4 -6L8 -16M-4 -6L0 -16L4 -6','M-8 -16L-4 -6H-15Z'),
     '連続':('M0 19C-12 19 -17 10 -14 0C-12 -6 -7 -9 -7 -16C-1 -12 1 -6 0 -1C3 -4 5 -8 4 -13C12 -6 16 3 13 10C11 16 6 19 0 19Z','M0 17C-5 17 -8 13 -6 8C-5 5 -2 3 -1 -1C2 3 5 7 4 11C4 14 2 17 0 17Z'),
@@ -171,7 +176,7 @@ def row(t,sub,c,k):
     # menu ribbon in the style of the quest-counter list, one per clickable section
     o=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 56" role="img" aria-label="{t}">'+R(0,0,846,56,'#17120d')
     a,b=c;o+='<pattern id="wv" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .5h4M.5 0v4" stroke="#000" stroke-width=".8" opacity=".09"/><path d="M0 2.5h2M2.5 2v2" stroke="#fff" stroke-width=".7" opacity=".1"/></pattern><linearGradient id="sd" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>'
-    d='M14 6H846V50H14v-7h6v-7h-6v-9h6v-7h-6z';o+=P(d,a)+P(d,'url(#wv)')+P(d,'url(#sd)')+R(26,6,6,44,b)+P('M29 9V48','none','stroke="#fff" stroke-width="1.4" stroke-dasharray="3.4 3.2" opacity=".75"')
+    d='M0 6H846V50H0v-7h6v-7h-6v-9h6v-7h-6z';o+=P(d,a)+P(d,'url(#wv)')+P(d,'url(#sd)')+R(14,6,6,44,b)+P('M17 9V48','none','stroke="#fff" stroke-width="1.4" stroke-dasharray="3.4 3.2" opacity=".75"')
     for q in(11.5,42.5):o+=R(40,q,806,1.2,'#ffffff','opacity=".3"')
-    f='#ffffff' if k else '#16303a';return o+grid(MI[t],46,13,2,lambda v,i,j:f,outline=None)+T(t,88,38,27,f,w=760,ls=1)+T(sub,830,37.4,23,f,'r',700,maxw=420)+'</svg>'
+    f='#ffffff' if k else '#16303a';return o+grid(MI[t],38,13,2,lambda v,i,j:f,outline=None)+T(t,80,38,27,f,w=760,ls=1)+T(sub,830,37.4,23,f,'r',700,maxw=420)+'</svg>'
 MI={'クエストカウンター':['.111111111111.','.1..........1.','.1.1111111..1.','.1..........1.','.1.11111111.1.','.1..........1.','.1.11111..111.','.1.......11111','.1.......11111','.111111111111.','..........1.1.'],'アイテムボックス':['..1111111111..','.111111111111.','11..........11','11111.11.11111','1....1111....1','1.....11.....1','1............1','1............1','11111111111111'],'ギルドカード':['11111111111111','1............1','1.111..11111.1','1.111........1','1.111..11111.1','1............1','1.1111111111.1','1............1','1.1111111111.1','1............1','11111111111111'],'勲章':['..11111111..','..1.1..1.1..','...1.11.1...','....1111....','...111111...','..111..111..','..11....11..','..111..111..','...111111...','....1111....'],'オトモ':['.11......11.','.111....111.','.1111111111.','111111111111','111..11..111','111..11..111','111111111111','11111..11111','.1111111111.','...111111...'],'武器使用頻度':['..........11','..........11','......11..11','......11..11','..11..11..11','..11..11..11','..11..11..11','..11..11..11','............','111111111111'],'狩人生活日記':['.1111111111.','.1........1.','.1.111111.1.','.1........1.','.1.111111.1.','.1........1.','.1.1111...1.','.1........1.','.1111111111.'],'作品狩猟記録':['11........11','111......111','.111....111.','..111..111..','...111111...','....1111....','...111111...','.1111..1111.','1111....1111','.11......11.']}

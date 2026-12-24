@@ -1,7 +1,8 @@
 """The opening movie, first seen on an open New Nintendo 3DS LL (metallic black) lying on a desk at night;
 after a couple of seconds the view closes in until the upper screen fills the frame, and stays there.
 The console is drawn in its own millimetres (body 160 x 93.5 per half, screens 106.2 x 63.72 and 84.96 x 63.72)."""
-import math, re
+import base64, math, re
+from pathlib import Path
 import draw, opening, world
 from pages import *
 
@@ -203,15 +204,17 @@ def lower():
     # crafting from the list: a pot with its curl of steam
     pot = P("M71 196Q66 200 66 205Q66 212 80 212Q94 212 94 205Q94 200 89 196Z", "#f4f1ea", 'stroke="#3a2a18" stroke-width="1"') + R(72, 192.5, 16, 4, "#e2ddd2", 'rx="1.5" stroke="#3a2a18" stroke-width=".9"') + "".join(f'<circle cx="{x}" cy="205" r="1.7" fill="#3a2a18"/>' for x in (74, 80, 86)) + P("M80 192Q73 188 78 184Q85 181 82 177Q79 175 77 178", "none", 'stroke="#c8a070" stroke-width="2" stroke-linecap="round"')
     o += badge(80, 196, pot) + plate(80, 218, "リストから調合")
-    # the virtual D-pad, held in an oval of carved rope broken at the four diagonals
-    cx, cy, rx, ry = 240, 96, 32, 58
-    pt = lambda a: f"{cx + rx * math.cos(math.radians(a)):.1f} {cy + ry * math.sin(math.radians(a)):.1f}"
-    for mid, half in ((0, 34), (90, 26), (180, 34), (270, 26)):
-        arc = f"M{pt(mid - half)}A{rx} {ry} 0 0 1 {pt(mid + half)}"
-        o += P(arc, "none", 'stroke="#b3a68e" stroke-width="7.4" stroke-linecap="round"') + P(arc, "none", 'stroke="#ddd2bf" stroke-width="5"') + P(arc, "none", 'stroke="#b3a68e" stroke-width="1.4" stroke-dasharray="1.6 2.2"')
-    cross = lambda d: f"M{cx - 9 + d} {cy - 49 + d}H{cx + 9 - d}V{cy - 17 + d}H{cx + 22 - d}V{cy + 17 - d}H{cx + 9 - d}V{cy + 49 - d}H{cx - 9 + d}V{cy + 17 - d}H{cx - 22 + d}V{cy - 17 + d}H{cx - 9 + d}Z"
-    o += f'<g>{P(cross(0), "#2e2119", "transform=\"translate(1.6 2.2)\"")}{P(cross(0), "#9c8a7b", "stroke=\"#2e2119\" stroke-width=\"2.6\" stroke-linejoin=\"round\"")}{P(cross(3.2), "url(#n3E)")}'
-    o += P(f"M{cx - 5.8} {cy - 45.8}h11.6", "none", 'stroke="#fff" stroke-width="1.2" opacity=".6"') + P(f"M{cx} {cy - 40}v9M{cx} {cy + 31}v9M{cx - 16} {cy - 3}v6M{cx + 16} {cy - 3}v6", "none", 'stroke="#5e4c40" stroke-width="1.8"') + "</g>"
+    # the virtual D-pad in its square form: a bevelled cross inside four strokes of a circle, each curling in at its ends
+    cx, cy, L, w, r = 240, 95.5, 42, 15.5, 56
+    ring = ""
+    for k in range(4):
+        a, b = (-r * math.sin(math.radians(33)), -r * math.cos(math.radians(33)))
+        curl_ = f"M{a:.1f} {b:.1f}A{r} {r} 0 0 1 {-a:.1f} {b:.1f}q6 4.4 2.4 9q-4.6 3.4 -7 -.6q-.6 -4.4 3.4 -4.2M{a:.1f} {b:.1f}q-6 4.4 -2.4 9q4.6 3.4 7 -.6q.6 -4.4 -3.4 -4.2"
+        ring += f'<g transform="translate({cx} {cy}) rotate({k * 90})">{P(curl_, "none", 'stroke="#a99c84" stroke-width="3.6" stroke-linecap="round"')}{P(curl_, "none", 'stroke="#fffdf6" stroke-width="1.7" stroke-linecap="round"')}</g>'
+    cross = lambda d: f"M{cx - w + d} {cy - L + d}H{cx + w - d}V{cy - w + d}H{cx + L - d}V{cy + w - d}H{cx + w - d}V{cy + L - d}H{cx - w + d}V{cy + w - d}H{cx - L + d}V{cy - w + d}H{cx - w + d}Z"
+    o += ring + P(cross(0), "#2e2119", 'transform="translate(1.4 2)" opacity=".5"') + P(cross(0), "#6d5650", 'stroke="#1d120e" stroke-width="2.6" stroke-linejoin="round"') + P(cross(3.4), "url(#n3E)")
+    o += P(f"M{cx - w + 4.4} {cy - w}V{cy - L + 4.4}H{cx + w - 5}M{cx - L + 4.4} {cy + w - 5}V{cy - w + 4.4}H{cx - w}", "none", 'stroke="#fff" stroke-width="1.6" opacity=".6"')
+    o += "".join(f'<rect x="{cx + x - a / 2:g}" y="{cy + y - b / 2:g}" width="{a}" height="{b}" fill="none" stroke="#4d3a32" stroke-width="2"/>' for x, y, a, b in ((0, -26, 5, 9), (0, 26, 5, 9), (-26, 0, 9, 5), (26, 0, 9, 5)))
     # a hunter art: its gauge in a studded black frame, the name on a navy plate, an arrow to the next
     fr = "M176 178h10l4 4h52l4 -4h10v8h-4v10h4v8h-10l-4 -4h-52l-4 4h-10v-8h4v-10h-4Z"
     o += P(fr, "#0e0c0a") + R(190, 185, 60, 12, "#77756f") + "".join(R(a, b, 3, 3, "#0e0c0a") for a in (179, 255) for b in (174, 205))
@@ -220,18 +223,11 @@ def lower():
     return o
 
 
-def desk():
-    """a desk late at night: dark wood, the pool of a lamp, a cooling coffee; the console stays the star"""
-    n = world.NIGHT
-    wood, line = (("#2b1f18", "#3a2a20"), "#1a120d") if n else (("#5e4430", "#7a5c40"), "#4a3624")
-    o = f'<linearGradient id="n3D" x2="1" y2=".25"><stop offset="0" stop-color="{wood[0]}"/><stop offset=".5" stop-color="{wood[1]}"/><stop offset="1" stop-color="{wood[0]}"/></linearGradient>'
-    o += f'<radialGradient id="n3J" cx=".35" cy=".25" r=".6"><stop offset="0" stop-color="#ffd9a0" stop-opacity="{.22 if n else .3}"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>'
-    o += R(-260, -80, 680, 340, "url(#n3D)")
-    rnd = random.Random(9)
-    o += "".join(P(f"M-260 {y:.1f}C-80 {y + rnd.uniform(-6, 6):.1f} 120 {y + rnd.uniform(-6, 6):.1f} 420 {y + rnd.uniform(-4, 4):.1f}", "none", f'stroke="{line}" stroke-width="{rnd.uniform(.3, .9):.2f}" opacity=".6"') for y in (rnd.uniform(-80, 260) for _ in range(26)))
-    o += R(-260, -80, 680, 340, "url(#n3J)") + f'<ellipse cx="80" cy="96" rx="96" ry="98" fill="url(#n3W)" opacity="{.9 if n else .6}"/>'
-    # the mug, seen from above
-    return o + '<circle cx="206" cy="44" r="25" fill="#000" opacity=".3"/><circle cx="204" cy="41" r="24" fill="#e9e3d8"/><circle cx="204" cy="41" r="19.5" fill="#d4ccbe"/><circle cx="204" cy="41" r="18" fill="#3b2418"/><ellipse cx="198" cy="35" rx="7" ry="4" fill="#fff" opacity=".12"/>' + R(224, 36, 14, 10, "none", 'rx="5" stroke="#e9e3d8" stroke-width="4"')
+def desk(phone):
+    """walnut under a lamp and a mug of coffee, rendered by desk/render.py with the console's own shadow; lines up in millimetres"""
+    x, y, w, h = (-23, -1.9375, 206, 115.875) if phone else (-84, -5.95, 328, 184.5)
+    raw = (Path(__file__).parent / "desk" / f"{'night' if world.NIGHT else 'day'}{'-m' if phone else ''}.webp").read_bytes()
+    return f'<image x="{x}" y="{y}" width="{w}" height="{h}" href="data:image/webp;base64,{base64.b64encode(raw).decode()}"/>'
 
 
 # ---- putting it together ---------------------------------------------------
@@ -267,10 +263,10 @@ def handheld(D, phone=False):
     css += kf("n3o", [(0, "visibility:visible"), (HOLD + ZOOM + .05, "visibility:visible"), (HOLD + ZOOM + .06, "visibility:hidden")]) + ".n3o{visibility:hidden}"
     t = HOLD + ZOOM
     css += kf("n3w", [(0, "filter:none;opacity:0"), (t + .24, "filter:none;opacity:0"), (t + .25, "filter:url(#wall);opacity:0"), (t + .6, "filter:url(#wall);opacity:1")]) + ".n3w{filter:url(#wall)}"
-    # a short dip to black where the loop starts over on the whole console
-    css += kf("n3b", [(0, "opacity:1"), (.3, "opacity:0"), (LOOP - .4, "opacity:0"), (LOOP, "opacity:1")]) + ".n3b{opacity:0}"
+    # the movie has already gone black when the loop ends; the console comes up out of the dark, then its screens switch on
+    css += kf("n3b", [(0, "opacity:1"), (.45, "opacity:0"), (LOOP - .5, "opacity:0"), (LOOP - .4, "opacity:1")]) + ".n3v{opacity:0}" + kf("n3v", [(0, "opacity:1"), (.55, "opacity:1"), (.8, "opacity:0")]) + ".n3b{opacity:0}"
     # the kick tab is tapped once while the console is in view
-    css += kf("n3f", [(0, "opacity:0"), (1.2, "opacity:0"), (1.25, "opacity:.55"), (1.6, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [1.2], .2, "translateY(1px)") + "@media(prefers-reduced-motion:reduce){.n3z,.n3o,.n3w,.n3b,.n3f,.n3k{animation:none}}"
-    con = desk() + body() + f'<svg x="{LO[0]:g}" y="{LO[1]:g}" width="{LO[2]:g}" height="{LO[3]:g}" viewBox="0 0 320 240">{lower()}</svg>'
+    css += kf("n3f", [(0, "opacity:0"), (1.5, "opacity:0"), (1.55, "opacity:.55"), (1.9, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [1.5], .2, "translateY(1px)") + "@media(prefers-reduced-motion:reduce){.n3z,.n3o,.n3w,.n3b,.n3f,.n3k,.n3v{animation:none}}"
+    con = desk(phone) + body() + f'<svg x="{LO[0]:g}" y="{LO[1]:g}" width="{LO[2]:g}" height="{LO[3]:g}" viewBox="0 0 320 240">{lower()}{R(0, 0, 320, 240, "#06070a", 'class="n3v"')}</svg>'
     o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"{head[head.index(" role"):]}<defs>{defs()}{keep()}</defs><style>{css}</style>'
     return o + R(0, 0, 1280, 720, "#000") + f'<g class="n3z"><g class="n3o">{con}</g>{movie}</g>' + R(0, 0, 1280, 720, "#000", 'class="n3b"') + "</svg>"

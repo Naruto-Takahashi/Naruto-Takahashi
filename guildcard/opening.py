@@ -5,7 +5,7 @@ from pages import *
 
 LOOP = hunt.LOOP  # seconds
 HUNT = 20.3  # when the hunt begins
-PICK = 7.0  # the save screen holds this long at the top of every loop
+PICK = 7.0  # the save is picked
 
 
 def kf(name, steps):
@@ -285,13 +285,13 @@ def opening(D, zoom=1):
     s = save(D); a = s.index("<defs>") + 6; b = s.index("</defs>"); defs, body = s[a:b], s[b + 7:-6]
     op = D["opening"]
     vis = lambda on: f"visibility:{'visible' if on else 'hidden'}"
-    E = 42.8  # fade back to the save screen
+    E = 42.8  # fade to black, held until the loop starts over
     N = 35.4  # the record sheet takes over from the stamp
     S = HUNT + hunt.LENGTH + .2  # the stamp lands
-    css = kf("actA", [(0, "opacity:1;" + vis(1)), (PICK, "opacity:1;" + vis(1)), (PICK + .4, "opacity:0;" + vis(1)), (PICK + .41, "opacity:0;" + vis(0)), (E + .4, "opacity:0;" + vis(0)), (E + .41, "opacity:0;" + vis(1)), (E + 1, "opacity:1;" + vis(1)), (LOOP, "opacity:1;" + vis(1))])
+    css = kf("actA", [(0, "opacity:0;" + vis(1)), (.55, "opacity:0;" + vis(1)), (.8, "opacity:1;" + vis(1)), (PICK, "opacity:1;" + vis(1)), (PICK + .4, "opacity:0;" + vis(1)), (PICK + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])  # the screen lights up at the top of the loop; after the record it stays black, so the seam reads as one clean cut
     css += kf("actB", [(0, "opacity:0;" + vis(0)), (PICK + .4, "opacity:0;" + vis(0)), (PICK + .41, "opacity:0;" + vis(1)), (PICK + .9, "opacity:1;" + vis(1)), (E - .1, "opacity:1;" + vis(1)), (E + .4, "opacity:0;" + vis(1)), (E + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
     css += kf("actC", [(0, "opacity:0;transform:scaleY(.1)"), (PICK + 3.2, "opacity:0;transform:scaleY(.1)"), (PICK + 3.45, "opacity:1;transform:scaleY(1.03)"), (PICK + 3.55, "opacity:1;transform:none"), (HUNT - .6, "opacity:1;transform:none"), (HUNT - .3, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
-    css += kf("actL", [(0, vis(1)), (HUNT + .3, vis(1)), (HUNT + .31, vis(0)), (E + .42, vis(0)), (E + .43, vis(1)), (LOOP, vis(1))])
+    css += kf("actL", [(0, vis(1)), (HUNT + .3, vis(1)), (HUNT + .31, vis(0))])
     css += kf("actH", [(0, "opacity:0;" + vis(0)), (HUNT - .01, "opacity:0;" + vis(0)), (HUNT, "opacity:0;" + vis(1)), (HUNT + .3, "opacity:1;" + vis(1)), (N + .4, "opacity:1;" + vis(1)), (N + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])  # gone once the record sheet covers it
     css += kf("actD", [(0, "opacity:0;transform:scale(2.1)"), (S, "opacity:0;transform:scale(2.1)"), (S + .18, "opacity:.9;transform:scale(.95)"), (S + .28, "opacity:.9;transform:scale(1.025)"), (S + .4, "opacity:.92;transform:none"), (N, "opacity:.92;transform:none"), (N + .3, "opacity:0;transform:none")])
     css += kf("actE", [(0, "opacity:0"), (S + .5, "opacity:0"), (S + .7, "opacity:1"), (N, "opacity:1"), (N + .3, "opacity:0")])
@@ -303,7 +303,6 @@ def opening(D, zoom=1):
     css += ".actC{transform-origin:640px 381px}.actB{visibility:hidden}.actD,.actC,.actE,.actF{opacity:0}@keyframes sc{to{transform:translateX(-1280px)}}.sc{animation:sc linear infinite}@keyframes fa{0%,49.9%{visibility:inherit}50%,100%{visibility:hidden}}.fa,.fb{animation:fa .36s infinite}.fb{animation-delay:-.18s}@keyframes bo{0%,100%{transform:none}50%{transform:translateY(-6px)}}.bo{animation:bo .36s infinite ease-in-out}@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}.fl{animation:fl 4s infinite ease-in-out}@keyframes lt{0%,30%,100%{transform:none}15%{transform:translateY(-12px)}}.lt{animation:lt 1.8s infinite ease-in-out}@keyframes pr{0%,49.9%{opacity:1}50%,100%{opacity:.25}}.pr{animation:pr .16s infinite}"
     css += "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
     defs += '<linearGradient id="sky2" x2="0" y2="1"><stop offset="0" stop-color="#23224f"/><stop offset=".05" stop-color="#46699c"/><stop offset=".16" stop-color="#8fb8cb"/><stop offset=".3" stop-color="#cfe5d6"/><stop offset=".5" stop-color="#eef1da"/></linearGradient><pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .6h5M0 3.1h5" stroke="#1c2a20" stroke-width=".9" opacity=".13"/><path d="M.6 0v5M3.1 0v5" stroke="#fff" stroke-width=".8" opacity=".12"/></pattern>'
-    win = R(300, 634, 680, 62, "#0b1512", 'opacity=".9"') + R(300, 634, 680, 62, "none", 'stroke="#2f7a52" stroke-width="2.6"') + "".join(curl(x, y, "#58b884", p, q, 2) for x, p in ((302, 1), (978, -1)) for y, q in ((636, 1), (694, -1))) + T(op["clear"], 640, 674, 25, "#f6f6f2", "m", 740, maxw=640)
     o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label=' + quoteattr(op["title"] + "。" + "".join(op["text"])) + f"><defs>{defs}</defs><style>{css}</style>" + R(0, 0, 1280, 720, "#000")
     o += f'<g class="actA">{body}' + R(54, 146, 564, 98, "#fffbe0", 'rx="10" class="actF"') + "</g>"
-    return squeeze(o + f'<g class="actB"><g class="actL">{loading()}</g><g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actH">{battle}{R(0, 0, 1280, 720, "url(#weave)")}</g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD">{plate()}<g id="stp">{stamp()}</g></g></g><g class="actE">{win}</g><g class="actR">{back()}<g transform="{"translate(640 74) scale(1.12) translate(-640 -140)" if zoom > 1 else "translate(0 0)"}">{sheet2}</g>{foot(N, E)}</g></g></svg>')
+    return squeeze(o + f'<g class="actB"><g class="actL">{loading()}</g><g transform="translate(640 {332 if zoom == 1 else 356}) scale({zoom}) translate(-640 -332)"><g class="actC">{sheet(op)}</g></g><g class="actH">{battle}{R(0, 0, 1280, 720, "url(#weave)")}</g><g class="actE">{border()}</g><g transform="translate(640 340)"><g class="actD">{plate()}<g id="stp">{stamp()}</g></g></g><g class="actR">{back()}<g transform="{"translate(640 74) scale(1.12) translate(-640 -140)" if zoom > 1 else "translate(0 0)"}">{sheet2}</g>{foot(N, E)}</g></g></svg>')

@@ -2,9 +2,11 @@
 from figures import *
 
 LOOP = 44  # the whole movie
-LENGTH = 10.2
-BEATS = (("Claude", 2.3, "Claudeの 設計斬り！"), ("Codex", 3.6, "Codexの レビュー砲！"), ("Agy", 4.9, "Agyの 反重力陣！"), ("Muse", 6.2, "Museの 閃き電撃！"))
-FINISH = 7.5
+LENGTH = 11.2
+ROAR = 1.35  # the roar breaks, and lasts until HUSH
+HUSH = 2.55
+BEATS = (("Claude", 3.3, "Claudeの 設計斬り！"), ("Codex", 4.6, "Codexの レビュー砲！"), ("Agy", 5.9, "Agyの 反重力陣！"), ("Muse", 7.2, "Museの 閃き電撃！"))
+FINISH = 8.5
 SWING = FINISH + .55  # the great sword starts its swing
 STRIKE = SWING + .1  # the blade meets the neck; the world freezes for a beat
 DOWN = STRIKE + .95  # the bug hits the ground
@@ -56,7 +58,8 @@ def bug():
     o += sh(nk, G, 1) + P("M552 140C610 200 650 260 642 334C634 404 660 440 690 462L690 505C640 480 604 420 606 340C606 260 590 200 552 140Z", S) + ln("M560 350L604 336M558 396L608 390M566 440L622 442M590 490L650 484", D, 6) + ln("M556 160C596 230 604 290 598 340", L, 6)
     o += ridge([(566, 140), (596, 170), (622, 204), (642, 242), (655, 284), (658, 326)], -24, "#c08a18") + rim("M540 482C566 516 640 528 704 524", 3)
     o += '<g class="qHd"><g class="iHd">'
-    # jaws, opened by the roar
+    # throat and jaws, opened by the roar
+    o += '<g class="qMo">' + P("M446 420L380 500L392 566L452 590L512 548L524 430Z", "#2a0716", f'stroke="{K}" stroke-width="6" stroke-linejoin="round"') + P("M456 440L412 506L420 550L454 566L492 534L502 446Z", "#c21c74") + P("M462 456L436 510L452 544L478 518L486 458Z", "#ff9ad8") + "".join(poly(q, "#f8ecc0", f'stroke="{K}" stroke-width="3"') for q in ([(392, 500), (418, 508), (400, 530)], [(410, 566), (424, 540), (436, 572)], [(462, 580), (462, 552), (484, 562)], [(508, 530), (486, 520), (512, 506)])) + "</g>"
     o += '<g class="qJa">' + sh("M452 420L404 462L414 496L440 470L466 446Z", O) + "</g>" + '<g class="qJb">' + sh("M480 410L470 470L490 500L496 458L500 418Z", O) + "</g>"
     hd = "M285 25C330 100 420 140 500 165C552 185 590 226 588 292C578 350 530 402 492 412L450 458L430 404L438 292C430 254 404 232 386 206L424 216C370 150 300 92 285 25Z"
     o += sh(hd, G) + P("M285 25C330 100 420 140 500 165C540 180 566 204 576 236C500 214 400 190 340 120Z", L) + P("M424 218C470 240 520 250 572 246C580 330 530 396 492 408L452 450L438 404L444 296Z", S) + sc("M424 218C470 240 520 250 572 246C580 330 530 396 492 408L452 450L438 404L444 296Z")
@@ -180,17 +183,24 @@ def scene_hunt(D, kf, t0):
     # shared one-off effects: dust, roar rings, charge glints. Each starts at its own animation-delay and repeats with the movie
     one = lambda name, frames, extra="": f"@keyframes {name}{{{frames}}}.{name}{{opacity:0;animation:{name} {LOOP}s linear infinite;transform-box:fill-box;transform-origin:50% 100%{extra}}}"
     css += one("qD", f"0%{{opacity:.95;transform:scale(.3)}}{.9 / LOOP * 100:.2f}%{{opacity:.6;transform:translate(-26px,-22px) scale(1.2)}}{1.5 / LOOP * 100:.2f}%{{opacity:0;transform:translate(-40px,-30px) scale(1.5)}}100%{{opacity:0}}", ";animation-timing-function:cubic-bezier(.2,.7,.3,1)")
-    css += one("qR", f"0%{{opacity:.85;transform:scale(.25)}}{.55 / LOOP * 100:.2f}%{{opacity:0;transform:scale(2.4)}}100%{{opacity:0}}", ";transform-origin:50% 50%")
     css += one("qG", f"0%{{opacity:1;transform:scale(.2) rotate(0)}}{.12 / LOOP * 100:.2f}%{{opacity:1;transform:scale(1.15) rotate(20deg)}}{.3 / LOOP * 100:.2f}%{{opacity:0;transform:scale(.6) rotate(45deg)}}100%{{opacity:0}}", ";transform-origin:50% 50%")
     # ---- the bug: drops in on its silk, roars, takes five hits, falls ----------
     hits = [b[1] + .45 for b in BEATS]
     st = [(0, "transform:translateY(-820px)"), (t(.2), "transform:translateY(-820px)" + EI), (t(.62), "transform:translateY(14px) scale(1.03,.94)" + EO), (t(.76), "transform:translateY(-6px)" + IO), (t(.88), "transform:none")]
-    st += [(t(.95), "transform:none" + IO), (t(1.15), "transform:translate(10px,-8px) rotate(-2deg)" + EO), (t(1.25), "transform:translate(-16px,2px) rotate(1.5deg)")]
-    st += [(t(1.3 + k * .07), f"transform:translate({-16 + (3 if k % 2 else -3)}px,{2 if k % 2 else 0}px) rotate(1.5deg)") for k in range(8)] + [(t(1.9), "transform:translate(-16px,2px) rotate(1.5deg)" + IO), (t(2.1), "transform:none")]
-    nk = [(0, "transform:none"), (t(.95), "transform:none" + IO), (t(1.15), "transform:rotate(11deg)" + EO), (t(1.25), "transform:rotate(-8deg)"), (t(1.9), "transform:rotate(-8deg)" + IO), (t(2.1), "transform:none")]
+    # it leans back and draws breath, then throws its head at the hunter and screams
+    st += [(t(.92), "transform:none" + IO), (t(ROAR - .06), "transform:translate(34px,4px) rotate(6deg) scale(1,.97)" + EI), (t(ROAR + .06), "transform:translate(-52px,4px) rotate(-3deg) scale(1.07)")]
+    st += [(t(ROAR + .1 + k * .05), f"transform:translate({-50 + (4 if k % 2 else -4)}px,{4 if k % 2 else 0}px) rotate({-3 + (.5 if k % 2 else -.5)}deg) scale(1.07)") for k in range(22)] + [(t(HUSH), "transform:translate(-46px,3px) rotate(-2deg) scale(1.05)" + IO), (t(2.9), "transform:none")]
+    nk = [(0, "transform:none"), (t(.92), "transform:none" + IO), (t(ROAR - .06), "transform:rotate(19deg)" + EI), (t(ROAR + .06), "transform:rotate(-1deg)")] + [(t(ROAR + .15 + k * .13), f"transform:rotate({-1 + (3 if k % 2 else -1)}deg)") for k in range(8)] + [(t(HUSH), "transform:rotate(0deg)" + IO), (t(2.9), "transform:none")]
     cam = [(0, "transform:none"), (t(.62), "transform:none"), (t(.64), "transform:translate(0,12px) scale(1.03)"), (t(.7), "transform:translate(0,-8px) scale(1.03)"), (t(.76), "transform:translate(0,6px) scale(1.03)"), (t(.82), "transform:translate(0,-3px) scale(1.02)"), (t(.9), "transform:none" + EO)]
-    cam += [(t(1.2), "transform:translate(-8px,12px) scale(1.1)")] + [(t(1.26 + k * .06), f"transform:translate({-8 + (6 if k % 2 else -6)}px,{12 + (4 if k % 3 else -4)}px) scale(1.1)") for k in range(10)] + [(t(1.9), "transform:translate(-8px,12px) scale(1.1)" + IO), (t(2.15), "transform:none")]
-    fx2 = dust(620, 1180, 612, t(.62), 9, 1.25, sand, 1) + "".join(f'<ellipse cx="740" cy="300" rx="130" ry="96" fill="none" stroke="#fff6e8" stroke-width="{w}" class="qR" style="animation-delay:{t(a):.2f}s"/>' for a, w in ((1.25, 9), (1.45, 7), (1.65, 6)))
+    cam += [(t(ROAR - .06), "transform:translate(-6px,6px) scale(1.05)" + EI), (t(ROAR + .05), "transform:translate(-6px,-14px) scale(1.21)")]
+    for k in range(23):  # the shake dies away with the breath
+        a = 20 * (1 - k / 26) ** 1.3
+        cam.append((t(ROAR + .09 + k * .048), f"transform:translate({-6 + a * (1 if k % 2 else -1):.1f}px,{-14 + a * (.7, -.9, .3)[k % 3]:.1f}px) scale({1.21 - k * .002:.3f}) rotate({a * (.045, -.05)[k % 2]:.2f}deg)"))
+    cam += [(t(HUSH), "transform:translate(-6px,-10px) scale(1.15)" + IO), (t(2.95), "transform:none")]
+    fx2 = dust(620, 1180, 612, t(.62), 9, 1.25, sand, 1) + dust(560, 1200, 618, t(ROAR), 10, 1.5, sand, 5) + dust(180, 520, 690, t(ROAR + .12), 5, 1.1, sand, 6)
+    # rings of air driven out of its mouth, from a point to past the edge of the frame
+    css += one("qR", f"0%{{opacity:.9;transform:scale(.06);animation-timing-function:cubic-bezier(.2,.6,.5,1)}}{.6 / LOOP * 100:.2f}%{{opacity:0;transform:scale(1)}}100%{{opacity:0}}", ";transform-origin:50% 50%")
+    fx2 += "".join(f'<ellipse cx="672" cy="392" rx="820" ry="640" fill="none" stroke="#fff6e8" stroke-width="{w}" class="qR" style="animation-delay:{t(ROAR + k * .15):.2f}s"/>' for k, w in enumerate((90, 36, 60, 30, 50, 26, 40)))
     for i, h in enumerate(hits):
         up = -120 if i == 2 else 0
         if up:  # lifted by the anti-gravity, then slammed into the sand
@@ -211,16 +221,16 @@ def scene_hunt(D, kf, t0):
     cam += [(t(DOWN), "transform:translate(-10px,0) scale(1.05)"), (t(DOWN + .04), "transform:translate(-10px,14px) scale(1.05)"), (t(DOWN + .1), "transform:translate(-10px,-10px) scale(1.05)"), (t(DOWN + .17), "transform:translate(-10px,7px) scale(1.05)"), (t(DOWN + .25), "transform:translate(-10px,-4px) scale(1.05)"), (t(DOWN + .34), "transform:translate(-10px,0) scale(1.05)" + IO), (t(DOWN + .8), "transform:none")]
     fx2 += dust(560, 1220, 616, t(DOWN), 12, 1.45, sand, 3)
     ab = [(0, "transform:none"), (t(STRIKE + .5), "transform:none" + EI), (t(DOWN), "transform:rotate(10deg)")]
-    sk = [(0, "transform:none"), (t(.95), "transform:none" + IO), (t(1.2), "transform:rotate(16deg)"), (t(1.9), "transform:rotate(16deg)" + IO), (t(2.1), "transform:none"), (t(STRIKE + .03), "transform:none"), (t(STRIKE + .5), "transform:rotate(12deg)" + EI), (t(DOWN), "transform:rotate(-7deg)")]
-    ja = lambda a: [(0, "transform:none"), (t(1.12), "transform:none"), (t(1.25), f"transform:rotate({a}deg)"), (t(1.85), f"transform:rotate({a}deg)"), (t(2.05), "transform:none"), (t(STRIKE), "transform:none"), (t(STRIKE + .1), f"transform:rotate({a * .7}deg)")]
-    css += kf("hBug", st) + kf("qNk", nk) + kf("qCam", cam) + kf("qAb", ab) + kf("qSk", sk) + kf("qJa", ja(-24)) + kf("qJb", ja(14))
+    sk = [(0, "transform:none"), (t(.92), "transform:none" + IO), (t(ROAR - .06), "transform:rotate(9deg)" + EI), (t(ROAR + .08), "transform:rotate(-17deg)"), (t(HUSH), "transform:rotate(-14deg)" + IO), (t(2.9), "transform:none"), (t(STRIKE + .03), "transform:none"), (t(STRIKE + .5), "transform:rotate(12deg)" + EI), (t(DOWN), "transform:rotate(-7deg)")]
+    ja = lambda a: [(0, "transform:none"), (t(ROAR - .04), "transform:none"), (t(ROAR + .06), f"transform:rotate({a}deg)"), (t(HUSH - .1), f"transform:rotate({a}deg)"), (t(HUSH + .15), "transform:none"), (t(STRIKE), "transform:none"), (t(STRIKE + .1), f"transform:rotate({a * .7}deg)")]
+    css += kf("hBug", st) + kf("qNk", nk) + kf("qCam", cam) + kf("qAb", ab) + kf("qSk", sk) + kf("qJa", ja(34)) + kf("qJb", ja(-30)) + kf("qMo", [(0, "transform:scale(0)"), (t(ROAR - .04), "transform:scale(0)"), (t(ROAR + .06), "transform:scale(1.15)"), (t(HUSH - .1), "transform:none"), (t(HUSH + .15), "transform:scale(0)")]) + ".qMo{transform:scale(0)}"
     css += kf("qEy", [(0, "opacity:1"), (t(DOWN + .1), "opacity:1"), (t(DOWN + .7), "opacity:0")]) + kf("qBs", [(0, "transform:scale(.25);opacity:.1"), (t(.2), "transform:scale(.25);opacity:.1" + EI), (t(.62), "transform:none;opacity:.35"), (t(DOWN - .3), "transform:none;opacity:.35"), (t(DOWN), "transform:scale(1.12,1.3);opacity:.42")])
-    alive = t(2.1), t(STRIKE)
+    alive = t(2.95), t(STRIKE)
     css += kf("iNk", idle("rotate(2.6deg)", "rotate(-2deg)", 2.6, *alive)) + kf("iHd", idle("rotate(-5deg)", "rotate(3deg)", 1.9, *alive)) + kf("iAb", idle("rotate(2deg)", "rotate(-1.6deg)", 3.1, *alive)) + kf("iSk", idle("rotate(-8deg)", "rotate(1deg)", 1.4, *alive)) + kf("iLg", idle("translateX(-4px)", "translateX(3px)", 2.2, *alive))
     vb = lambda c, x, y: f".{c}{{transform-box:view-box;transform-origin:{x}px {y}px}}"
-    css += vb("hBug", 890, 600) + vb("qCam", 640, 360) + vb("qNk", 690, 480) + vb("iNk", 690, 480) + vb("iHd", 540, 250) + vb("qAb", 1040, 480) + vb("iAb", 1040, 480) + vb("qSk", 570, 500) + vb("iSk", 570, 500) + vb("qJa", 466, 440) + vb("qJb", 496, 420) + vb("iLg", 900, 720) + vb("qBs", 900, 604)
+    css += vb("hBug", 890, 600) + vb("qCam", 640, 360) + vb("qNk", 690, 480) + vb("iNk", 690, 480) + vb("iHd", 540, 250) + vb("qAb", 1040, 480) + vb("iAb", 1040, 480) + vb("qSk", 570, 500) + vb("iSk", 570, 500) + vb("qMo", 480, 424) + vb("qJa", 466, 440) + vb("qJb", 496, 420) + vb("iLg", 900, 720) + vb("qBs", 900, 604)
     css += kf("qHa", [(0, "transform:scaleX(.2)")] + [q for k, h in enumerate(hits) for q in ((t(h), f"transform:scaleX({.2 + k * .2:.1f})"), (t(h + .3), f"transform:scaleX({.4 + k * .2:.1f})"))]) + ".qHa{transform-box:fill-box;transform-origin:0 0}"
-    css += kf("hHp", [(0, "transform:none"), (t(1.25), "transform:none"), (t(1.4), "transform:scaleX(.62)"), (t(LENGTH), "transform:scaleX(.62)")]) + ".hp{animation:hHp " + str(LOOP) + "s linear infinite;transform-box:fill-box;transform-origin:0 0}"
+    css += kf("hHp", [(0, "transform:none"), (t(.62), "transform:none"), (t(.8), "transform:scaleX(.62)"), (t(LENGTH), "transform:scaleX(.62)")]) + ".hp{animation:hHp " + str(LOOP) + "s linear infinite;transform-box:fill-box;transform-origin:0 0}"
     o += f'<g class="qCam">{arena()}<ellipse cx="900" cy="604" rx="330" ry="26" fill="#2a1420" opacity=".3" class="qBs"/><g class="hBug"><g transform="translate(890 604)">{bug()}</g></g>'
     # ---- companions leap, strike and return; each has its own move -------------
     home = {"Claude": (110, 560), "Codex": (232, 520), "Agy": (560, 640), "Muse": (690, 690)}
@@ -231,7 +241,9 @@ def scene_hunt(D, kf, t0):
     for i, (n_, at, say) in enumerate(BEATS):
         (x, y), (dx, dy), (sx, sy) = home[n_], leap[n_], spot[n_]
         spin = " rotate(-360deg)" if n_ == "Claude" else ""
-        css += kf(f"hA{i}", [(0, "transform:none"), (t(at), "transform:none"), (t(at + .12), "transform:translateY(8px) scaleY(.86)" + EO), (t(at + .42), f"transform:translate({dx}px,{dy}px){spin}"), (t(at + .6), f"transform:translate({dx}px,{dy}px){spin}" + EI), (t(at + .92), "transform:translateY(4px) scaleY(.9)"), (t(at + 1.02), "transform:none")]) + f".hA{i}{{transform-box:fill-box;transform-origin:50% 100%}}"
+        bx, br = ((-6, -16), (-34, -24), (-84, -22), (-96, -28))[i]
+        blown = [(t(ROAR + .02), "transform:none" + EO), (t(ROAR + .22), f"transform:translate({bx}px,-46px) rotate({br * 1.5:g}deg)" + EI), (t(ROAR + .44), f"transform:translate({bx * 1.25:g}px,0) rotate({br}deg)")] + [(t(ROAR + .5 + k * .07), f"transform:translate({bx * 1.25 + (2.5 if k % 2 else -2.5):g}px,0) rotate({br + (3 if k % 2 else -3)}deg) scaleY(.93)") for k in range(9)] + [(t(HUSH + .1), f"transform:translate({bx * 1.25:g}px,0) rotate({br // 2}deg)" + IO), (t(2.95), "transform:none")]
+        css += kf(f"hA{i}", [(0, "transform:none"), *blown, (t(at), "transform:none"), (t(at + .12), "transform:translateY(8px) scaleY(.86)" + EO), (t(at + .42), f"transform:translate({dx}px,{dy}px){spin}"), (t(at + .6), f"transform:translate({dx}px,{dy}px){spin}" + EI), (t(at + .92), "transform:translateY(4px) scaleY(.9)"), (t(at + 1.02), "transform:none")]) + f".hA{i}{{transform-box:fill-box;transform-origin:50% 100%}}"
         o += f'<ellipse cx="{x}" cy="{y}" rx="62" ry="9" fill="#120a18" opacity=".4"/><g class="hA{i}">{ai(n_, x, y, 1.25)}</g>'
         fx2 += dust(x - 50, x + 50, y + 4, t(at + .92), 2, .55, sand, 20 + i)
         ex, ey = x + dx + 50, y + dy - 60
@@ -246,7 +258,7 @@ def scene_hunt(D, kf, t0):
     o += fx2 + fx
     # ---- the hunter, seen from behind: step in, charge, one swing, freeze ------
     hx, hy, hs = 400, 712, .56
-    css += kf("hH", [(0, "transform:none"), (t(FINISH - .1), "transform:none" + EO), (t(FINISH + .05), "transform:translateX(40px)" + IO)] + [(t(FINISH + .1 + k * .06), f"transform:translate({40 + (1.5 if k % 2 else -1.5)}px,{8 + k * .3:.1f}px) scaleY(.975)") for k in range(7)] + [(t(SWING), "transform:translate(40px,10px) scaleY(.97)" + EI), (t(STRIKE), "transform:translate(200px,-60px) rotate(4deg)"), (t(STRIKE + .15), "transform:translate(204px,-62px) rotate(4deg)" + EI), (t(STRIKE + .45), "transform:translate(20px,4px) scaleY(.96)" + EO), (t(STRIKE + .6), "transform:translateX(20px)")])
+    css += kf("hH", [(0, "transform:none"), (t(ROAR), "transform:none" + EO), (t(ROAR + .14), "transform:translate(-26px,14px) scaleY(.93) rotate(-3deg)")] + [(t(ROAR + .2 + k * .06), f"transform:translate({-30 - k * .8 + (2 if k % 2 else -2):.1f}px,14px) scaleY(.925) rotate(-3deg)") for k in range(18)] + [(t(HUSH + .1), "transform:translate(-42px,10px) scaleY(.95) rotate(-2deg)" + IO), (t(2.95), "transform:none"), (t(FINISH - .1), "transform:none" + EO), (t(FINISH + .05), "transform:translateX(40px)" + IO)] + [(t(FINISH + .1 + k * .06), f"transform:translate({40 + (1.5 if k % 2 else -1.5)}px,{8 + k * .3:.1f}px) scaleY(.975)") for k in range(7)] + [(t(SWING), "transform:translate(40px,10px) scaleY(.97)" + EI), (t(STRIKE), "transform:translate(200px,-60px) rotate(4deg)"), (t(STRIKE + .15), "transform:translate(204px,-62px) rotate(4deg)" + EI), (t(STRIKE + .45), "transform:translate(20px,4px) scaleY(.96)" + EO), (t(STRIKE + .6), "transform:translateX(20px)")])
     css += f".hH{{transform-box:view-box;transform-origin:{hx}px {hy}px}}"
     # sword angle: 0 points down, 90 left, 180 up, 270 right
     sw = [(0, "transform:rotate(120deg)"), (t(FINISH - .1), "transform:rotate(120deg)" + EO), (t(FINISH + .08), "transform:rotate(150deg)")] + [(t(FINISH + .12 + k * .07), f"transform:rotate({150 + k * 2.4 + (1.5 if k % 2 else -1.5):.1f}deg)") for k in range(6)]
@@ -255,7 +267,10 @@ def scene_hunt(D, kf, t0):
     for c, on in (("hX", 0), ("hY", 1)):
         a, b = ("visible", "hidden") if on else ("hidden", "visible")
         css += kf(c, [(0, f"visibility:{b}"), (t(FINISH - .1), f"visibility:{b}"), (t(FINISH - .09), f"visibility:{a}")])
-    css += ".hY{visibility:hidden}"
+    css += ".hY,.qUp{visibility:hidden}"
+    for c, on in (("qLo", 0), ("qUp", 1)):
+        a, b = ("visible", "hidden") if on else ("hidden", "visible")
+        css += kf(c, [(0, f"visibility:{b}"), (t(ROAR + .06), f"visibility:{b}"), (t(ROAR + .07), f"visibility:{a}"), (t(HUSH + .2), f"visibility:{a}"), (t(HUSH + .21), f"visibility:{b}")])
     # the trail the blade tip leaves, drawn in the shoulder's frame
     arc = lambda a0, a1, r0, r1: [(round(-r * math.sin(math.radians(a)), 1), round(r * math.cos(math.radians(a)), 1)) for a, r in [(a0 + (a1 - a0) * k / 16, r0) for k in range(17)] + [(a1 - (a1 - a0) * k / 16, r1 - (r1 - r0 * .99) * (k / 16) ** 1.6) for k in range(17)]]
     blade = lambda a0, a1: poly(arc(a0, a1, 748, 460 + (a1 - a0) * 2), "#fff", 'opacity=".92"') + poly(arc(a0 + 14, a1, 720, 550 + (a1 - a0) * 1.4), "#ffd0a0", 'opacity=".9"') + P("M" + "L".join(f"{x:g} {y:g}" for x, y in arc(a0, a1, 748, 748)[:17]), "none", 'stroke="#ff4a3c" stroke-width="10" stroke-linecap="round"')
@@ -269,12 +284,24 @@ def scene_hunt(D, kf, t0):
     css += kf("hW", [(0, "opacity:0"), (t(STRIKE - .01), "opacity:0"), (t(STRIKE), "opacity:.42"), (t(STRIKE + .14), "opacity:.3"), (t(STRIKE + .3), "opacity:0")]) + ".hW{opacity:0}"
     css += kf("hC", [(0, "opacity:0;transform:scale(.3)"), (t(STRIKE - .01), "opacity:0;transform:scale(.3)"), (t(STRIKE + .03), "opacity:1;transform:none"), (t(STRIKE + .15), "opacity:1;transform:scale(1.08)"), (t(STRIKE + .4), "opacity:0;transform:scale(1.3)")]) + ".hC{opacity:0;transform-box:fill-box;transform-origin:50% 50%}"
     spark = burst(880, 330, 150, "#ff5a3c") + "".join(P(f"M{880 + 60 * math.cos(a):.0f} {330 + 60 * math.sin(a):.0f}L{880 + 210 * math.cos(a):.0f} {330 + 210 * math.sin(a):.0f}", "none", f'stroke="{c}" stroke-width="{w}" stroke-linecap="round"') for a, c, w in ((-.5, "#fff", 12), (.4, "#ffd24a", 9), (2.4, "#fff", 10), (3.6, "#ffd24a", 8), (1.3, "#fff", 7), (4.5, "#fff", 9)))
-    o += R(-40, -40, 1360, 800, "#fff", 'class="hW"') + f'<ellipse cx="{hx}" cy="706" rx="150" ry="14" fill="#120a18" opacity=".5"/><g class="hC">{spark}</g><g class="hH">{hunter(hx, hy, hs, "#c0a0e8", blade=sheathed, arm=lambda a: f'<g class="hX">{a}</g>')}{drawn}</g></g>'
+    o += R(-40, -40, 1360, 800, "#fff", 'class="hW"') + f'<ellipse cx="{hx}" cy="706" rx="150" ry="14" fill="#120a18" opacity=".5"/><g class="hC">{spark}</g><g class="hH">{hunter(hx, hy, hs, "#c0a0e8", blade=sheathed, arm=lambda a: f'<g class="hX">{a}</g>', brace=("qLo", "qUp"))}{drawn}</g></g>'
     css += kf("hE", [(0, "opacity:0"), (t(STRIKE + .5), "opacity:0"), (t(STRIKE + .65), "opacity:1"), (t(LENGTH), "opacity:1"), (t(LENGTH + .1), "opacity:0")]) + ".hE{opacity:0}"
-    css += kf("hN", [(0, "opacity:0;transform:translateX(-60px)"), (t(.9), "opacity:0;transform:translateX(-60px)" + EO), (t(1.15), "opacity:1;transform:none"), (t(2.3), "opacity:1;transform:none"), (t(2.5), "opacity:0;transform:none")]) + ".hN{opacity:0}"
+    css += kf("hN", [(0, "opacity:0;transform:translateX(-60px)"), (t(ROAR + .1), "opacity:0;transform:translateX(-60px)" + EO), (t(ROAR + .3), "opacity:1;transform:none"), (t(2.95), "opacity:1;transform:none"), (t(3.15), "opacity:0;transform:none")]) + ".hN{opacity:0}"
+    # lines that rush in on the mouth, two drawings swapped fast, over a darkened frame
+    css += kf("qRo", [(0, "visibility:hidden;opacity:0"), (t(ROAR + .02), "visibility:hidden;opacity:0"), (t(ROAR + .03), "visibility:visible;opacity:1"), (t(HUSH - .35), "visibility:visible;opacity:1"), (t(HUSH), "visibility:visible;opacity:0"), (t(HUSH + .01), "visibility:hidden;opacity:0")]) + ".qRo{visibility:hidden}@keyframes qLa{0%,49.9%{opacity:1}50%,100%{opacity:0}}.qLa,.qLb{animation:qLa .24s infinite}.qLb{animation-delay:-.12s}"
+    rush = ""
+    for v in (0, 1):
+        rnd = random.Random(40 + v); g = {"#160510": "", "#fff4dc": ""}
+        for k in range(54):
+            a = (k + rnd.uniform(.1, .9)) * math.pi / 27; h = rnd.uniform(.007, .026); q = rnd.uniform(.78, 1.12)
+            tip = (640 + 400 * q * math.cos(a), 372 + 285 * q * math.sin(a)); g["#fff4dc" if k % 3 == 0 else "#160510"] += f"M{tip[0]:.0f} {tip[1]:.0f}L" + "L".join(f"{640 + 900 * math.cos(a + e):.0f} {372 + 900 * math.sin(a + e):.0f}" for e in (-h, h)) + "Z"
+        rush += f'<g class="qL{"ab"[v]}">' + "".join(P(d, c, 'opacity=".6"') for c, d in g.items()) + "</g>"
+    o += '<radialGradient id="qRg" cx=".5" cy=".5" r=".72"><stop offset=".45" stop-color="#1c0410" stop-opacity="0"/><stop offset="1" stop-color="#1c0410" stop-opacity=".8"/></radialGradient><g class="qRo">' + R(0, 0, 1280, 720, "url(#qRg)") + rush + "</g>"
+    css += kf("qRf", [(0, "opacity:0"), (t(ROAR + .02), "opacity:0"), (t(ROAR + .04), "opacity:.75"), (t(ROAR + .2), "opacity:0")]) + ".qRf{opacity:0}"
+    o += R(0, 0, 1280, 720, "#fff2e0", 'class="qRf"')
     o += says + hud(D["name"])
     name = D["opening"]["monster"]
-    o += '<g class="hN">' + band(232, 104, 450, 76, "#7a0f14", 4, 9, 9) + R(250, 113, 414, 2.4, "#f2c23c") + R(250, 169, 414, 2.4, "#f2c23c") + T(name, 457, 157, 44, "#fff6e0", "m", 900, 3, maxw=390) + "</g>"
+    o += '<g class="hN">' + band(232, 104, 372, 76, "#7a0f14", 4, 9, 9) + R(250, 113, 336, 2.4, "#f2c23c") + R(250, 169, 336, 2.4, "#f2c23c") + T(name, 418, 157, 44, "#fff6e0", "m", 900, 3, maxw=316) + "</g>"
     return css, o + f'<g class="hE">{line_of("目的を達成しました！", None)}</g>'
 
 

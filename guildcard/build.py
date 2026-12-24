@@ -8,7 +8,7 @@ Nothing is written unless every page was drawn and parsed successfully,
 so a failed fetch leaves yesterday's card in place.
 """
 from __future__ import annotations
-import datetime as dt, hashlib, html, json, os, re, sys, tomllib, urllib.parse, urllib.request
+import datetime as dt, hashlib, html, json, os, re, sys, tomllib, unicodedata, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -110,14 +110,20 @@ COLOR = {"Python": "#4b8bd0", "Rust": "#d8643a", "JavaScript": "#d9b72c", "TypeS
 
 
 def diary(raw: dict) -> list[dict]:
-    """The two latest days with a public article or public commits."""
+    """The six latest days with a public article or public commits."""
+    def cut(s, room=60):  # room in half-width letters
+        for i, c in enumerate(s):
+            room -= 1 + (unicodedata.east_asian_width(c) in "WFA")
+            if room < 0:
+                return s[:i - 1] + "…"
+        return s
     count = dict(raw["days"])
     art = {a["date"]: a["title"] for a in reversed(raw["articles"])}
     out = []
-    for day in sorted(set(raw["recent"]) | set(art), reverse=True)[:2]:
+    for day in sorted(set(raw["recent"]) | set(art), reverse=True)[:6]:
         repos = sorted(raw["recent"].get(day, {}).items(), key=lambda t: (-t[1], t[0]))
         if day in art:
-            lines = [("g", "【 Zennに記事を納品！】"), ("c", art[day] if len(art[day]) <= 30 else art[day][:29] + "…")]
+            lines = [("g", "【 Zennに記事を納品！】"), ("c", cut(art[day]))]
         else:
             lines = [("g", f"【 '{repos[0][0]}' を攻略！】"), ("c", "、".join(n for n, _ in repos[1:4]) or "ソロで出撃")]
         n = sum(c for _, c in repos)

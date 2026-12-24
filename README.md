@@ -1,7 +1,7 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=9bd578fa"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=bee6dc6b"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=f0750fda"><img src="./assets/guildcard/opening.svg?v=7db14b5a" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=d468e1dc"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=054462e1"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=4ca4cb8d"><img src="./assets/guildcard/opening.svg?v=2adb46c8" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
 
-<picture><img src="./assets/guildcard/menu-card.svg?v=2e7062bc" width="100%" alt="ギルドカード: 自己紹介と記録"></picture>
+<picture><img src="./assets/guildcard/menu-card.svg?v=2d39ab2b" width="100%" alt="ギルドカード: 自己紹介と記録"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=7f0f5c29"><img src="./assets/guildcard/cover.svg?v=95548ffa" width="100%" alt="ギルドカードの表紙"></picture>
 
@@ -9,12 +9,12 @@
 <picture><img src="./assets/guildcard/card.svg?v=c4d530b4" width="410" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=f762afeb" width="410" alt="オトモの画面"></picture>
 <picture><img src="./assets/guildcard/weapon.svg?v=a6f989c5" width="410" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=9e8c75ca" width="410" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=55641c00" width="410" alt="狩人生活日記の画面"></picture>
 <picture><img src="./assets/guildcard/medal.svg?v=ac4d4428" width="410" alt="勲章の画面"></picture>
 <picture><img src="./assets/guildcard/works.svg?v=a272eb0c" width="410" alt="作品狩猟記録の画面"></picture>
 </p>
 
-<picture><img src="./assets/guildcard/menu-counter.svg?v=0b68a03b" width="100%" alt="クエストカウンター: 選ぶと依頼書が開きます"></picture>
+<picture><img src="./assets/guildcard/menu-counter.svg?v=71db168f" width="100%" alt="クエストカウンター: 選ぶと依頼書が開きます"></picture>
 
 <details name="quest">
 <summary><picture><img src="./assets/guildcard/quest-1-row.svg?v=57c922a2" width="91%" alt="狩りの記録を書き残せ" align=absmiddle></picture></summary>
@@ -53,7 +53,7 @@
 <a href="https://github.com/Naruto-Takahashi/dotfiles"><picture><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-9-m.svg?v=62129a65"><img src="./assets/guildcard/quest-9.svg?v=576780d7" width="100%" alt="旧大陸の遺産の依頼書"></picture></a>
 </details>
 
-<picture><img src="./assets/guildcard/menu-box.svg?v=583517a8" width="100%" alt="アイテムボックス: 1年分の活動"></picture>
+<picture><img src="./assets/guildcard/menu-box.svg?v=53bf3103" width="100%" alt="アイテムボックス: 1年分の活動"></picture>
 
 <picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=08eb4949"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=b33ab743"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=07bbb1ff"><img src="./assets/guildcard/box.svg?v=91ccfd5c" width="100%" alt="アイテムボックスの画面"></picture>
 
