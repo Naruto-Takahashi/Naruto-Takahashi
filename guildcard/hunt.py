@@ -1,7 +1,7 @@
 """The hunt: four companions and the hunter bring down a giant bug. Times are seconds after the scene starts."""
 from figures import *
 
-LOOP = 50  # the whole movie
+LOOP = 53  # the whole movie
 LENGTH = 11.2
 ROAR = 1.35  # the roar breaks, and lasts until HUSH
 HUSH = 2.55

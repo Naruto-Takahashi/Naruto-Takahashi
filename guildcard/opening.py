@@ -4,10 +4,10 @@ import hunt
 from pages import *
 
 LOOP = hunt.LOOP  # seconds
-HUNT = 22.8  # when the hunt begins
-PICK = 9.5  # the save is picked
-NEWS = 37.9  # the record sheet takes over from the stamp
-END = 45.3  # its countdown is over; handheld.py pulls back to the whole console here
+HUNT = 24.45  # when the hunt begins
+PICK = 11.15  # the save is picked
+NEWS = 39.55  # the record sheet takes over from the stamp
+END = 46.95  # its countdown is over; handheld.py pulls back to the whole console here
 OFF = END + 3  # the screen goes dark, and stays so until the loop starts over
 
 
@@ -284,13 +284,13 @@ def squeeze(svg):
     return re.sub(r'd="(M[MLHVQCZ0-9 .\-]{200,})"', lambda m: f'd="{m[1] if fine.search(m[1]) else rel(m[1])}"', svg)
 
 
-def opening(D, zoom=1):
+def opening(D, zoom=1, on=.55):  # on: when the screen lights up
     s = save(D); a = s.index("<defs>") + 6; b = s.index("</defs>"); defs, body = s[a:b], s[b + 7:-6]
     op = D["opening"]
     vis = lambda on: f"visibility:{'visible' if on else 'hidden'}"
     N, E = NEWS, END
     S = HUNT + hunt.LENGTH + .2  # the stamp lands
-    css = kf("actA", [(0, "opacity:0;" + vis(1)), (.55, "opacity:0;" + vis(1)), (.8, "opacity:1;" + vis(1)), (PICK, "opacity:1;" + vis(1)), (PICK + .4, "opacity:0;" + vis(1)), (PICK + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])  # the screen lights up at the top of the loop; after the record it stays black, so the seam reads as one clean cut
+    css = kf("actA", [(0, "opacity:0;" + vis(1)), (on, "opacity:0;" + vis(1)), (on + .25, "opacity:1;" + vis(1)), (PICK, "opacity:1;" + vis(1)), (PICK + .4, "opacity:0;" + vis(1)), (PICK + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])  # the screen lights up at the top of the loop; after the record it stays black, so the seam reads as one clean cut
     css += kf("actB", [(0, "opacity:0;" + vis(0)), (PICK + .4, "opacity:0;" + vis(0)), (PICK + .41, "opacity:0;" + vis(1)), (PICK + .9, "opacity:1;" + vis(1)), (OFF, "opacity:1;" + vis(1)), (OFF + .3, "opacity:0;" + vis(1)), (OFF + .31, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
     css += kf("actC", [(0, "opacity:0;transform:scaleY(.1)"), (PICK + 3.2, "opacity:0;transform:scaleY(.1)"), (PICK + 3.45, "opacity:1;transform:scaleY(1.03)"), (PICK + 3.55, "opacity:1;transform:none"), (HUNT - .6, "opacity:1;transform:none"), (HUNT - .3, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
     css += kf("actL", [(0, vis(1)), (HUNT + .3, vis(1)), (HUNT + .31, vis(0))])

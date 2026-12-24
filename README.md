@@ -1,5 +1,5 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=cfe24415"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=3a17fe58"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=45a06fd2"><img src="./assets/guildcard/opening.svg?v=086972fe" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=165cf4e4"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=d283be53"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=e6d31edb"><img src="./assets/guildcard/opening.svg?v=05f5e6da" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
 
 <picture><img src="./assets/guildcard/menu-card.svg?v=2d39ab2b" width="100%" alt="ギルドカード: 自己紹介と記録"></picture>
 
