@@ -10,10 +10,10 @@
 <picture><img src="./assets/guildcard/menu-card.svg?v=3eacaf5c" width="820" alt="ギルドカード" align=top></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=0dd047ad"><img src="./assets/guildcard/cover.svg?v=fe7e33ab" width="100%" alt="ギルドカードの表紙" align=top></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=2187f2df" width="400" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=9c5bb26e" width="400" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=4ddac712" width="400" alt="オトモの画面"></picture>
-<picture><img src="./assets/guildcard/weapon.svg?v=e3bbac3c" width="400" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=2b1bc751" width="400" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/weapon.svg?v=6f7f91c2" width="400" alt="武器使用頻度の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=5c4f70dc" width="400" alt="狩人生活日記の画面"></picture>
 <picture><img src="./assets/guildcard/medal.svg?v=81cabdab" width="400" alt="勲章の画面"></picture>
 <picture><img src="./assets/guildcard/works.svg?v=a17650e6" width="400" alt="作品狩猟記録の画面"></picture>
 </p>
@@ -74,7 +74,7 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-box.svg?v=6692c590" width="820" alt="アイテムボックス" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=e86d71b3"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=df645f1a"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=bd8bd592"><img src="./assets/guildcard/box.svg?v=d8419dfa" width="100%" alt="アイテムボックスの画面" align=top></picture>
+<picture><img src="./assets/guildcard/menu-box.svg?v=6692c590" width="820" alt="アイテムボックス" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=9e2c2095"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=2741fd81"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=9310ba2b"><img src="./assets/guildcard/box.svg?v=a3f912d9" width="100%" alt="アイテムボックスの画面" align=top></picture>
 
 </td></tr></table>
 
