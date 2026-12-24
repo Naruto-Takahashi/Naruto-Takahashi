@@ -192,11 +192,11 @@ def view(cfg: dict, raw: dict) -> dict:
 
 
 # the chapters of the README: name, one line about it ({n} = number of quests), cloth colours, file name
-MENU = [("ギルドカード", "持ち主の記録。表紙と、6枚の見開き。", "#2f8f9c", "#17505a", "card"),
-        ("クエストカウンター", "ここで受けられるクエストは{n}件。押すと依頼書が開きます。", "#2f8f66", "#154a33", "counter"),
-        ("アイテムボックス", "1年分の活動。1マスが1日です。", "#b9492f", "#64200f", "box"),
-        ("狩りの手引き", "試したことを書いた、Zennの最新記事。", "#3f72b5", "#1c3868", "zenn"),
-        ("集会所", "ほかの場所でも会えます。", "#87589e", "#43264f", "links")]
+MENU = [("ギルドカード", "#2f8f9c", "#17505a", "card"),
+        ("クエストカウンター", "#2f8f66", "#154a33", "counter"),
+        ("アイテムボックス", "#b9492f", "#64200f", "box"),
+        ("狩りの手引き", "#3f72b5", "#1c3868", "zenn"),
+        ("集会所", "#87589e", "#43264f", "links")]
 
 # phones get a second file cropped to the part that matters
 ZOOM = {"box": "746 44 520 662"}
@@ -238,7 +238,7 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
     svg |= {k: f(d).replace('viewBox="0 0 1280 720"', f'viewBox="{SHEET}"', 1) for k, f in sheets.items()}
     svg |= {"counter": quest.desk_scene(d), "counter-m": quest.desk_scene(d, True)}
     svg |= {k: quest.qhead(t, n, k == "quests-done") for k, t, n in parts(d["quests"])}
-    svg |= {f"menu-{f}": pages.sign(t, s.format(n=len(d["quests"])), a, b, f"{i} / {len(MENU)}") for i, (t, s, a, b, f) in enumerate(MENU, 1)}
+    svg |= {f"menu-{f}": pages.sign(t, a, b) for t, a, b, f in MENU}
     for n in list(svg):
         base = n.removesuffix("-night")
         z = ZOOM.get(base.rstrip("0123456789-"))
@@ -278,7 +278,7 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> tuple[str,
     # Each chapter sits in a one-cell table, the only frame GitHub allows. The sign's width in pixels sets the width of the
     # frame (percentages alone would let it shrink), and align=top closes the gap to the picture right below it.
     # two pages of 400px fit side by side inside the frame; phones stack them
-    top = {f: "<table><tr><td>\n\n" + img("menu-" + f, "820", f"{t}: {sub.format(n=len(quests))}", align="top") for t, sub, _, _, f in MENU}
+    top = {f: "<table><tr><td>\n\n" + img("menu-" + f, "820", t, align="top") for t, _, _, f in MENU}
     end = "\n</td></tr></table>\n\n<br>\n"
     o += [top["card"] + img("cover", 100, "ギルドカードの表紙", align="top"), "", '<p align="center">', *(img(k, "400", f"{t}の画面") for k, t in SHEETS.items()), "</p>", end,
           top["counter"] + img("counter", 100, "クエストカウンターの受付", align="top"), *inner, end,

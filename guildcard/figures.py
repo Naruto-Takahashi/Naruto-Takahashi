@@ -90,46 +90,108 @@ def goldsword(spread=False):
 WORN = '<g transform="translate(-6 -372) rotate(38)">'  # slung across the back, grip over the right shoulder
 
 
-def sleeve(d, pts, w, c, e=""):
-    return P("M" + "L".join(f"{d * a:g} {b:g}" for a, b in pts), "none", f'stroke="{c}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"{e}')
+INK = "#2a1a22"  # one outline for the hunter, as dark as the one round the weapons and the prey
+SKIN, SKIN2, CLOTH, CLOTH2, RED, RED2, RED3, GOLD, GOLD2 = "#f2c4a0", "#cf9474", "#f1ead6", "#c2bba6", "#a5222c", "#5e121c", "#d8483f", "#eab03a", "#9a6416"
+HAIR, HAIR2, HAIR3 = "#564355", "#33263a", "#a48db0"
 
 
-def hunter(x, y, s=1, rim="#b9c4e6", blade=None, arm=None, brace=None):
-    """the hunter, origin between the feet, 640 tall. blade: svg worn in place of the golden sword; arm: wraps both arms as they hang;
-    brace: two class names, for the arms as they hang and for arms raised to cover the ears"""
-    SK, SD, RD, RK, RL, CL, CD, HR, HK, HL, GO = "#eebf9b", "#c98d6c", "#8e1f28", "#4d0f18", "#c23a3c", "#ece6d2", "#b9b39c", "#4a3a4a", "#2a202e", "#85708a", "#e2a52e"
-    both = lambda f: f(-1) + f(1)
-    pl = lambda d, pts, f, e="": poly([(round(d * a, 1), b) for a, b in pts], f, e)
-    pa = lambda d, body: body if d > 0 else f'<g transform="scale(-1 1)">{body}</g>'
-    # legs apart, long dark socks, red sandals
-    leg = P("M8 -300H66C70 -250 70 -214 68 -178L36 -178C24 -214 12 -250 8 -300Z", SK) + P("M8 -300H30C30 -250 40 -214 46 -178L36 -178C24 -214 12 -250 8 -300Z", SD)
-    leg += P("M34 -192L70 -192C84 -148 82 -104 76 -34L54 -34C52 -92 38 -138 34 -192Z", "#2c2630") + P("M58 -190L70 -192C84 -148 82 -104 76 -34L68 -34C74 -104 72 -148 58 -190Z", "#4d4452") + P("M34 -192L70 -192L71 -183L36 -183Z", "#57495a")
-    leg += P("M54 -36H76L79 -18H52Z", SK) + P("M50 -20Q64 -28 80 -20L100 -5V2H48Z", RK) + P("M51 -18Q64 -25 79 -18L82 -10H51Z", RL) + P("M53 -31L77 -27", "none", f'stroke="{RD}" stroke-width="6"')
-    o = both(lambda d: pa(d, leg))
-    # skirt: lace, pleats, a scalloped hem with a row of diamonds
-    n = 9; hem = lambda k, r=1: (round(-116 * r + 232 * r * k / n, 1), round(-262 + 20 * math.sin(math.pi * k / n), 1)); top = lambda k: round(-45 + 90 * k / n, 1)
-    o += poly([(-106, -262), (106, -262)] + [(106 - k * 11.8, -238 + (0 if k % 2 else 9) + 14 * math.sin(math.pi * k / 18)) for k in range(19)], "#d9d4c6")
-    for k in range(n):
-        (a, b), (c, d) = hem(k), hem(k + 1); m = (a + c) / 2; h = (b + d) / 2
-        o += P(f"M{top(k)} -396L{top(k + 1)} -396L{c} {d}Q{c - 3:g} {d + 14:g} {m:g} {h + 22:g}Q{a + 3:g} {b + 14:g} {a} {b}Z", (RD, "#7a1822")[k % 2]) + poly([(top(k), -396), (top(k) + 3, -396), (a + 9, b + 8), (a, b)], RK)
-        o += poly([(m, h - 26), (m + 6, h - 14), (m, h - 2), (m - 6, h - 14)], "#f0a040") + P(f"M{a + 4:g} {b + 8:g}Q{m:g} {h + 26:g} {c - 4:g} {d + 8:g}", "none", f'stroke="{RL}" stroke-width="3"')
-    # blouse, corset, crossed braces, golden belt with its pouch
-    o += P("M-60 -512Q0 -530 60 -512L52 -458L43 -410H-43L-52 -458Z", CL) + P("M60 -512L52 -458L43 -410H20L30 -458L34 -518Z", CD) + poly([(-46, -436), (46, -436), (45, -394), (-45, -394)], RD) + poly([(20, -436), (46, -436), (45, -394), (20, -394)], RK)
-    o += both(lambda d: sleeve(d, [(40, -514), (-26, -436)], 7, RD)) + poly([(-47, -412), (47, -412), (51, -384), (-51, -384)], GO) + "".join(R(q, -409, 4, 22, "#9a5f12") for q in (-38, -22, 20, 36)) + P("M-46 -409H46", "none", 'stroke="#ffe08a" stroke-width="3"') + R(-15, -414, 30, 36, "#a86a18", 'rx="4"') + R(-11, -410, 22, 14, "#d9952a", 'rx="3"')
-    # arms: puffed sleeve to the elbow, bare forearm, red band
-    limb = lambda d: sleeve(d, [(84, -404), (98, -322)], 19, SD if d > 0 else SK) + pl(d, [(88, -326), (108, -330), (114, -296), (106, -276), (94, -282)], SK) + sleeve(d, [(90, -336), (107, -340)], 10, RD) + P(f"M{d * 46} -514Q{d * 76} -518 {d * 80} -484L{d * 100} -404Q{d * 86} -392 {d * 70} -398L{d * 54} -462Z", CL if d < 0 else "#d8d2bc") + sleeve(d, [(74, -402), (97, -408)], 5, CD) + sleeve(d, [(66, -512), (79, -486), (98, -412)], 2.6, rim)
-    arms = both(limb); o += arms if arm is None else (f'<g class="{brace[0]}">' if brace else "") + arm(arms) + ("</g>" if brace else "")
-    # leaf-edged collar
-    o += poly([(-50, -518), (-24, -540), (24, -540), (50, -518)] + [(50 - k * 10, -506 + (8 if k % 2 else -2)) for k in range(11)], "#7f9a3c") + poly([(-46, -520), (-22, -540), (22, -540), (46, -520), (0, -506)], "#f6f2e4")
-    # long straight hair, a red flower with two leaves and a tassel on the left
-    o += P("M0 -642C36 -644 48 -612 47 -580C47 -540 56 -500 54 -446L42 -452L34 -432L20 -444L6 -426L-10 -442L-24 -430L-36 -448L-52 -442C-55 -500 -47 -540 -47 -580C-48 -612 -36 -644 0 -642Z", HR)
-    o += P("M47 -580C47 -540 56 -500 54 -446L42 -452L34 -432L22 -443C32 -500 30 -560 22 -630C42 -624 48 -604 47 -580Z", HK) + "".join(P(d, "none", f'stroke="{c}" stroke-width="{w}" stroke-linecap="round"') for d, c, w in (("M-14 -630C-28 -590 -22 -520 -30 -452", HK, 4), ("M4 -632C2 -580 8 -510 4 -444", HK, 4), ("M-30 -614C-38 -580 -32 -530 -42 -462", HL, 4), ("M-6 -626C-14 -580 -8 -540 -14 -474", HL, 3)))
-    o += P("M-34 -606Q-6 -624 28 -608", "none", f'stroke="{HL}" stroke-width="7" opacity=".7" stroke-linecap="round"') + P("M20 -638C42 -632 48 -606 47 -580C47 -540 56 -500 54 -450", "none", f'stroke="{rim}" stroke-width="3"')
-    o += poly([(-50, -580), (-72, -574), (-58, -560)], "#2f8f86") + poly([(-46, -602), (-70, -622), (-52, -584)], "#d8482f") + poly([(-44, -606), (-54, -634), (-34, -612)], "#f07a3a") + '<circle cx="-48" cy="-592" r="11" fill="#b81f2a"/><circle cx="-50" cy="-594" r="5" fill="#ffc04a"/>' + sleeve(1, [(-52, -578), (-56, -540)], 6, RD) + poly([(-61, -544), (-51, -544), (-50, -520), (-64, -520)], RL)
-    o += (WORN + goldsword() + "</g>") if blade is None else blade
-    if brace:
-        up = lambda d: sleeve(d, [(46, -492), (112, -556)], 34, CD) + sleeve(d, [(46, -494), (110, -558)], 28, CL) + sleeve(d, [(112, -566), (62, -594)], 19, SK) + sleeve(d, [(84, -590), (77, -578)], 10, RD) + pl(d, [(66, -608), (44, -614), (28, -600), (30, -578), (48, -572), (64, -582)], SK) + "".join(sleeve(d, [(50, -606 + k * 9), (32, -602 + k * 9)], 2.4, SD) for k in range(4)) + sleeve(d, [(70, -486), (126, -552)], 2.6, rim)
-        o += f'<g class="{brace[1]}">{both(up)}</g>'
+def sh(d, fill, w=3.4, e=""): return P(d, fill, f'stroke="{INK}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {e}')
+
+
+def ln(d, c, w, e=""): return P(d, "none", f'stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" {e}')
+
+
+def _low():
+    """legs, skirt, back of the blouse"""
+    foot = sh("M-61 -40L-34 -40L-31 -14Q-30 2 -46 2Q-68 3 -80 -3Q-80 -12 -68 -18Z", SKIN, 3) + sh("M-62 -20Q-48 -28 -32 -18L-30 -4Q-30 3 -46 3Q-70 4 -82 -2Q-80 -12 -68 -17Z", RED3, 3) + P("M-82 -2Q-60 -5 -30 -5Q-30 3 -46 3Q-70 4 -82 -2Z", RED2) + ln("M-61 -34L-34 -28M-35 -36L-60 -24", RED, 5)
+    o = foot + f'<g transform="translate(29 -1) scale(-1 1)">{foot}</g>'
+    # she stands on the left leg; the right one is set out to the side
+    o += sh("M-70 -300C-73 -252 -70 -214 -64 -180L-26 -180C-22 -216 -10 -256 -7 -300Z", SKIN) + P("M-24 -300C-24 -256 -34 -216 -38 -182L-27 -182C-23 -216 -11 -256 -8 -300Z", SKIN2)
+    o += sh("M6 -300C16 -254 30 -216 38 -184L77 -192C80 -226 76 -264 66 -300Z", SKIN) + P("M48 -300C62 -262 66 -226 63 -190L75 -192C78 -226 74 -264 64 -300Z", SKIN2)
+    o += sh("M-66 -192C-76 -156 -78 -116 -65 -80C-61 -64 -61 -50 -61 -35L-34 -35C-33 -62 -26 -92 -24 -122C-22 -152 -24 -174 -24 -192Z", "#3d3442") + P("M-36 -190C-34 -150 -36 -110 -44 -76L-46 -37L-36 -37C-35 -62 -28 -92 -26 -122C-24 -152 -26 -174 -26 -190Z", "#251e2b") + ln("M-66 -150C-70 -124 -66 -100 -60 -82", "#7a6c80", 4) + sh("M-69 -198Q-46 -190 -22 -198L-23 -182Q-46 -174 -67 -182Z", "#5a4d60", 2.6)
+    o += sh("M36 -196C38 -158 48 -122 58 -86C63 -66 64 -50 64 -35L91 -38C95 -70 100 -100 97 -128C94 -158 84 -182 78 -204Z", "#3d3442") + P("M66 -198C80 -164 84 -124 80 -84L80 -38L89 -39C93 -70 98 -100 95 -128C92 -158 82 -182 76 -200Z", "#251e2b") + ln("M46 -160C50 -132 56 -110 62 -92", "#7a6c80", 4) + sh("M33 -200Q56 -196 79 -208L82 -193Q60 -181 36 -184Z", "#5a4d60", 2.6)
+    # skirt: lace underneath, then pleats lit from the left, each ending in a pointed petal
+    n = 11; hem = lambda k: (-126 + 252 * k / n, -276 + 26 * math.sin(math.pi * k / n) - 5 * k / n); top = lambda k: -47 + 94 * k / n
+    lace = [(-112 + 224 * k / 22, -252 + 26 * math.sin(math.pi * k / 22) + (8 if k % 2 else -3)) for k in range(23)]
+    o += sh("M-108 -292L" + "L".join(f"{a:.0f} {b:.0f}" for a, b in lace) + "L108 -296Z", "#f4eee0", 2.6) + "".join(f'<circle cx="{a:.0f}" cy="{b - 8:.0f}" r="2" fill="#b9ae9c"/>' for a, b in lace[1::2])
+    for k in [0, 10, 1, 9, 2, 8, 3, 7, 4, 6, 5]:
+        (a, b), (c, d) = hem(k), hem(k + 1); m = (a + c) / 2; h = (b + d) / 2; t0, t1 = top(k), top(k + 1); lit = mix("#c42f36", "#6d1520", k / (n - 1))
+        o += sh(f"M{t0:.0f} -392Q{t0 + (a - t0) * .42:.0f} -350 {a:.0f} {b:.0f}Q{a + 2:.0f} {b + 14:.0f} {m:.0f} {h + 27:.0f}Q{c - 2:.0f} {d + 14:.0f} {c:.0f} {d:.0f}Q{t1 + (c - t1) * .42:.0f} -350 {t1:.0f} -392Z", lit, 2.6)
+        o += P(f"M{t1:.0f} -390Q{t1 + (c - t1) * .42:.0f} -350 {c:.0f} {d:.0f}L{c - 9:.0f} {d + 8:.0f}Q{t1 + (c - t1) * .3:.0f} -340 {t1:.0f} -390Z", "#000", 'opacity=".3"')
+        o += P(f"M{m:.0f} {h - 24:.0f}l6 11l-6 12l-6 -12Z", "#ffb648", 'stroke="#5e2a10" stroke-width="1.6"') + ln(f"M{a + 5:.0f} {b + 9:.0f}Q{m - 4:.0f} {h + 16:.0f} {m:.0f} {h + 21:.0f}Q{m + 4:.0f} {h + 16:.0f} {c - 5:.0f} {d + 9:.0f}", "#f0785a", 2.4)
+    o += P("M-50 -392Q0 -378 50 -392L62 -368Q0 -352 -62 -368Z", "#2a0810", 'opacity=".45"')
+    # blouse: shoulder blades and folds, not a flat sheet
+    o += sh("M-60 -520C-66 -486 -56 -458 -46 -436L-46 -400H46L46 -436C56 -458 66 -486 60 -520C30 -532 -30 -532 -60 -520Z", CLOTH) + P("M26 -526C40 -480 30 -450 24 -400H44L44 -436C54 -458 64 -486 58 -519C46 -524 36 -526 26 -526Z", CLOTH2)
+    o += ln("M-44 -492C-36 -474 -34 -458 -38 -442M-18 -468C-14 -456 -14 -448 -18 -440M20 -488C26 -470 24 -456 18 -442", "#a79f8b", 3.4)
+    # crossed braces, corset with lacing, golden belt, pouch
+    o += "".join(ln(d, INK, 13) + ln(d, RED, 8) + ln(d, RED3, 2.4, 'transform="translate(-1.6 -1.2)"') for d in ("M44 -522Q18 -480 -34 -434", "M-44 -522Q-18 -480 34 -434"))
+    o += sh("M-49 -444Q0 -430 49 -444L48 -396Q0 -384 -48 -396Z", RED) + P("M16 -437Q34 -438 47 -442L46 -397Q32 -392 16 -391Z", RED2) + ln("M-30 -438L-29 -394M30 -438L29 -394", RED2, 3) + ln("M-9 -434L9 -424M9 -434L-9 -424M-9 -422L9 -412M9 -422L-9 -412", "#f4e2b8", 2.6)
+    o += sh("M-52 -410Q0 -396 52 -410L57 -380Q0 -364 -57 -380Z", GOLD) + P("M18 -401Q36 -404 50 -408L55 -381Q38 -375 18 -373Z", GOLD2, 'opacity=".7"') + ln("M-50 -404Q0 -390 50 -404", "#ffe9a0", 3) + "".join(P(f"M{x} {-394 + abs(x) * -.12:.0f}l6 7l-6 7l-6 -7Z", "#7a4a10") for x in (-42, -26, 26, 42))
+    return o + sh("M-15 -412H16L18 -376Q2 -368 -16 -376Z", "#b8741f", 3) + sh("M-16 -412H17L15 -396Q2 -388 -13 -396Z", "#dc9a34", 2.6) + '<circle cx="1" cy="-394" r="3.600" fill="#ffe9a0"/>'
+
+
+def _collar():
+    leaf = "".join(sh(f"M{x} {y}q{-7 + k} 8 {k * .8:.0f} 17q9 -6 {8 - k * .8:.0f} -17Z", "#8fae45" if k < 1 else "#5f7d30", 2) for k, x, y in [(q, q * 11 - 4, -520 + abs(q) * 1.5) for q in range(-5, 6)])
+    return leaf + sh("M-52 -520Q-26 -544 0 -544Q26 -544 52 -520Q26 -508 0 -508Q-26 -508 -52 -520Z", "#fbf7ea", 2.8)
+
+
+def _arm(d):
+    """an arm that hangs: gathered shoulder, sleeve to the elbow with a turned cuff, bare forearm, red band"""
+    A, B, S = (CLOTH, CLOTH2, SKIN) if d < 0 else ("#dcd5c0", "#a79f8b", "#e0a987")
+    o = sh("M74 -412C80 -384 90 -352 96 -324L115 -328C116 -356 110 -386 102 -414Z", S, 3) + P("M92 -412C102 -384 107 -354 106 -328L114 -329C115 -356 109 -386 101 -412Z", SKIN2)
+    o += sh("M96 -324C90 -308 92 -294 97 -286C96 -272 104 -262 112 -266C122 -272 124 -300 115 -326Z", S, 3) + ln("M104 -290L105 -272M112 -296L113 -276", SKIN2, 2.4)
+    o += sh("M92 -340L116 -346L119 -330L95 -323Z", RED, 2.8) + ln("M96 -335L115 -340", RED3, 3)
+    o += sh("M46 -522C76 -532 96 -512 98 -484C102 -458 108 -434 108 -412C96 -400 78 -400 68 -408C66 -434 58 -456 52 -470Z", A) + P("M84 -518C94 -508 96 -496 97 -484C101 -458 106 -434 106 -413C100 -407 94 -405 88 -404C90 -440 88 -480 84 -518Z", B) + ln("M58 -514Q66 -500 64 -484M72 -520Q80 -504 78 -488M74 -446Q82 -440 92 -444M72 -430Q82 -424 98 -430", "#a79f8b", 3)
+    o += sh("M65 -416Q86 -404 110 -420L112 -402Q88 -386 66 -398Z", "#fbf7ea" if d < 0 else "#e6dfca", 2.8)
+    return o if d > 0 else f'<g transform="scale(-1 1)">{o}</g>'
+
+
+def _head():
+    """hair to the shoulder blades in tapering locks, with a flower and tassels on the left"""
+    lock = lambda x0, y0, x1, y1, b, w, c, e="": P(f"M{x0} {y0}Q{(x0 + x1) / 2 + b - w / 2:g} {(y0 + y1) / 2:g} {x1} {y1}Q{(x0 + x1) / 2 + b + w / 2:g} {(y0 + y1) / 2:g} {x0} {y0}Z", c, e)
+    o = sh("M2 -646C-28 -648 -44 -624 -44 -594C-44 -566 -50 -540 -54 -516C-58 -498 -58 -484 -52 -470C-48 -476 -44 -480 -40 -486C-40 -474 -36 -462 -28 -454C-24 -462 -22 -470 -20 -478C-14 -464 -6 -454 4 -448C6 -458 8 -468 9 -478C16 -466 26 -458 38 -456C37 -466 37 -474 37 -484C44 -476 52 -472 62 -474C57 -488 57 -500 55 -516C51 -540 47 -566 47 -594C46 -624 32 -646 2 -646Z", HAIR, 3.8)
+    o += P("M14 -644C30 -610 26 -560 32 -520C34 -500 36 -480 37 -462C28 -464 18 -470 10 -480C9 -472 8 -466 5 -456C8 -500 22 -560 14 -644Z", HAIR2) + P("M34 -628C42 -600 40 -560 46 -530C50 -510 50 -494 56 -478C48 -478 42 -482 38 -488C34 -530 40 -580 34 -628Z", HAIR2)
+    o += lock(-4, -636, -28, -462, -12, 9, HAIR2) + lock(-10, -632, -50, -480, -4, 8, HAIR2) + lock(2, -634, -2, -462, -3, 8, HAIR2) + lock(-18, -622, -42, -492, -10, 5, HAIR3) + lock(-2, -626, -16, -482, -12, 5, HAIR3) + lock(8, -620, 14, -486, 4, 4, "#7d6a84") + lock(24, -616, 44, -490, 6, 4, "#7d6a84")
+    # the ring of light on the crown
+    o += P("M-40 -590L-34 -604L-31 -588L-24 -608L-20 -586L-12 -611L-7 -585L1 -612L6 -586L13 -610L18 -588L25 -605L28 -590L34 -600L37 -588Q34 -606 24 -612Q0 -624 -24 -614Q-38 -606 -40 -590Z", HAIR3, 'opacity=".85"')
+    o += ln("M40 -622Q46 -606 46 -590M-52 -474Q-62 -466 -64 -454M60 -476Q68 -470 72 -460", HAIR, 3)
+    # ornament
+    o += sh("M-44 -590Q-76 -584 -82 -562Q-60 -560 -42 -578Z", "#2f9a90", 2.6) + sh("M-42 -580Q-66 -562 -62 -540Q-46 -546 -36 -570Z", "#1f6f74", 2.6) + sh("M-46 -604Q-74 -616 -72 -640Q-50 -634 -38 -612Z", "#ef7a34", 2.6) + sh("M-40 -608Q-52 -634 -38 -654Q-24 -638 -30 -610Z", "#f7a640", 2.6)
+    o += ln("M-46 -584Q-60 -556 -54 -528M-42 -584Q-46 -552 -42 -520", RED, 4) + sh("M-60 -530h12l3 26h-18Z", RED3, 2.4) + sh("M-48 -522h12l3 24h-18Z", RED, 2.4) + '<circle cx="-54" cy="-532" r="4.500" fill="#ffd05a"/><circle cx="-42" cy="-524" r="4.500" fill="#ffd05a"/>'
+    return o + "".join(f'<circle cx="{-46 + 9 * math.cos(a):.1f}" cy="{-594 + 9 * math.sin(a):.1f}" r="7.500" fill="{RED3}" stroke="{INK}" stroke-width="2"/>' for a in (.3, 1.56, 2.8, 4.07, 5.3)) + '<circle cx="-46" cy="-594" r="5.500" fill="#ffd05a"/>'
+
+
+def _ears(d):
+    """an arm raised to cover the ear"""
+    A = CLOTH if d < 0 else "#dcd5c0"
+    o = sh("M108 -546L126 -566C128 -576 120 -584 112 -584L64 -606L56 -590L100 -564Z", SKIN, 3) + sh("M56 -500C76 -508 92 -526 100 -548L124 -560C134 -540 118 -504 84 -482C70 -474 56 -478 52 -488Z", A) + ln("M74 -492Q92 -504 104 -524", "#a79f8b", 3)
+    o += sh("M80 -602L70 -583L82 -577L92 -596Z", RED, 2.6) + sh("M68 -606C54 -618 38 -616 32 -602C28 -588 34 -574 48 -572C58 -572 64 -580 66 -588Z", SKIN, 3) + ln("M36 -606L50 -601M32 -597L48 -593M33 -587L48 -585", SKIN2, 2.6)
+    return o if d > 0 else f'<g transform="scale(-1 1)">{o}</g>'
+
+
+# the arms that swing a sword: upper arm and forearm each hang down from their joint, so hunt.py can bend them
+REACH_ = 84
+def upper(far=False):
+    A, B = ("#dcd5c0", "#a79f8b") if far else (CLOTH, CLOTH2)
+    return sh("M-19 -10Q0 -24 19 -10L16 78Q0 90 -16 78Z", A) + P("M6 -17Q14 -14 17 -9L14 78Q10 82 4 83Z", B) + ln("M-10 0Q-6 12 -8 26M-8 58Q0 64 10 58", "#a79f8b", 3) + sh("M-18 70Q0 80 18 70L18 86Q0 96 -18 86Z", "#fbf7ea", 2.8)
+
+
+def fore(): return sh(f"M-11 -6Q0 -14 11 -6L9 {REACH_}H-9Z", SKIN, 3) + P(f"M3 -8L10 -5L8 {REACH_ - 2}H3Z", SKIN2) + sh(f"M-12 {REACH_ - 26}H12V{REACH_ - 12}H-12Z", RED, 2.8) + ln(f"M-7 {REACH_ - 21}H7", RED3, 3)
+
+
+def fist(y): return sh(f"M-17 {y - 13}Q0 {y - 19} 17 {y - 13}Q22 {y} 17 {y + 13}Q0 {y + 19} -17 {y + 13}Q-22 {y} -17 {y - 13}Z", SKIN, 3) + ln("".join(f"M-13 {y - 7 + k * 7}H9" for k in range(3)), SKIN2, 2.6)
+
+
+PARTS = {"hzL": _low, "hzA": lambda: _arm(-1) + _arm(1), "hzH": lambda: _collar() + _head(), "hzE": lambda: _ears(-1) + _ears(1)}
+def hunter_defs(): return "".join(f'<g id="{k}">{f()}</g>' for k, f in PARTS.items())
+
+
+def hunter(x, y, s=1, blade=None, arm=None, brace=None, lib=False):
+    """the hunter, origin between the feet, 645 tall. blade: svg worn in place of the golden sword; arm: wraps both arms as they hang;
+    brace: two class names, for the arms as they hang and for arms raised to cover the ears; lib: use the parts kept by hunter_defs()"""
+    part = lambda k: f'<use href="#{k}"/>' if lib else PARTS[k]()
+    a = part("hzA"); a = a if arm is None else (f'<g class="{brace[0]}">' if brace else "") + arm(a) + ("</g>" if brace else "")
+    o = part("hzL") + a + part("hzH") + (WORN + goldsword() + "</g>" if blade is None else blade) + (f'<g class="{brace[1]}">{part("hzE")}</g>' if brace else "")
     return f'<g transform="translate({x} {y}) scale({s})">{o}</g>'
 
 

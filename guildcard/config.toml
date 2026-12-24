@@ -11,7 +11,7 @@ hide = ["Naruto-Takahashi", "ml-dl-scratch"]   # 作品狩猟記録に出さな�
 season = "auto"                  # 景色の季節。auto なら日付に合わせる（spring / summer / autumn / winter で固定）
 
 # 装備。上から 武器、頭、胴、腕、腰、脚、護石。ターミナルの中で動く道具で揃える（Neovim、Starship、zsh、Yazi、lazygit、zoxide、Obsidian）
-equip = ["大剣ネオビム", "スターシップヘルム", "ゼッシュメイル", "ヤジアーム", "レイジーギットフォールド", "ゾキサイドグリーヴ", "黒曜の護石"]
+equip = ["宝大剣の編集器", "スターシップヘルム", "ゼッシュメイル", "ヤジアーム", "レイジーギットフォールド", "ゾキサイドグリーヴ", "黒曜の護石"]
 
 # 映像のすぐ下に出る自己紹介。Markdown がそのまま使える
 about = [

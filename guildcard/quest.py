@@ -1,6 +1,7 @@
 """Quest counter (one sheet per public repository) and item box (one item per day)."""
 from opening import *
 from crest import framed
+from paper import tavern, GRAIN as PAPER, DEFS as PAPER_DEFS
 
 STAR = lambda c: 1 + sum(c >= t for t in (30, 60, 120, 250, 500, 1000))
 TAGS = {"NEW": "#e95c24", "狩猟中": "#c32c94", "CLEAR": "#1a9ad6"}
@@ -206,76 +207,6 @@ def grain(w, h, seed, count):
         "".join(light), "none", 'stroke="#ffe1a2" stroke-width="1" opacity=".3"')
 
 
-def tavern_cask(x, y, scale):
-    o = P("M0 0q35-10 78 0v101q-38 13-78 0z", "url(#oak)", 'stroke="#291c17" stroke-width="4"')
-    o += P("M5 0l5 97M20-3l3 103M40-5v109M58-3l-3 105M72 0l-6 100", "none", 'stroke="#513426" stroke-width="2.5"')
-    o += P("M1 19q37 9 77 0v12q-40 10-77 0zM1 76q37 10 77 0v13q-40 10-77 0z", "#474042")
-    o += P("M4 20q36 8 71 1M4 77q38 9 71 1", "none", 'stroke="#8c8580" stroke-width="2"')
-    o += P("M0 0q41-18 78 0-35 16-78 0z", "#72503a", 'stroke="#36251b" stroke-width="3"')
-    o += P("M12 1l52-4M21 6l46-5M18-4l36-4", "none", 'stroke="#aa7b50" stroke-width="1.5"')
-    return f'<g transform="translate({x} {y}) scale({scale})">{o}</g>'
-
-
-def tavern(behind=""):
-    rnd = random.Random(3)
-    o = """<defs><linearGradient id="oak" x2=".25" y2="1">
-<stop stop-color="#a7784d"/><stop offset=".45" stop-color="#745033"/><stop offset="1" stop-color="#3c271d"/>
-</linearGradient><linearGradient id="glass" x2="1" y2="0">
-<stop stop-color="#171e1c" stop-opacity=".82"/><stop offset=".26" stop-color="#112015" stop-opacity=".15"/>
-<stop offset=".43" stop-color="#ffffdc" stop-opacity=".31"/><stop offset=".72" stop-color="#26382c" stop-opacity=".16"/>
-<stop offset="1" stop-color="#151b16" stop-opacity=".64"/>
-</linearGradient><pattern id="runner" width="88" height="110" patternUnits="userSpaceOnUse">
-<path d="M0 55l44-44 44 44-44 44zM11 55l33-33 33 33-33 33zM22 55l22-22 22 22-22 22z" fill="none" stroke="#dc987b" stroke-width="3" opacity=".42"/>
-<path d="M40 55v-9h8v9h8v8h-8v9h-8v-9h-8v-8z" fill="#e1b590" opacity=".4"/>
-</pattern></defs>"""
-    o += R(0, 0, 1280, 720, "#302820")
-    for k in range(13):
-        x = 98 * k
-        o += R(x, 0, 95, 484, mix("#393731", "#604c3a", rnd.random()))
-        o += f'<g transform="translate({x + 95} 0) rotate(90)">{grain(474, 95, k + 42, 19)}</g>'
-    for x, y, scale in ((475, -58, 1.1), (565, -46, 1.05), (652, -60, 1.18), (768, -78, 1.48), (909, -62, 1.2), (1012, -51, 1.12), (1138, -59, 1.2)):
-        o += tavern_cask(x, y, scale)
-    for x in (438, 751, 1160):
-        o += P(f"M{x - 19} 0h24l45 478h-37z", "#34261c")
-        o += P(f"M{x - 14} 0h10l40 478h-14z", "#726049", 'opacity=".7"')
-    for y in (90, 300):
-        x = 16
-        while x < 1260:
-            h, w = rnd.randint(38, 84), rnd.randint(23, 42)
-            c = rnd.choice(("#646b37", "#3e6551", "#935139", "#465f6a", "#88623b"))
-            if rnd.randrange(5):
-                n = w // 3
-                d = f"M{x} {y}v{-h * .65:.0f}q0-9 {n}-14V{y - h}h{n}v{h * .35 - 14:.0f}q{n} 5 {w - 2 * n} 14V{y}z"
-                o += P(d, c, 'stroke="#241e18" stroke-width="2"') + P(d, "url(#glass)")
-                o += R(x + n - 1, y - h - 5, n + 2, 8, "#af8d62", 'rx="1.4"')
-                o += P(f"M{x + n + 2} {y - h + 5}v9M{x + 5} {y - 9}v{-h * .32:.0f}", "none", 'stroke="#f0edd2" stroke-width="2" opacity=".45"')
-                if rnd.randrange(3):
-                    o += R(x + 2, y - 24, w - 4, 15, "#c7b986", 'opacity=".72"')
-                    o += R(x + 5, y - 18, w - 10, 3, "#655a42", 'opacity=".62"')
-            else:
-                o += tavern_cask(x, y - 38, .37)
-            x += w + rnd.randint(2, 10)
-        o += R(0, y, 1280, 25, "url(#oak)") + R(0, y, 1280, 3, "#c2a279", 'opacity=".7"')
-        o += f'<g transform="translate(0 {y})">{grain(1280, 25, y, 29)}</g>'
-        o += R(0, y + 24, 1280, 8, "#231914")
-    # Planked floor and a wide counter apron.
-    o += R(0, 534, 1280, 186, "#3e3128")
-    for x in range(-300, 1450, 148):
-        o += poly([(600 + (x - 600) * .51, 534), (600 + (x + 143 - 600) * .51, 534), (x + 143, 720), (x, 720)],
-                  mix("#45372a", "#72543e", rnd.random()))
-    o += behind  # whoever stands on the far side of the counter
-    o += P("M0 439l1280-49v75L0 506z", "url(#oak)") + P("M0 506l1280-41v27L0 538z", "#795338")
-    o += P("M0 506l1280-41", "none", 'stroke="#bf935d" stroke-width="4" opacity=".7"')
-    o += P("M0 538l1280-46v61L0 598z", "#3e291d")
-    o += P("M640 423l397-15 1 231-72 17-69-7-72 17-78-6-94 9z", "#662938")
-    o += P("M640 423l397-15 1 231-72 17-69-7-72 17-78-6-94 9z", "url(#runner)")
-    o += P("M649 431l387-14M656 630l91-10 78 5 72-17 69 8 71-18M656 638l91-10 78 5 72-17 69 8 71-18",
-           "none", 'stroke="#d6a65f" stroke-width="3.4" opacity=".71"')
-    o += P("M648 424l19 7 12 232-24 6zM767 418l22-1 9 245-20 4zM926 412l19-1 15 246-20 2z",
-           "#321722", 'opacity=".31"')
-    o += tavern_cask(704, 604, 1.08) + tavern_cask(982, 583, .83)
-    return o + R(0, 0, 1280, 720, "url(#lamp)") + R(0, 0, 1280, 720, "url(#weave)", 'opacity=".46"')
-
 def tile(x, y, name, abbr, c, s=84):
     o = R(x, y, s, s, "#3d352c", 'rx="7"') + R(x + 3, y + 3, s - 6, s - 6, "#6b5e4c", 'rx="5"')
     o += "".join(R(x + 9 + i * 11, y + 9 + j * 11, 11, 11, mix(c, "#2a2018", .74 if (i + j) % 2 else .66)) for i in range(int((s - 18) / 11)) for j in range(int((s - 18) / 11)))
@@ -335,9 +266,8 @@ def quest(D, i, phone=False):
     o += letter(q, 24, 598, 716, 420) if phone else letter(q, 764, 104, 492, 474)
     fy = 1038 if phone else 604
     o = frame(o, 24, fy, 716, 92)
-    o += '<g class="quest-instructions">' + T(fit_label(q["name"], 26, 670, 780), 42, fy + 36, 26, "#ffe27a", w=780)
-    o += T("依頼書を選択すると、リポジトリを開きます。", 42, fy + 72, 24, "#f6f6f2", w=720, maxw=670) + "</g>"
-    o += '<g class="quest-accepted" visibility="hidden">' + T("クエストを受注しました。", 42, fy + 36, 24, "#f6f6f2", w=720) + "</g>"
+    o += '<g class="quest-instructions">' + T(fit_label(q["name"], 30, 670, 780), 46, fy + 57, 30, "#ffe27a", w=780) + "</g>"
+    o += '<g class="quest-accepted" visibility="hidden">' + T("クエストを受注しました。", 46, fy + 57, 30, "#f6f6f2", w=720) + "</g>"
     if phone: return svg(f"{q['title']}（{q['name']}）: {q['text']}", R(0, 700, 1280, 500, "#2b1a12") + o, QUEST_CSS).replace('viewBox="0 0 1280 720"', 'viewBox="16 92 732 1046"', 1)
     if D["team"]: o += f'<g class="hop">{otomo(D["team"][i % len(D["team"])]["name"], 1150, 610, 6)}</g>'
     return svg(f"{q['title']}（{q['name']}）: {q['text']}", o, QUEST_CSS)
@@ -355,8 +285,8 @@ def desk_scene(D, phone=False):
     o += f'<ellipse cx="{hx}" cy="640" rx="120" ry="14" fill="#120b08" opacity=".5"/>' + hunter(hx, 652, .56 if phone else .6)
     for k, (n, p) in enumerate(zip(team[2:4], spots)): o += hop(ai(n, *p, 1.05)) if k else ai(n, *p, 1.05)
     if len(team) > 1 and not phone: o += ai(team[1], 1218, 612, .95)
-    x, w, size = (262, 370, 25) if phone else (24, 600, 29)
-    o = frame(o, x, 520, w, 96) + T("クエストカウンターへようこそ！", x + 18, 558, size, "#f6f6f2", w=720, maxw=w - 34) + T("気になる依頼を選んでください。", x + 18, 598, size, "#f6f6f2", w=720, maxw=w - 34)
+    x, w, size = (262, 370, 25) if phone else (24, 480, 29)
+    o = frame(o, x, 550, w, 64) + T("クエストカウンターへようこそ！", x + 18, 592, size, "#f6f6f2", w=720, maxw=w - 34)
     css = "@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-5px)}}.hop{animation:hop .8s infinite}@media(prefers-reduced-motion:reduce){.hop{animation:none}}"
     return svg("クエストカウンターの受付", o, css).replace('viewBox="0 0 1280 720"', f'viewBox="{"250 190 780 440" if phone else "0 200 1280 430"}"', 1)
 
@@ -586,7 +516,7 @@ def box(D):
     days = D["calendar"]; per = 92; pages_ = [days[max(0, e - per):e] for e in range(len(days), 0, -per)][:4]; n = len(pages_); sec = 5
     css = f"@keyframes pg{{0%{{visibility:visible}}{100 / n:.3f}%,100%{{visibility:hidden}}}}.pg{{visibility:hidden;animation:pg {n * sec}s step-end infinite}}" + "".join(f".d{i}{{animation-delay:{(i - n) * sec if i else 0}s}}" for i in range(n)) + "@keyframes hop{0%,49%{transform:none}50%,100%{transform:translateY(-5px)}}.hop{animation:hop .8s infinite}@media(prefers-reduced-motion:reduce){*{animation:none!important}.d0{visibility:visible}}"
     kinds = range(len(items.ITEMS))
-    o = "<defs>" + "".join(map(items.symbol, kinds)) + "</defs>" + deck() + gold(1094, 8, f"{D['now']}pt") + chest()
+    o = "<defs>" + "".join(map(items.symbol, kinds)) + "</defs>" + PAPER_DEFS + deck() + PAPER + gold(1094, 8, f"{D['now']}pt") + chest()
     o += '<ellipse cx="462" cy="592" rx="70" ry="10" fill="#24140a" opacity=".5"/>' + hunter(462, 594, .36)
     o += f'<g class="hop">{ai("Claude", 330, 584, 1)}</g>' + ai("Codex", 234, 566, .95) + ai("Agy", 146, 586, 1) + f'<g class="hop">{ai("Muse", 58, 572, .9)}</g>'
     X, Y, W, H = 764, 62, 492, 630
@@ -609,21 +539,21 @@ def box(D):
         g += T("この期間の貢献", X + 237, Y + 567, 22, "#67b9fa", w=840)
         g += T(f"{tot}回", X + W - 14, Y + 567, 26, "#f6f0e4", "r", 740, maxw=101)
         d, c = pg[best]
-        p = window(28, 62, 552, 226, "#1d3c42", "#3f8fa8", "#173a48")
+        p = window(28, 62, 552, 192, "#1d3c42", "#3f8fa8", "#173a48")
         p += R(48, 84, 76, 76, "#050505", 'stroke="#6d6558" stroke-width="2.4"')
         if c:
             r, col = items.pick(c)
             p += items.use(r, col, 54, 90, 64) + T(items.ITEMS[r][1], 140, 114, 30, "#fff", w=780)
             p += T(f"RARE {r + 1}", 140, 152, 26, "#ecdf3a" if r > 1 else "#fff", w=760)
-            lines = (f"{int(d[:4])}年{int(d[5:7])}月{int(d[8:])}日の記録。", "この3か月で最大の収穫となった品。")
+            lines = (f"{int(d[:4])}年{int(d[5:7])}月{int(d[8:])}日の記録。", "この3か月で最大の収穫。")
         else:
             p += T("この3か月は、まだ空っぽ。", 140, 114, 27, "#fff", w=780)
             lines = ("次の狩りを待っている。",)
         p += T("所持数", 284, 152, 24, "#67b9fa", w=840) + T("×", 392, 152, 26, "#fff", w=700) + held(c)
-        for q, t in enumerate((*lines, "活動が多い日ほど、希少な品になる。")):
+        for q, t in enumerate(lines):
             p += T(t, 48, 200 + q * 34, 24.4, "#f6f6f2", w=720, maxw=510)
         o += f'<g class="pg d{k}">{g}{p}</g>'
     # legend: few to many
     o += T("1回", X + 16, Y + 604, 20, "#e8dcc8", w=740) + T(f"{items.ITEMS[-1][0]}回〜", X + W - 14, Y + 604, 20, "#e8dcc8", "r", 740)
     o += "".join(items.use(k, items.ITEMS[k][2][0], X + 56 + k * 34, Y + 581, 31) for k in kinds)
-    return svg("1年分の活動をアイテムにしたボックス", frame(o, 24, 604, 700, 92) + T("この1年で集めたアイテムです。", 42, 640, 24, "#f6f6f2", w=720) + T(f"3か月ずつ、{n}ページに分かれています。", 42, 676, 24, "#f6f6f2", w=720), css)
+    return svg("1年分の活動をアイテムにしたボックス", o, css)
