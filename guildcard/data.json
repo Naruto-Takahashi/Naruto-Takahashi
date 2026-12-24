@@ -77,7 +77,7 @@
    "title": "Neovimデビューしたい人必見！｜Neovim公式チュートリアルを日本語でやる方法"
   }
  ],
- "commits": 1400,
+ "commits": 1433,
  "days": [
   [
    "2025-12-21",
@@ -1550,14 +1550,15 @@
   [
    "2026-12-23",
    42
+  ],
+  [
+   "2026-12-24",
+   47
   ]
  ],
  "issues": 26,
  "prs": 107,
  "recent": {
-  "2026-11-08": {
-   "nix-config": 22
-  },
   "2026-11-09": {
    "nix-config": 29
   },
@@ -1691,18 +1692,21 @@
   "2026-12-23": {
    "human-computable-passwords": 2,
    "zenn-blog": 2
+  },
+  "2026-12-24": {
+   "zenn-blog": 6
   }
  },
  "repos": [
   {
-   "commits": 75,
+   "commits": 100,
    "created": "2026-08-05",
    "desc": "Profile README",
    "langs": {
-    "Python": 165689
+    "Python": 239063
    },
    "name": "Naruto-Takahashi",
-   "pushed": "2026-12-23"
+   "pushed": "2026-12-24"
   },
   {
    "commits": 32,
@@ -1847,5 +1851,5 @@
   "Codex": 0,
   "Muse": 0
  },
- "total": 3236
+ "total": 3283
 }
