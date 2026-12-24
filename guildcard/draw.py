@@ -2,7 +2,7 @@ from pathlib import Path
 from xml.sax.saxutils import quoteattr
 HERE=Path(__file__).resolve().parent
 # Guild-card style profile page. Every shape here is drawn from scratch; reference screenshots are only for comparison.
-import math,random,json,sys,world
+import math,random,json,re,sys,world
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -85,6 +85,9 @@ HEAD=['.....111','...11133','..113311','.1131111','.1311111','.1111111','1222222
 BODY=['.111....','1331..11','13311111','11111112','11111112','.1111.12','..111112','..111112','..111112','..222222','..111111','...11111']
 WAIST=['........','.1111111','.2222222','.1131331','.1111111','........','.111.111','.131.131','.111.111','1111.111','111..111','11...111']
 LEG=['..1111..','..1331..','..1311..','..1111..','..2222..','..1311..','..1111..','.11111..','111111..','122221..','111111..']
+# Obsidian's own mark for its talisman: the four faces of the violet crystal, set in dots like the rest of the gear
+OBS=['......55......','.....5555.....','....666644....','...66666444...','...666654444..','..6666654455..','..6666645555..','..5777655555..','..2577755555..','.222677655555.','.2224765556655','22222111136665','2333311122366.','3333312222246.','.34432223333..','..4432233333..','...522333443..','........444...']
+def violet(v,i,j):return ('#3f1d93','#5a2bc8','#7247d8','#8c5fe8','#a482f0','#c0a8f5','#dccefa')[int(v)-1]
 ICON=[(sword(),0,pink),(HEAD,1,armour),(BODY,1,armour),(ARM,0,armour),(WAIST,1,armour),(LEG,1,armour),(GEM,0,pink)]
 def poodle(x,y,u=2,legs=(8,11,18,21)):
     rnd=random.Random(4);c={}
@@ -194,7 +197,7 @@ def build(D):
         y=140+k*50.35;o+=R(638,y,370,45,'#a68a63')
         for x,w in((638,4.6),(695.4,2.2),(700,5),(1003.6,4.4)):o+=R(x,y,w,45,'#6f5b38')
         for x in(643.6,646.6,692,998.8):o+=R(x,y,1.3,45,'#8b7148')
-        o+=R(638,y,370,45,'url(#gr)')+R(651,y+2.8,39,39.6,'#d9c9a4')+R(654,y+5.8,33,33.6,'#4a4526');g,m,cf=ICON[k];o+=grid(g,654.5,y+6.8+(16-len(g)),2,cf,m)
+        o+=R(638,y,370,45,'url(#gr)')+R(651,y+2.8,39,39.6,'#d9c9a4')+R(654,y+5.8,33,33.6,'#4a4526');g,m,cf=(OBS,0,violet) if k==6 and re.search('黒曜|Obsidian',n) else ICON[k];w=len(g[0])*(2 if m else 1);u=1.6 if cf is violet else 2;o+=grid(g,670.5-w*u/2,y+22.8-len(g)*u/2,u,cf,m)
         o+=T(n,710,y+33.2,25.4,{'n':'#2a1a10','r':'#7a4bf2'}[c],w=760,ls=.5)
     # journey gauge
     o+=R(273,500,734,124,'#f6efe4','rx="15" filter="url(#in)"')+'<g clip-path="url(#sky)">'+R(279,506,721,112,'#72cbff')
