@@ -233,11 +233,11 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
         svg |= {k + n: f(d) for k, f in scenery.items()} | {"opening" + n: movie(1, False), "opening-m" + n: movie(1.38, True)}
     world.NIGHT = False
     for i, q in enumerate(d["quests"]):
-        svg |= {f"quest-{i + 1}": quest.quest(d, i), f"quest-{i + 1}-m": quest.quest(d, i, True), f"quest-{i + 1}-row": quest.qrow(q)}
+        svg |= {f"quest-{i + 1}": quest.quest(d, i), f"quest-{i + 1}-m": quest.quest(d, i, True), f"quest-{i + 1}-row": quest.qrow(q), f"quest-{i + 1}-row-m": quest.qrow(q, True)}
     sheets = {"card": draw.build, "team": pages.p3, "weapon": pages.p4, "diary": pages.p5, "medal": pages.p6, "works": pages.p7}
     svg |= {k: f(d).replace('viewBox="0 0 1280 720"', f'viewBox="{SHEET}"', 1) for k, f in sheets.items()}
     svg |= {"counter": quest.desk_scene(d), "counter-m": quest.desk_scene(d, True)}
-    svg |= {k: quest.qhead(t, n, k == "quests-done") for k, t, n in parts(d["quests"])}
+    svg |= {k + v: quest.qhead(t, n, k == "quests-done", bool(v)) for k, t, n in parts(d["quests"]) for v in ("", "-m")}
     svg |= {f"menu-{f}": pages.sign(t, a, b) for t, a, b, f in MENU}
     for n in list(svg):
         base = n.removesuffix("-night")
@@ -260,21 +260,23 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> tuple[str,
     # <picture> keeps GitHub from wrapping images in links, which would swallow the click on <summary>
     # the query string changes with the content, so GitHub's image cache never serves a stale page
     src = lambda n: f"./assets/guildcard/{n}.svg?v={hashlib.sha256(svg[n].encode()).hexdigest()[:8]}"
-    def img(n, w, alt, *, align=""):  # w: percent, or pixels when written as a string
-        s = ""
+    def img(n, w, alt, *, align="", wide=()):  # w: percent, or pixels when written as a string; wide: (window width, percent) pairs
+        s = "".join(f'<source media="(min-width: {a}px)" srcset="{src(n)}" width="{b}%">' for a, b in wide)
         for v, q in (("-m-night", "(max-width: 600px) and (prefers-color-scheme: dark)"), ("-m", "(max-width: 600px)"), ("-night", "(prefers-color-scheme: dark)")):
             if n + v in svg:
                 s += f'<source media="{q}" srcset="{src(n + v)}">'
         return f'<picture>{s}<img src="{src(n)}" width="{w if isinstance(w, str) else f'{w}%'}" alt="{html.escape(alt)}"{f" align={align}" if align else ""}></picture>'
     o = [img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), "", *(f"- {a}" for a in cfg["about"]), ""]
     inner = []
-    quest_width = 94  # Leave room for the native disclosure marker on narrow screens.
+    # The disclosure marker takes 15px of the row whatever the window, so the row's share grows with it. The letter gets the
+    # same share and sits on the right, which puts both of its edges exactly under the row's
+    fit = {"w": 94, "wide": ((1280, 98), (1012, 97), (800, 96))}
     heads = {k: (t, n) for k, t, n in parts(quests)}
     for i, q in enumerate(quests):  # newest first, so the finished ones come last
         k = "quests-done" if q["state"] == "CLEAR" else "quests-open"
         if k in heads: inner += ["", img(k, 100, "{}: {}件".format(*heads.pop(k))), ""]
-        inner += ['<details name="quest">', f'<summary>{img(f"quest-{i + 1}-row", quest_width, q["title"], align="absmiddle")}</summary>',
-                  f'<a href="https://github.com/{cfg["user"]}/{q["name"]}">{img(f"quest-{i + 1}", 100, q["title"] + "の依頼書")}</a>', "</details>"]
+        inner += ['<details name="quest">', f'<summary>{img(f"quest-{i + 1}-row", alt=q["title"], align="absmiddle", **fit)}</summary>',
+                  f'<div align="right"><a href="https://github.com/{cfg["user"]}/{q["name"]}">{img(f"quest-{i + 1}", alt=q["title"] + "の依頼書", **fit)}</a></div>', "</details>"]
     # Each chapter sits in a one-cell table, the only frame GitHub allows. The sign's width in pixels sets the width of the
     # frame (percentages alone would let it shrink), and align=top closes the gap to the picture right below it.
     # two pages of 400px fit side by side inside the frame; phones stack them

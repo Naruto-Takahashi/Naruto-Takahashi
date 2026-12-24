@@ -297,24 +297,29 @@ MARKS = {"狩猟": ("#1f3f78", ["..........111", ".........1111", "........1111.
          "執筆": ("#96530f", ["..........11.", "........1111.", "......11111..", ".....11.111..", "....11.1111..", "...11.1111...", "...1.1111....", "..11.111.....", "..1.11.......", "..11.........", ".1...........", ".1..11111111.", "1............"])}
 
 
-def qrow(q):
-    """one line of the counter's list; tall enough that GitHub's gap between rows stays small beside it"""
-    H = 62
-    o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 {H + 6}" role="img" aria-label={quoteattr(q["title"])}><defs>{ROW_DEFS}</defs>'
-    o += slip(5, 2, 836, H, False)
-    ink, mark = MARKS[q["mark"]]; o += grid(mark, 38, 13, 3.1, lambda v, i, j: ink, outline=None)
+def qrow(q, m=False):
+    """one line of the counter's list; tall enough that GitHub's gap between rows stays small beside it. Phones get a
+    narrower drawing (m), so the words stay readable. The slip touches both sides, so it lines up with the letter below"""
+    W, H = (488, 76) if m else (836, 62)
+    o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 0 {W} {H + 6}" role="img" aria-label={quoteattr(q["title"])}><defs>{ROW_DEFS}</defs>' + slip(5, 2, W, H, False)
+    ink, mark = MARKS[q["mark"]]; o += grid(mark, 34 if m else 38, 20 if m else 13, 3.1, lambda v, i, j: ink, outline=None)
+    stars = lambda x, y, r, gap: "".join(star(x - k * gap, y, r) for k in range(STAR(q["commits"])))
+    if m:
+        o += T(fit_label(q["title"], 28, 400, 840), 86, 37, 28, "#182b3b", w=840, maxw=292)
+        room = 280 - 17 * STAR(q["commits"])
+        o += T(fit_label(q["name"], 18, room * 1.4, 740), 86, 64, 18, "#474550", w=740, maxw=room) + stars(370, 58, 8, 17)
+        return o + flag(386, 21, 96, 38, q["state"]) + "</svg>"
     room = 582 - min(400, width(q["title"], 32, 840))  # what the title leaves
     o += T(fit_label(q["title"], 32, 400, 840), 100, 45, 32, "#182b3b", w=840, maxw=400)
-    o += T(fit_label(q["name"], 20, room, 740), 702, 28, 20, "#474550", "r", 740, maxw=room)
-    o += "".join(star(692 - k * 20, 46, 9) for k in range(STAR(q["commits"])))
+    o += T(fit_label(q["name"], 20, room, 740), 702, 28, 20, "#474550", "r", 740, maxw=room) + stars(692, 46, 9, 20)
     return o + flag(714, 14, 118, 38, q["state"]) + "</svg>"
 
 
-def qhead(t, n, done):
+def qhead(t, n, done, m=False):
     """heading of one part of the list, like the counter's rank bar"""
-    c = "#5b6170" if done else "#0b3cc0"
-    o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 46" role="img" aria-label={quoteattr(t)}><defs>{ROW_DEFS}</defs>' + band(0, 1, 900, 44, c, 3, 6, 7) + band(0, 1, 900, 44, "url(#stitch)", 3, 6, 7)
-    return o + R(20, 1, 5, 44, "#fff", 'opacity=".55"') + R(26, 3, 850, 1.4, "#fff", 'opacity=".4"') + T(t, 44, 34, 29, "#f4f8ff", w=820) + T(f"{n}件", 872, 34, 27, "#f4f8ff", "r", 780) + "</svg>"
+    c, W = "#5b6170" if done else "#0b3cc0", 520 if m else 900
+    o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} 46" role="img" aria-label={quoteattr(t)}><defs>{ROW_DEFS}</defs>' + band(0, 1, W, 44, c, 3, 6, 7) + band(0, 1, W, 44, "url(#stitch)", 3, 6, 7)
+    return o + R(20, 1, 5, 44, "#fff", 'opacity=".55"') + R(26, 3, W - 50, 1.4, "#fff", 'opacity=".4"') + T(t, 44, 34, 29, "#f4f8ff", w=820) + T(f"{n}件", W - 28, 34, 27, "#f4f8ff", "r", 780) + "</svg>"
 
 
 # ---- item box ---------------------------------------------------------------
