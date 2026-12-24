@@ -10,7 +10,7 @@ UP = (26.9, 13.54, 106.2, 63.72)  # upper screen x y w h, mm
 LO = (37.52, 97.54, 84.96, 63.72)  # touch screen
 LOOP = opening.LOOP
 kf = opening.kf
-HOLD, ZOOM = 2.5, 1.2  # seconds on the whole console, seconds to close in
+HOLD, ZOOM = 5, 1.2  # seconds on the whole console, seconds to close in
 
 
 ARITY = {"M": 2, "L": 2, "H": 1, "V": 1, "Q": 4, "C": 6, "Z": 0}
@@ -258,15 +258,16 @@ def handheld(D, phone=False):
     movie = f'<svg x="{mx:g}" y="{my:.3f}" width="{mw:g}" height="{mh:.3f}" viewBox="0 0 1280 720">' + flat_wall(mv[len(head):])
     far = view(6.4, 80, 56) if phone else view(4, 80, 86.3)  # phones start closer: the upper half, hinge and pads
     near = view(1280 / mw * 1.002, mx + mw / 2, my + mh / 2)  # a hair over, so no edge of the bezel shows
-    a, b = HOLD / LOOP * 100, (HOLD + ZOOM) / LOOP * 100
-    css = f"@keyframes n3z{{0%,{a:.2f}%{{transform:{far};animation-timing-function:cubic-bezier(.6,0,.3,1)}}{b:.2f}%,100%{{transform:{near}}}}}.n3z{{transform:{near};animation:n3z {LOOP}s infinite}}"
-    css += kf("n3o", [(0, "visibility:visible"), (HOLD + ZOOM + .05, "visibility:visible"), (HOLD + ZOOM + .06, "visibility:hidden")]) + ".n3o{visibility:hidden}"
+    # in from the whole console, and back out to it at the end, so whoever missed the start still gets to see it
+    out, ease = opening.END, ";animation-timing-function:cubic-bezier(.6,0,.3,1)"
+    css = kf("n3z", [(0, f"transform:{far}"), (HOLD, f"transform:{far}{ease}"), (HOLD + ZOOM, f"transform:{near}"), (out, f"transform:{near}{ease}"), (out + ZOOM, f"transform:{far}")]) + f".n3z{{transform:{near}}}"
+    css += kf("n3o", [(0, "visibility:visible"), (HOLD + ZOOM + .05, "visibility:visible"), (HOLD + ZOOM + .06, "visibility:hidden"), (out - .06, "visibility:hidden"), (out - .05, "visibility:visible")]) + ".n3o{visibility:hidden}"
     t = HOLD + ZOOM
-    css += kf("n3w", [(0, "filter:none;opacity:0"), (t + .24, "filter:none;opacity:0"), (t + .25, "filter:url(#wall);opacity:0"), (t + .6, "filter:url(#wall);opacity:1")]) + ".n3w{filter:url(#wall)}"
-    # the movie has already gone black when the loop ends; the console comes up out of the dark, then its screens switch on
-    css += kf("n3b", [(0, "opacity:1"), (.45, "opacity:0"), (LOOP - .5, "opacity:0"), (LOOP - .4, "opacity:1")]) + ".n3v{opacity:0}" + kf("n3v", [(0, "opacity:1"), (.55, "opacity:1"), (.8, "opacity:0")]) + ".n3b{opacity:0}"
+    css += kf("n3w", [(0, "filter:none;opacity:0"), (t + .24, "filter:none;opacity:0"), (t + .25, "filter:url(#wall);opacity:0"), (t + .6, "filter:url(#wall);opacity:1"), (opening.PICK + 1, "filter:url(#wall);opacity:1"), (opening.PICK + 1.01, "filter:none;opacity:0")]) + ".n3w{filter:url(#wall)}"
+    # the screens go dark, then the room; the loop starts over with the console coming up out of the dark and its screens switching on
+    css += kf("n3b", [(0, "opacity:1"), (.45, "opacity:0"), (LOOP - 1, "opacity:0"), (LOOP - .5, "opacity:1")]) + ".n3v{opacity:0}" + kf("n3v", [(0, "opacity:1"), (.55, "opacity:1"), (.8, "opacity:0"), (opening.OFF, "opacity:0"), (opening.OFF + .3, "opacity:1")]) + ".n3b{opacity:0}"
     # the kick tab is tapped once while the console is in view
-    css += kf("n3f", [(0, "opacity:0"), (1.5, "opacity:0"), (1.55, "opacity:.55"), (1.9, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [1.5], .2, "translateY(1px)") + "@media(prefers-reduced-motion:reduce){.n3z,.n3o,.n3w,.n3b,.n3f,.n3k,.n3v{animation:none}}"
+    css += kf("n3f", [(0, "opacity:0"), (2.6, "opacity:0"), (2.65, "opacity:.55"), (3, "opacity:0")]) + ".n3f{opacity:0}" + press("n3k", [2.6], .2, "translateY(1px)") + "@media(prefers-reduced-motion:reduce){.n3z,.n3o,.n3w,.n3b,.n3f,.n3k,.n3v{animation:none}}"
     con = desk(phone) + body() + f'<svg x="{LO[0]:g}" y="{LO[1]:g}" width="{LO[2]:g}" height="{LO[3]:g}" viewBox="0 0 320 240">{lower()}{R(0, 0, 320, 240, "#06070a", 'class="n3v"')}</svg>'
     o = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"{head[head.index(" role"):]}<defs>{defs()}{keep()}</defs><style>{css}</style>'
     return o + R(0, 0, 1280, 720, "#000") + f'<g class="n3z"><g class="n3o">{con}</g>{movie}</g>' + R(0, 0, 1280, 720, "#000", 'class="n3b"') + "</svg>"

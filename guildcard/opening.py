@@ -4,8 +4,11 @@ import hunt
 from pages import *
 
 LOOP = hunt.LOOP  # seconds
-HUNT = 20.3  # when the hunt begins
-PICK = 7.0  # the save is picked
+HUNT = 22.8  # when the hunt begins
+PICK = 9.5  # the save is picked
+NEWS = 37.9  # the record sheet takes over from the stamp
+END = 45.3  # its countdown is over; handheld.py pulls back to the whole console here
+OFF = END + 3  # the screen goes dark, and stays so until the loop starts over
 
 
 def kf(name, steps):
@@ -238,7 +241,7 @@ def result(D, N, E):
     """the busiest day of the year, set against the record it broke"""
     import items
     r = D["record"]; n = int(E - N); vis = lambda on: f"visibility:{'visible' if on else 'hidden'}"
-    css = kf("actR", [(0, "opacity:0;" + vis(0)), (N - .01, "opacity:0;" + vis(0)), (N, "opacity:0;" + vis(1)), (N + .35, "opacity:1;" + vis(1)), (E, "opacity:1;" + vis(1)), (E + .4, "opacity:0;" + vis(1)), (E + .41, "opacity:0;" + vis(0))]) + ".actR{opacity:0;visibility:hidden}"
+    css = kf("actR", [(0, "opacity:0;" + vis(0)), (N - .01, "opacity:0;" + vis(0)), (N, "opacity:0;" + vis(1)), (N + .35, "opacity:1;" + vis(1)), (OFF, "opacity:1;" + vis(1)), (OFF + .3, "opacity:0;" + vis(1)), (OFF + .31, "opacity:0;" + vis(0))]) + ".actR{opacity:0;visibility:hidden}"
     for k in range(n): css += kf(f"ck{k}", [(0, "opacity:0")] + ([(N + k - .01, "opacity:0")]) + [(N + k, "opacity:1"), (N + k + .99, "opacity:1"), (N + k + 1, "opacity:0" if k < n - 1 else "opacity:1")]) + f".ck{k}{{opacity:0}}"
     slide = lambda c, at, frm: kf(c, [(0, f"opacity:0;transform:{frm}"), (N + at, f"opacity:0;transform:{frm}"), (N + at + .25, "opacity:1;transform:none")])
     css += slide("rA", .5, "translateX(-40px)") + slide("rB", 1.3, "translateY(-26px)") + slide("rC", 1.7, "scale(1.5)") + slide("rD", 2.2, "scale(2.4)") + ".rA,.rB,.rC,.rD{transform-box:fill-box;transform-origin:50% 50%}@keyframes dn{50%{transform:translateY(7px)}}.dn{animation:dn .8s ease-in-out infinite}"
@@ -285,11 +288,10 @@ def opening(D, zoom=1):
     s = save(D); a = s.index("<defs>") + 6; b = s.index("</defs>"); defs, body = s[a:b], s[b + 7:-6]
     op = D["opening"]
     vis = lambda on: f"visibility:{'visible' if on else 'hidden'}"
-    E = 42.8  # fade to black, held until the loop starts over
-    N = 35.4  # the record sheet takes over from the stamp
+    N, E = NEWS, END
     S = HUNT + hunt.LENGTH + .2  # the stamp lands
     css = kf("actA", [(0, "opacity:0;" + vis(1)), (.55, "opacity:0;" + vis(1)), (.8, "opacity:1;" + vis(1)), (PICK, "opacity:1;" + vis(1)), (PICK + .4, "opacity:0;" + vis(1)), (PICK + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])  # the screen lights up at the top of the loop; after the record it stays black, so the seam reads as one clean cut
-    css += kf("actB", [(0, "opacity:0;" + vis(0)), (PICK + .4, "opacity:0;" + vis(0)), (PICK + .41, "opacity:0;" + vis(1)), (PICK + .9, "opacity:1;" + vis(1)), (E - .1, "opacity:1;" + vis(1)), (E + .4, "opacity:0;" + vis(1)), (E + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
+    css += kf("actB", [(0, "opacity:0;" + vis(0)), (PICK + .4, "opacity:0;" + vis(0)), (PICK + .41, "opacity:0;" + vis(1)), (PICK + .9, "opacity:1;" + vis(1)), (OFF, "opacity:1;" + vis(1)), (OFF + .3, "opacity:0;" + vis(1)), (OFF + .31, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])
     css += kf("actC", [(0, "opacity:0;transform:scaleY(.1)"), (PICK + 3.2, "opacity:0;transform:scaleY(.1)"), (PICK + 3.45, "opacity:1;transform:scaleY(1.03)"), (PICK + 3.55, "opacity:1;transform:none"), (HUNT - .6, "opacity:1;transform:none"), (HUNT - .3, "opacity:0;transform:none"), (LOOP, "opacity:0;transform:none")])
     css += kf("actL", [(0, vis(1)), (HUNT + .3, vis(1)), (HUNT + .31, vis(0))])
     css += kf("actH", [(0, "opacity:0;" + vis(0)), (HUNT - .01, "opacity:0;" + vis(0)), (HUNT, "opacity:0;" + vis(1)), (HUNT + .3, "opacity:1;" + vis(1)), (N + .4, "opacity:1;" + vis(1)), (N + .41, "opacity:0;" + vis(0)), (LOOP, "opacity:0;" + vis(0))])  # gone once the record sheet covers it
