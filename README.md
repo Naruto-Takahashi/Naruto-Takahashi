@@ -8,10 +8,10 @@
 <picture><img src="./assets/guildcard/menu-card.svg?v=3eacaf5c" width="820" alt="ギルドカード" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-m-night.svg?v=d05b8a34"><source media="(max-width: 600px)" srcset="./assets/guildcard/cover-m.svg?v=fb895181"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=200b2a11"><img src="./assets/guildcard/cover.svg?v=de9a33b9" width="100%" alt="ギルドカードの表紙。九州大学で、暗算で使えるパスワードをAIが解けるか研究中。設計書のほころびを指摘するAI「APOR.IA」を開発中。Fukuoka Mitou Solve 採択。開発環境や記事も作っています。気軽に覗いていってください！" align=top></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=ad86f266" width="400" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=29b98f16" width="400" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=4ddac712" width="400" alt="オトモの画面"></picture>
 <picture><img src="./assets/guildcard/weapon.svg?v=f25ff985" width="400" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=648f9de2" width="400" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=faceef7f" width="400" alt="狩人生活日記の画面"></picture>
 <picture><img src="./assets/guildcard/medal.svg?v=d06c1c30" width="400" alt="勲章の画面"></picture>
 <picture><img src="./assets/guildcard/works.svg?v=13edf527" width="400" alt="作品狩猟記録の画面"></picture>
 </p>
@@ -72,7 +72,7 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-box.svg?v=6692c590" width="820" alt="アイテムボックス" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=302c88f4"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=2fd65c4b"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=ce6efdd5"><img src="./assets/guildcard/box.svg?v=55e09cc1" width="100%" alt="アイテムボックスの画面" align=top></picture>
+<picture><img src="./assets/guildcard/menu-box.svg?v=6692c590" width="820" alt="アイテムボックス" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=b915f3a2"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=f2b8e270"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=5b14f5a6"><img src="./assets/guildcard/box.svg?v=32e5f58a" width="100%" alt="アイテムボックスの画面" align=top></picture>
 
 </td></tr></table>
 

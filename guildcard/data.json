@@ -77,7 +77,7 @@
    "title": "Neovimデビューしたい人必見！｜Neovim公式チュートリアルを日本語でやる方法"
   }
  ],
- "commits": 1457,
+ "commits": 1458,
  "days": [
   [
    "2025-12-21",
@@ -1557,7 +1557,7 @@
   ],
   [
    "2026-12-25",
-   12
+   13
   ]
  ],
  "issues": 26,
@@ -1704,7 +1704,7 @@
  },
  "repos": [
   {
-   "commits": 126,
+   "commits": 128,
    "created": "2026-08-05",
    "desc": "Profile README",
    "langs": {
@@ -1856,5 +1856,5 @@
   "Codex": 0,
   "Muse": 0
  },
- "total": 3325
+ "total": 3326
 }
