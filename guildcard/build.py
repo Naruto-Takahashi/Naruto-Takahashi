@@ -223,7 +223,7 @@ def draw_all(cfg: dict, raw: dict) -> dict[str, str]:
         return x
     d = clean(view(cfg, raw))
     world.SEASON = world.season_of(int(raw["days"][-1][0][5:7])) if cfg["season"] == "auto" else cfg["season"]
-    scenery = {"cover": pages.cover, "box": quest.box}
+    scenery = {"cover": pages.cover, "cover-m": lambda d: pages.cover(d, True), "box": quest.box}
     svg = {}
     # the movie plays full frame, or inside the console it was played on
     movie = (lambda z, m: handheld.handheld(d, m)) if cfg["opening"].get("frame") == "handheld" else (lambda z, m: opening.opening(d, z))
@@ -283,7 +283,7 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> tuple[str,
     # two pages of 400px fit side by side inside the frame; phones stack them
     top = {f: "<table><tr><td>\n\n" + img("menu-" + f, "820", t, align="top") for t, _, _, f in MENU}
     end = "\n</td></tr></table>\n\n<br>\n"
-    o += [top["card"] + img("cover", 100, "ギルドカードの表紙", align="top"), "", *(f"- {a}" for a in cfg["about"]), "", '<p align="center">', *(img(k, "400", f"{t}の画面") for k, t in SHEETS.items()), "</p>", end,
+    o += [top["card"] + img("cover", 100, "ギルドカードの表紙。" + "".join(cfg["greet"]).replace("|", ""), align="top"), "", '<p align="center">', *(img(k, "400", f"{t}の画面") for k, t in SHEETS.items()), "</p>", end,
           top["counter"] + img("counter", 100, "クエストカウンターの受付", align="top"), *inner, end,
           top["box"] + img("box", 100, "アイテムボックスの画面", align="top"), end, top["zenn"]]
     # what follows the pictures stays plain Markdown, easy to read and to click; the articles are filled in between the two blocks

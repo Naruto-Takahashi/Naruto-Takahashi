@@ -5,11 +5,7 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-card.svg?v=3eacaf5c" width="820" alt="ギルドカード" align=top></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=0dd047ad"><img src="./assets/guildcard/cover.svg?v=fe7e33ab" width="100%" alt="ギルドカードの表紙" align=top></picture>
-
-- **研究**: 九州大学 櫻井研究室で、人が暗算で使えるパスワードをAIがどこまで解けるのか調べています。
-- **開発**: Fukuoka Mitou Solve に採択され、設計書のほころびを指摘するレビュー支援AI `APOR.IA` を作っています。
-- **道具づくり**: Nixで揃えた開発環境や、自分で動いてくれるAIエージェントを作り、試したことを記事にしています。
+<picture><img src="./assets/guildcard/menu-card.svg?v=3eacaf5c" width="820" alt="ギルドカード" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-m-night.svg?v=d05b8a34"><source media="(max-width: 600px)" srcset="./assets/guildcard/cover-m.svg?v=fb895181"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=200b2a11"><img src="./assets/guildcard/cover.svg?v=de9a33b9" width="100%" alt="ギルドカードの表紙。九州大学で、暗算で使えるパスワードをAIが解けるか研究中。設計書のほころびを指摘するAI「APOR.IA」を開発中。Fukuoka Mitou Solve 採択。開発環境や記事も作っています。気軽に覗いていってください！" align=top></picture>
 
 <p align="center">
 <picture><img src="./assets/guildcard/card.svg?v=ad86f266" width="400" alt="クエスト回数と装備の画面"></picture>

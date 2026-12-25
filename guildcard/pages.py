@@ -60,12 +60,16 @@ def p4(D):
             g+=R(x-19.5,583,39,34,'#0a0806','rx="3.4"')+R(x-17.5,585,35,30,mix(BAR[k],'#000000',.16),'rx="2"')+R(x-15.5,586.4,31,1.6,'#ffffff','opacity=".35"')+T(ab,x,608.6,21,'#0c0906','m',860,maxw=33)
         o+=f'<g class="pg d{i}">{g}</g>'
     return o+R(280,575.6,722,2.2,'#fff')+'</svg>'
-def cover(D):
-    """page 1: everyone lined up, nothing but a greeting"""
+def cover(D,m=False):
+    """page 1: everyone lined up, and a few words from the owner. Phones (m) get the words in large type below the picture"""
     from figures import backdrop
     o=head(D['alt']+'の表紙','',1);o=o[:o.index('</defs>')+7]+scene()+backdrop(True)
     o+=tag(1051,40,202,30,key(1090,45,'L')+T('1 / 7',1157,64,23,'#f4f4f4','m',640,3.4)+key(1202,45,'R'))
-    return o+msgwin(20,602,586,98,[D['greet']],34)+'</svg>'
+    if m:
+        from quest import wrap
+        L=[q for t in D['greet'] for u in t.split('|') for q in wrap(u,58,1200,9)];H=len(L)*82+44
+        return o.replace('viewBox="0 0 1280 720"',f'viewBox="0 0 1280 {H+736}"',1)+R(0,720,1280,H+16,'#0b1316')+msgwin(16,728,1248,H,L,58)+'</svg>'
+    return o+msgwin(20,540,690,162,[t.replace('|','') for t in D['greet']],25.5)+'</svg>'
 def p5(D):
     o=brown(head('最近の活動','狩人生活日記',5))+teal(272,141,734,35)+T('総プレイ日数',315,167,24.5,'#e9f6f2',w=700)+T(f"{D['days']}日",972,167,25,'#e9f6f2','r',640,1)+inset(272,184,736,436,'#4f3f2b',0)
     C=dict(g='#5cf05c',c='#5fe8f4',w='#fbf8f0',y='#f8ee4a');days=D['diary'];n=max(1,(len(days)+1)//2)  # two days to a page
