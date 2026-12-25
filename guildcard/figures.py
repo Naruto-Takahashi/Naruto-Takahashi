@@ -187,14 +187,15 @@ def hunter(x, y, s=1, blade=None, arm=None, lib=False):
     return f'<g transform="translate({x} {y}) scale({s})">{o}</g>'
 
 
-def backdrop(cover=False):
-    return _backdrop(cover).replace("#0c3a10", "#3d5a70" if world.SEASON == "winter" else "#0c3a10")
+def backdrop(cover=False, floor=474):
+    return _backdrop(cover, floor).replace("#0c3a10", "#3d5a70" if world.SEASON == "winter" else "#0c3a10")
 
 
-def _backdrop(cover):
-    """companions around the card; the cover shows everyone in full"""
+def _backdrop(cover, floor):
+    """companions around the card; the cover shows everyone in full. floor: where Claude stands, further back (smaller) as the window grows"""
+    up = 474 - floor
     o = "<style>@keyframes dn{0%,49%{transform:rotate(-5deg)}50%,100%{transform:rotate(6deg)}}.dn{animation:dn .9s infinite}.dm{animation-delay:-.45s}@media(prefers-reduced-motion:reduce){.dn{animation:none}}</style>"
-    at = (("Codex", 356, 330, 1.5), ("Muse", 940, 330, 1.6), ("Claude", 216, 536, 2.1), ("Agy", 1066, 566, 2.1)) if cover else (("Codex", 182, 226, 1.15), ("Muse", 1106, 236, 1.2), ("Claude", 112, 400, 1.6), ("Agy", 1162, 402, 1.6))
+    at = (("Codex", 356, 330, 1.5), ("Muse", 940, 330, 1.6), ("Claude", round(200 - up * .45), floor, round(2.1 - up * .004, 2)), ("Agy", 1066, 566, 2.1)) if cover else (("Codex", 182, 226, 1.15), ("Muse", 1106, 236, 1.2), ("Claude", 112, 400, 1.6), ("Agy", 1162, 402, 1.6))
     for i, (n, x, y, s) in enumerate(at): o += f'<ellipse cx="{x}" cy="{y}" rx="{52 * s:.0f}" ry="{7 * s:.0f}" fill="#0c3a10" opacity=".4"/><g transform="translate({x} {y})"><g class="dn{" dm" if i % 2 else ""}"><g filter="url(#sh)">{ai(n, 0, 0, s, flip=-1 if x > 640 else 1)}</g></g></g>'
     if cover: o += world.campfire(868, 664, 1.1)
     return o + world.falling() + '<ellipse cx="640" cy="702" rx="230" ry="17" fill="#0c3a10" opacity=".55"/><g filter="url(#sh)">' + hunter(640, 704, .87 if cover else .9) + "</g>"

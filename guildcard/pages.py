@@ -5,12 +5,12 @@ def teal(x,y,w,h):
     o=band(x,y,w,h,'#00797a',2,5.4,7)
     for q in(y+h*.28,y+h*.72):o+=step(x+15,q,1,'#cfa964',1,4,1.5)+step(x+w-15,q,1,'#cfa964',-1,4,1.5)
     return o
-def msgwin(x,y,w,h,lines,size=25):
+def msgwin(x,y,w,h,lines,size=25,pad=(12,13),lead=1.42):
     """message window: dark glass, green rules top and bottom, hooked corners, studs outside the sides"""
     o=R(x,y,w,h,'#0b1316','opacity=".88"')+R(x,y,w,h,'none','stroke="#060909" stroke-width="2.4"')+R(x+1,y+1.2,w-2,2.6,'#3e9a6a')+R(x+1,y+h-3.8,w-2,2.6,'#3e9a6a')
     for a,b in((x+2,1),(x+w-2,-1)):
         o+=''.join(curl(a,z,'#58b884',b,c,2) for z,c in((y+4,1),(y+h-4,-1)))+''.join(R(a-b*8.4-2.2,y+9+k*(h-18)/4-2.2,4.4,4.4,'#070a0b') for k in range(5))
-    return o+''.join(T(t,x+12,y+13+size*(1.12+k*1.42),size,'#f6f6f2',w=720,maxw=w-26) for k,t in enumerate(lines))
+    return o+''.join(T(t,x+pad[0],y+pad[1]+size*(1.12+k*lead),size,'#f6f6f2',w=720,maxw=w-2*pad[0]-2) for k,t in enumerate(lines))
 def pager(cx,y,t):
     f='#4a1016';o=T(t,cx,y+13,26,INK,'m',680,3)+R(cx-66,y+16,132,1.9,f)+R(cx-66,y+19,132,1.2,f)
     for x,s in((cx-66.6,1),(cx+66.6,-1)):o+=hook(x,y+3,f,s)
@@ -63,13 +63,15 @@ def p4(D):
 def cover(D,m=False):
     """page 1: everyone lined up, and a few words from the owner. Phones (m) get the words in large type below the picture"""
     from figures import backdrop
-    o=head(D['alt']+'の表紙','',1);o=o[:o.index('</defs>')+7]+scene()+backdrop(True)
+    from quest import wrap
+    # the window stands on y=700 and grows upwards with the lines; past six lines the type shrinks instead
+    G=[q for t in D['greet'] for q in wrap(t.replace('|',''),26,680,99)];k=min(1,6/len(G));W=round(len(G)*44.7*k+35)
+    o=head(D['alt']+'の表紙','',1);o=o[:o.index('</defs>')+7]+scene()+backdrop(True,474 if m else min(474,688-W))
     o+=tag(1051,40,202,30,key(1090,45,'L')+T('1 / 7',1157,64,23,'#f4f4f4','m',640,3.4)+key(1202,45,'R'))
     if m:
-        from quest import wrap
-        L=[q for t in D['greet'] for u in t.split('|') for q in wrap(u,58,1200,9)];H=len(L)*82+44
-        return o.replace('viewBox="0 0 1280 720"',f'viewBox="0 0 1280 {H+736}"',1)+R(0,720,1280,H+16,'#0b1316')+msgwin(16,728,1248,H,L,58)+'</svg>'
-    return o+msgwin(20,540,690,162,[t.replace('|','') for t in D['greet']],25.5)+'</svg>'
+        L=[q for t in D['greet'] for u in t.split('|') for q in wrap(u,58,1156,9)];H=len(L)*97+66
+        return o.replace('viewBox="0 0 1280 720"',f'viewBox="0 0 1280 {H+736}"',1)+R(0,720,1280,H+16,'#0b1316')+msgwin(16,728,1248,H,L,58,(46,40),1.67)+'</svg>'
+    return o+msgwin(20,700-W,736,W,G,round(26*k,1),(28,24),1.72)+'</svg>'
 def p5(D):
     o=brown(head('最近の活動','狩人生活日記',5))+teal(272,141,734,35)+T('総プレイ日数',315,167,24.5,'#e9f6f2',w=700)+T(f"{D['days']}日",972,167,25,'#e9f6f2','r',640,1)+inset(272,184,736,436,'#4f3f2b',0)
     C=dict(g='#5cf05c',c='#5fe8f4',w='#fbf8f0',y='#f8ee4a');days=D['diary'];n=max(1,(len(days)+1)//2)  # two days to a page

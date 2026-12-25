@@ -5,7 +5,7 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-card.svg?v=3eacaf5c" width="820" alt="ギルドカード" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-m-night.svg?v=d05b8a34"><source media="(max-width: 600px)" srcset="./assets/guildcard/cover-m.svg?v=fb895181"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=200b2a11"><img src="./assets/guildcard/cover.svg?v=de9a33b9" width="100%" alt="ギルドカードの表紙。九州大学で、暗算で使えるパスワードをAIが解けるか研究中。設計書のほころびを指摘するAI「APOR.IA」を開発中。Fukuoka Mitou Solve 採択。開発環境や記事も作っています。気軽に覗いていってください！" align=top></picture>
+<picture><img src="./assets/guildcard/menu-card.svg?v=3eacaf5c" width="820" alt="ギルドカード" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-m-night.svg?v=3a72f1a1"><source media="(max-width: 600px)" srcset="./assets/guildcard/cover-m.svg?v=1dff9602"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=997ab2dd"><img src="./assets/guildcard/cover.svg?v=5623a137" width="100%" alt="ギルドカードの表紙。九州大学で、暗算で使えるパスワードをAIが解けるか研究中。設計書のほころびを指摘するAI「APOR.IA」を開発中。Fukuoka Mitou Solve 採択。開発環境や記事も作っています。気軽に覗いていってください！" align=top></picture>
 
 <p align="center">
 <picture><img src="./assets/guildcard/card.svg?v=29b98f16" width="400" alt="クエスト回数と装備の画面"></picture>
