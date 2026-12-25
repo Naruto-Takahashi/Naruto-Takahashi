@@ -266,7 +266,8 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> tuple[str,
             if n + v in svg:
                 s += f'<source media="{q}" srcset="{src(n + v)}">'
         return f'<picture>{s}<img src="{src(n)}" width="{w if isinstance(w, str) else f'{w}%'}" alt="{html.escape(alt)}"{f" align={align}" if align else ""}></picture>'
-    o = [img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), "", *(f"- {a}" for a in cfg["about"]), ""]
+    # say it is fan work before anything else; the fuller notice about rights closes the page
+    o = ["<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。</sub>", "", img("opening", 100, cfg["opening"]["title"] + "。" + "".join(cfg["opening"]["text"])), ""]
     inner = []
     # The disclosure marker takes 15px of the row whatever the window, so the row's share grows with it. The letter gets the
     # same share and sits on the right, which puts both of its edges exactly under the row's
@@ -282,11 +283,11 @@ def card_block(cfg: dict, svg: dict[str, str], quests: list[dict]) -> tuple[str,
     # two pages of 400px fit side by side inside the frame; phones stack them
     top = {f: "<table><tr><td>\n\n" + img("menu-" + f, "820", t, align="top") for t, _, _, f in MENU}
     end = "\n</td></tr></table>\n\n<br>\n"
-    o += [top["card"] + img("cover", 100, "ギルドカードの表紙", align="top"), "", '<p align="center">', *(img(k, "400", f"{t}の画面") for k, t in SHEETS.items()), "</p>", end,
+    o += [top["card"] + img("cover", 100, "ギルドカードの表紙", align="top"), "", *(f"- {a}" for a in cfg["about"]), "", '<p align="center">', *(img(k, "400", f"{t}の画面") for k, t in SHEETS.items()), "</p>", end,
           top["counter"] + img("counter", 100, "クエストカウンターの受付", align="top"), *inner, end,
           top["box"] + img("box", 100, "アイテムボックスの画面", align="top"), end, top["zenn"]]
     # what follows the pictures stays plain Markdown, easy to read and to click; the articles are filled in between the two blocks
-    tail = [end, top["links"], "", f"- Zenn: [zenn.dev/{cfg['zenn']}](https://zenn.dev/{cfg['zenn']})", f"- X: [@{cfg['x']}](https://x.com/{cfg['x']})", end, "<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>"]
+    tail = [end, top["links"], "", f"- Zenn: [zenn.dev/{cfg['zenn']}](https://zenn.dev/{cfg['zenn']})", f"- X: [@{cfg['x']}](https://x.com/{cfg['x']})", end, "<sub>カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>"]
     return "\n".join(o), "\n".join(tail)
 
 

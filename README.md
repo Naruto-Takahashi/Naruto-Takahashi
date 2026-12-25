@@ -1,13 +1,15 @@
 <!-- GUILDCARD:START -->
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=f03b87ff"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=f79023b2"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=9742c2a8"><img src="./assets/guildcard/opening.svg?v=ec149aff" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
+<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。</sub>
 
-- **研究**: 九州大学 櫻井研究室で、人が暗算で使えるパスワードをAIがどこまで解けるのか調べています。
-- **開発**: Fukuoka Mitou Solve に採択され、AIで書類の確認を助ける `APOR.IA` を作っています。
-- **道具づくり**: Nixで揃えた開発環境や、自分で動いてくれるAIエージェントを作り、試したことを記事にしています。
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=f03b87ff"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=f79023b2"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=9742c2a8"><img src="./assets/guildcard/opening.svg?v=ec149aff" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
 
 <table><tr><td>
 
 <picture><img src="./assets/guildcard/menu-card.svg?v=3eacaf5c" width="820" alt="ギルドカード" align=top></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=0dd047ad"><img src="./assets/guildcard/cover.svg?v=fe7e33ab" width="100%" alt="ギルドカードの表紙" align=top></picture>
+
+- **研究**: 九州大学 櫻井研究室で、人が暗算で使えるパスワードをAIがどこまで解けるのか調べています。
+- **開発**: Fukuoka Mitou Solve に採択され、設計書のほころびを指摘するレビュー支援AI `APOR.IA` を作っています。
+- **道具づくり**: Nixで揃えた開発環境や、自分で動いてくれるAIエージェントを作り、試したことを記事にしています。
 
 <p align="center">
 <picture><img src="./assets/guildcard/card.svg?v=49c6a08a" width="400" alt="クエスト回数と装備の画面"></picture>
@@ -110,5 +112,5 @@
 
 <br>
 
-<sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>
+<sub>カプコン、任天堂、各AIの提供元、Obsidianとは関係がなく、承認や後援も受けていません。名称や意匠の権利は、それぞれの権利者に帰属します。</sub>
 <!-- GUILDCARD-END:END -->
