@@ -12,10 +12,10 @@
 - **道具づくり**: Nixで揃えた開発環境や、自分で動いてくれるAIエージェントを作り、試したことを記事にしています。
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=49c6a08a" width="400" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=ad86f266" width="400" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=4ddac712" width="400" alt="オトモの画面"></picture>
 <picture><img src="./assets/guildcard/weapon.svg?v=f25ff985" width="400" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=8bc1c03f" width="400" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=648f9de2" width="400" alt="狩人生活日記の画面"></picture>
 <picture><img src="./assets/guildcard/medal.svg?v=d06c1c30" width="400" alt="勲章の画面"></picture>
 <picture><img src="./assets/guildcard/works.svg?v=13edf527" width="400" alt="作品狩猟記録の画面"></picture>
 </p>
@@ -76,7 +76,7 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-box.svg?v=6692c590" width="820" alt="アイテムボックス" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=8517fd14"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=200652be"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=9d3c9f38"><img src="./assets/guildcard/box.svg?v=11891331" width="100%" alt="アイテムボックスの画面" align=top></picture>
+<picture><img src="./assets/guildcard/menu-box.svg?v=6692c590" width="820" alt="アイテムボックス" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=302c88f4"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=2fd65c4b"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=ce6efdd5"><img src="./assets/guildcard/box.svg?v=55e09cc1" width="100%" alt="アイテムボックスの画面" align=top></picture>
 
 </td></tr></table>
 

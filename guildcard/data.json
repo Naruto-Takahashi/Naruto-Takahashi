@@ -77,7 +77,7 @@
    "title": "Neovimデビューしたい人必見！｜Neovim公式チュートリアルを日本語でやる方法"
   }
  ],
- "commits": 1456,
+ "commits": 1457,
  "days": [
   [
    "2025-12-21",
@@ -1557,7 +1557,7 @@
   ],
   [
    "2026-12-25",
-   10
+   12
   ]
  ],
  "issues": 26,
@@ -1704,14 +1704,14 @@
  },
  "repos": [
   {
-   "commits": 124,
+   "commits": 126,
    "created": "2026-08-05",
    "desc": "Profile README",
    "langs": {
     "Python": 305409
    },
    "name": "Naruto-Takahashi",
-   "pushed": "2026-12-24"
+   "pushed": "2026-12-25"
   },
   {
    "commits": 32,
@@ -1856,5 +1856,5 @@
   "Codex": 0,
   "Muse": 0
  },
- "total": 3323
+ "total": 3325
 }
