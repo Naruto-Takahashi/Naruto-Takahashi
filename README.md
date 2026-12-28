@@ -1,19 +1,19 @@
 <!-- GUILDCARD:START -->
 <sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。</sub>
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=e5c58c13"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=c1e1fb1e"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=41770227"><img src="./assets/guildcard/opening.svg?v=5e9cd7cb" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=01bc9d65"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=aee1f74b"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=a07a393e"><img src="./assets/guildcard/opening.svg?v=2203dc1f" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
 
 <table><tr><td>
 
 <picture><img src="./assets/guildcard/menu-card.svg?v=3eacaf5c" width="820" alt="ギルドカード" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-m-night.svg?v=3a72f1a1"><source media="(max-width: 600px)" srcset="./assets/guildcard/cover-m.svg?v=1dff9602"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=997ab2dd"><img src="./assets/guildcard/cover.svg?v=5623a137" width="100%" alt="ギルドカードの表紙。九州大学で、暗算で使えるパスワードをAIが解けるか研究中。設計書のほころびを指摘するAI「APOR.IA」を開発中。Fukuoka Mitou Solve 採択。開発環境や記事も作っています。気軽に覗いていってください！" align=top></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=fa9e23d8" width="400" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=fed4a92f" width="400" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=4ddac712" width="400" alt="オトモの画面"></picture>
 <picture><img src="./assets/guildcard/weapon.svg?v=28806603" width="400" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=096e547a" width="400" alt="狩人生活日記の画面"></picture>
-<picture><img src="./assets/guildcard/medal.svg?v=67e5b463" width="400" alt="勲章の画面"></picture>
-<picture><img src="./assets/guildcard/works.svg?v=6a03bb37" width="400" alt="作品狩猟記録の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=0d84a3f6" width="400" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/medal.svg?v=5401c925" width="400" alt="勲章の画面"></picture>
+<picture><img src="./assets/guildcard/works.svg?v=cc95633e" width="400" alt="作品狩猟記録の画面"></picture>
 </p>
 
 </td></tr></table>
@@ -28,7 +28,7 @@
 
 <details name="quest">
 <summary><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-1-row.svg?v=91860e24" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-1-row.svg?v=91860e24" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-1-row.svg?v=91860e24" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-row-m.svg?v=ab3ddb8c"><img src="./assets/guildcard/quest-1-row.svg?v=91860e24" width="94%" alt="狩りの記録を書き残せ" align=absmiddle></picture></summary>
-<div align="right"><a href="https://github.com/Naruto-Takahashi/zenn-blog"><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-1.svg?v=1b94bc0d" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-1.svg?v=1b94bc0d" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-1.svg?v=1b94bc0d" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-m.svg?v=f7f75b29"><img src="./assets/guildcard/quest-1.svg?v=1b94bc0d" width="94%" alt="狩りの記録を書き残せの依頼書"></picture></a></div>
+<div align="right"><a href="https://github.com/Naruto-Takahashi/zenn-blog"><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-1.svg?v=62bb1731" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-1.svg?v=62bb1731" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-1.svg?v=62bb1731" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-m.svg?v=fb6bd34f"><img src="./assets/guildcard/quest-1.svg?v=62bb1731" width="94%" alt="狩りの記録を書き残せの依頼書"></picture></a></div>
 </details>
 <details name="quest">
 <summary><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-2-row.svg?v=f1b45537" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-2-row.svg?v=f1b45537" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-2-row.svg?v=f1b45537" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-2-row-m.svg?v=56f352ca"><img src="./assets/guildcard/quest-2-row.svg?v=f1b45537" width="94%" alt="暗算の砦に挑め！" align=absmiddle></picture></summary>
@@ -72,7 +72,7 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-box.svg?v=6692c590" width="820" alt="アイテムボックス" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=61217021"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=a7dcee04"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=3bd97204"><img src="./assets/guildcard/box.svg?v=31edb7d2" width="100%" alt="アイテムボックスの画面" align=top></picture>
+<picture><img src="./assets/guildcard/menu-box.svg?v=6692c590" width="820" alt="アイテムボックス" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=d6823f5a"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=68d3200b"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=ffbdf2bd"><img src="./assets/guildcard/box.svg?v=9b6cb06e" width="100%" alt="アイテムボックスの画面" align=top></picture>
 
 </td></tr></table>
 

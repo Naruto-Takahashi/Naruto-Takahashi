@@ -1537,11 +1537,15 @@
   ],
   [
    "2026-12-27",
-   13
+   15
+  ],
+  [
+   "2026-12-28",
+   9
   ]
  ],
- "issues": 26,
- "prs": 108,
+ "issues": 27,
+ "prs": 109,
  "recent": {
   "2026-11-14": {
    "nix-config": 1
@@ -1687,14 +1691,14 @@
  },
  "repos": [
   {
-   "commits": 131,
+   "commits": 132,
    "created": "2026-08-05",
    "desc": "Profile README",
    "langs": {
     "Python": 306405
    },
    "name": "Naruto-Takahashi",
-   "pushed": "2026-12-26"
+   "pushed": "2026-12-27"
   },
   {
    "commits": 32,
@@ -1830,7 +1834,7 @@
    "desc": "Technical articles on AI, machine learning, and security (Zenn)",
    "langs": {},
    "name": "zenn-blog",
-   "pushed": "2026-12-26"
+   "pushed": "2026-12-27"
   }
  ],
  "together": {
@@ -1839,5 +1843,5 @@
   "Codex": 0,
   "Muse": 0
  },
- "total": 3431
+ "total": 3423
 }
