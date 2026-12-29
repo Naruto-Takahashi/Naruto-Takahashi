@@ -77,7 +77,7 @@
    "title": "Neovimデビューしたい人必見！｜Neovim公式チュートリアルを日本語でやる方法"
   }
  ],
- "commits": 1474,
+ "commits": 1488,
  "days": [
   [
    "2025-12-28",
@@ -1541,11 +1541,15 @@
   ],
   [
    "2026-12-28",
-   9
+   22
+  ],
+  [
+   "2026-12-29",
+   18
   ]
  ],
  "issues": 27,
- "prs": 109,
+ "prs": 112,
  "recent": {
   "2026-11-14": {
    "nix-config": 1
@@ -1687,18 +1691,24 @@
   },
   "2026-12-27": {
    "zenn-blog": 3
+  },
+  "2026-12-28": {
+   "nix-config": 9
+  },
+  "2026-12-29": {
+   "nix-config": 5
   }
  },
  "repos": [
   {
-   "commits": 132,
+   "commits": 133,
    "created": "2026-08-05",
    "desc": "Profile README",
    "langs": {
     "Python": 306405
    },
    "name": "Naruto-Takahashi",
-   "pushed": "2026-12-27"
+   "pushed": "2026-12-28"
   },
   {
    "commits": 32,
@@ -1793,7 +1803,7 @@
    "pushed": "2026-12-13"
   },
   {
-   "commits": 1272,
+   "commits": 1286,
    "created": "2026-05-26",
    "desc": "Declarative ricing with Nix flakes + home-manager",
    "langs": {
@@ -1810,7 +1820,7 @@
     "TypeScript": 3375
    },
    "name": "nix-config",
-   "pushed": "2026-12-21"
+   "pushed": "2026-12-29"
   },
   {
    "commits": 135,
@@ -1839,9 +1849,9 @@
  ],
  "together": {
   "Agy": 0,
-  "Claude": 665,
+  "Claude": 668,
   "Codex": 0,
   "Muse": 0
  },
- "total": 3423
+ "total": 3454
 }
