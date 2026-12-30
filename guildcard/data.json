@@ -77,7 +77,7 @@
    "title": "Neovimデビューしたい人必見！｜Neovim公式チュートリアルを日本語でやる方法"
   }
  ],
- "commits": 1488,
+ "commits": 1503,
  "days": [
   [
    "2025-12-28",
@@ -1541,19 +1541,20 @@
   ],
   [
    "2026-12-28",
-   22
+   23
   ],
   [
    "2026-12-29",
-   18
+   42
+  ],
+  [
+   "2026-12-30",
+   3
   ]
  ],
  "issues": 27,
- "prs": 112,
+ "prs": 120,
  "recent": {
-  "2026-11-14": {
-   "nix-config": 1
-  },
   "2026-11-15": {
    "nix-config": 1
   },
@@ -1693,34 +1694,38 @@
    "zenn-blog": 3
   },
   "2026-12-28": {
-   "nix-config": 9
+   "nix-config": 10
   },
   "2026-12-29": {
-   "nix-config": 5
+   "agent-brain": 4,
+   "nix-config": 14
+  },
+  "2026-12-30": {
+   "zenn-blog": 1
   }
  },
  "repos": [
   {
-   "commits": 133,
+   "commits": 134,
    "created": "2026-08-05",
    "desc": "Profile README",
    "langs": {
     "Python": 306405
    },
    "name": "Naruto-Takahashi",
-   "pushed": "2026-12-28"
+   "pushed": "2026-12-29"
   },
   {
-   "commits": 32,
+   "commits": 36,
    "created": "2026-12-20",
    "desc": "Zero-runtime-dependency Rust CLI engine for multi-agent Obsidian second brain",
    "langs": {
     "Nix": 612,
-    "Rust": 669404,
+    "Rust": 670341,
     "Shell": 4389
    },
    "name": "agent-brain",
-   "pushed": "2026-12-21"
+   "pushed": "2026-12-29"
   },
   {
    "commits": 56,
@@ -1803,20 +1808,19 @@
    "pushed": "2026-12-13"
   },
   {
-   "commits": 1286,
+   "commits": 1296,
    "created": "2026-05-26",
    "desc": "Declarative ricing with Nix flakes + home-manager",
    "langs": {
     "AutoHotkey": 23948,
-    "CSS": 130664,
-    "HTML": 12357,
+    "CSS": 118431,
     "JavaScript": 9436,
-    "Just": 9896,
+    "Just": 10659,
     "Lua": 133894,
-    "Nix": 140823,
+    "Nix": 141831,
     "PowerShell": 9078,
-    "Python": 51469,
-    "Shell": 91623,
+    "Python": 46803,
+    "Shell": 92838,
     "TypeScript": 3375
    },
    "name": "nix-config",
@@ -1839,12 +1843,12 @@
    "pushed": "2026-12-16"
   },
   {
-   "commits": 134,
+   "commits": 135,
    "created": "2026-01-17",
    "desc": "Technical articles on AI, machine learning, and security (Zenn)",
    "langs": {},
    "name": "zenn-blog",
-   "pushed": "2026-12-27"
+   "pushed": "2026-12-30"
   }
  ],
  "together": {
@@ -1853,5 +1857,5 @@
   "Codex": 0,
   "Muse": 0
  },
- "total": 3454
+ "total": 3482
 }
