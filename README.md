@@ -1,19 +1,19 @@
 <!-- GUILDCARD:START -->
 <sub>本作品はカプコンの知的財産を利用した二次創作です（非公式）。画像はすべて自作です。</sub>
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=f03b87ff"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=f79023b2"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=9742c2a8"><img src="./assets/guildcard/opening.svg?v=ec149aff" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-m-night.svg?v=ab1b1faf"><source media="(max-width: 600px)" srcset="./assets/guildcard/opening-m.svg?v=a6f185c4"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/opening-night.svg?v=952be571"><img src="./assets/guildcard/opening.svg?v=5f000766" width="100%" alt="深夜の開発ツアー。立ち寄ってくれてありがとう。大学でAIの限界を調べつつ、ほしい道具を自分で作り、試したことを記事にしているよ。そばで手を貸してくれるのは、頼もしい4体のAIたち。下の記録も、ゆっくりどうぞ！"></picture>
 
 <table><tr><td>
 
 <picture><img src="./assets/guildcard/menu-card.svg?v=3eacaf5c" width="820" alt="ギルドカード" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-m-night.svg?v=3a72f1a1"><source media="(max-width: 600px)" srcset="./assets/guildcard/cover-m.svg?v=1dff9602"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/cover-night.svg?v=997ab2dd"><img src="./assets/guildcard/cover.svg?v=5623a137" width="100%" alt="ギルドカードの表紙。九州大学で、暗算で使えるパスワードをAIが解けるか研究中。設計書のほころびを指摘するAI「APOR.IA」を開発中。Fukuoka Mitou Solve 採択。開発環境や記事も作っています。気軽に覗いていってください！" align=top></picture>
 
 <p align="center">
-<picture><img src="./assets/guildcard/card.svg?v=91053fe4" width="400" alt="クエスト回数と装備の画面"></picture>
+<picture><img src="./assets/guildcard/card.svg?v=279db97d" width="400" alt="クエスト回数と装備の画面"></picture>
 <picture><img src="./assets/guildcard/team.svg?v=087e6eb3" width="400" alt="オトモの画面"></picture>
-<picture><img src="./assets/guildcard/weapon.svg?v=1d268f5a" width="400" alt="武器使用頻度の画面"></picture>
-<picture><img src="./assets/guildcard/diary.svg?v=e3a9fd35" width="400" alt="狩人生活日記の画面"></picture>
-<picture><img src="./assets/guildcard/medal.svg?v=104ff293" width="400" alt="勲章の画面"></picture>
-<picture><img src="./assets/guildcard/works.svg?v=c499ecad" width="400" alt="作品狩猟記録の画面"></picture>
+<picture><img src="./assets/guildcard/weapon.svg?v=6cb79261" width="400" alt="武器使用頻度の画面"></picture>
+<picture><img src="./assets/guildcard/diary.svg?v=f2032981" width="400" alt="狩人生活日記の画面"></picture>
+<picture><img src="./assets/guildcard/medal.svg?v=8deb9027" width="400" alt="勲章の画面"></picture>
+<picture><img src="./assets/guildcard/works.svg?v=81e47e8e" width="400" alt="作品狩猟記録の画面"></picture>
 </p>
 
 </td></tr></table>
@@ -28,11 +28,11 @@
 
 <details name="quest">
 <summary><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-1-row.svg?v=91860e24" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-1-row.svg?v=91860e24" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-1-row.svg?v=91860e24" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-row-m.svg?v=ab3ddb8c"><img src="./assets/guildcard/quest-1-row.svg?v=91860e24" width="94%" alt="狩りの記録を書き残せ" align=absmiddle></picture></summary>
-<div align="right"><a href="https://github.com/Naruto-Takahashi/zenn-blog"><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-1.svg?v=9ea79801" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-1.svg?v=9ea79801" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-1.svg?v=9ea79801" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-m.svg?v=587294a3"><img src="./assets/guildcard/quest-1.svg?v=9ea79801" width="94%" alt="狩りの記録を書き残せの依頼書"></picture></a></div>
+<div align="right"><a href="https://github.com/Naruto-Takahashi/zenn-blog"><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-1.svg?v=86bf0f87" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-1.svg?v=86bf0f87" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-1.svg?v=86bf0f87" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-1-m.svg?v=d5979083"><img src="./assets/guildcard/quest-1.svg?v=86bf0f87" width="94%" alt="狩りの記録を書き残せの依頼書"></picture></a></div>
 </details>
 <details name="quest">
 <summary><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-2-row.svg?v=dceafbb3" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-2-row.svg?v=dceafbb3" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-2-row.svg?v=dceafbb3" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-2-row-m.svg?v=fe0e6fd8"><img src="./assets/guildcard/quest-2-row.svg?v=dceafbb3" width="94%" alt="ひとつの書で万の機を統べよ" align=absmiddle></picture></summary>
-<div align="right"><a href="https://github.com/Naruto-Takahashi/nix-config"><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-2.svg?v=fd94be2d" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-2.svg?v=fd94be2d" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-2.svg?v=fd94be2d" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-2-m.svg?v=8ed1c155"><img src="./assets/guildcard/quest-2.svg?v=fd94be2d" width="94%" alt="ひとつの書で万の機を統べよの依頼書"></picture></a></div>
+<div align="right"><a href="https://github.com/Naruto-Takahashi/nix-config"><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-2.svg?v=2da5624f" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-2.svg?v=2da5624f" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-2.svg?v=2da5624f" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-2-m.svg?v=bb28529d"><img src="./assets/guildcard/quest-2.svg?v=2da5624f" width="94%" alt="ひとつの書で万の機を統べよの依頼書"></picture></a></div>
 </details>
 <details name="quest">
 <summary><picture><source media="(min-width: 1280px)" srcset="./assets/guildcard/quest-3-row.svg?v=d71930d0" width="98%"><source media="(min-width: 1012px)" srcset="./assets/guildcard/quest-3-row.svg?v=d71930d0" width="97%"><source media="(min-width: 800px)" srcset="./assets/guildcard/quest-3-row.svg?v=d71930d0" width="96%"><source media="(max-width: 600px)" srcset="./assets/guildcard/quest-3-row-m.svg?v=2842dc0a"><img src="./assets/guildcard/quest-3-row.svg?v=d71930d0" width="94%" alt="記憶の書庫を築け" align=absmiddle></picture></summary>
@@ -72,7 +72,7 @@
 
 <table><tr><td>
 
-<picture><img src="./assets/guildcard/menu-box.svg?v=6692c590" width="820" alt="アイテムボックス" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=a2474706"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=a2961d86"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=5274c317"><img src="./assets/guildcard/box.svg?v=8188c8f4" width="100%" alt="アイテムボックスの画面" align=top></picture>
+<picture><img src="./assets/guildcard/menu-box.svg?v=6692c590" width="820" alt="アイテムボックス" align=top></picture><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/guildcard/box-m-night.svg?v=a73eb630"><source media="(max-width: 600px)" srcset="./assets/guildcard/box-m.svg?v=a21f0bf0"><source media="(prefers-color-scheme: dark)" srcset="./assets/guildcard/box-night.svg?v=ce8f0ec6"><img src="./assets/guildcard/box.svg?v=6d256756" width="100%" alt="アイテムボックスの画面" align=top></picture>
 
 </td></tr></table>
 
