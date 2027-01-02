@@ -77,7 +77,7 @@
    "title": "Neovimデビューしたい人必見！｜Neovim公式チュートリアルを日本語でやる方法"
   }
  ],
- "commits": 1520,
+ "commits": 1527,
  "days": [
   [
    "2025-12-28",
@@ -1557,15 +1557,16 @@
   ],
   [
    "2027-01-01",
-   3
+   31
+  ],
+  [
+   "2027-01-02",
+   1
   ]
  ],
- "issues": 27,
- "prs": 128,
+ "issues": 29,
+ "prs": 131,
  "recent": {
-  "2026-11-17": {
-   "nix-config": 5
-  },
   "2026-11-18": {
    "nix-config": 4
   },
@@ -1710,31 +1711,33 @@
    "zenn-blog": 1
   },
   "2027-01-01": {
+   "agent-brain": 3,
+   "nix-config": 4,
    "zenn-blog": 1
   }
  },
  "repos": [
   {
-   "commits": 136,
+   "commits": 137,
    "created": "2026-08-05",
    "desc": "Profile README",
    "langs": {
     "Python": 306405
    },
    "name": "Naruto-Takahashi",
-   "pushed": "2026-12-31"
+   "pushed": "2027-01-01"
   },
   {
-   "commits": 36,
+   "commits": 39,
    "created": "2026-12-20",
    "desc": "Zero-runtime-dependency Rust CLI engine for multi-agent Obsidian second brain",
    "langs": {
     "Nix": 612,
-    "Rust": 670341,
+    "Rust": 691461,
     "Shell": 4389
    },
    "name": "agent-brain",
-   "pushed": "2026-12-29"
+   "pushed": "2027-01-01"
   },
   {
    "commits": 56,
@@ -1817,7 +1820,7 @@
    "pushed": "2026-12-13"
   },
   {
-   "commits": 1311,
+   "commits": 1315,
    "created": "2026-05-26",
    "desc": "Declarative ricing with Nix flakes + home-manager",
    "langs": {
@@ -1826,14 +1829,14 @@
     "JavaScript": 9436,
     "Just": 10659,
     "Lua": 133894,
-    "Nix": 132173,
+    "Nix": 132471,
     "PowerShell": 9078,
     "Python": 46803,
     "Shell": 92858,
     "TypeScript": 3375
    },
    "name": "nix-config",
-   "pushed": "2026-12-30"
+   "pushed": "2027-01-02"
   },
   {
    "commits": 135,
@@ -1866,5 +1869,5 @@
   "Codex": 0,
   "Muse": 0
  },
- "total": 3510
+ "total": 3539
 }
